@@ -607,7 +607,7 @@ function genPlan(inp){
   const goalPace=inp.target>0?Math.max(inp.target/G.m*1000,predict(G.m,finalV)/G.m*1000):predict(G.m,finalV)/G.m*1000;
   const mode=inp.injured?'cautious':inp.mode;
   const growth={cautious:.07,standard:.10,ambitious:.12}[mode],pm_={cautious:.9,standard:1,ambitious:1.12}[mode];
-  const daysMax=inp.days.length;let days=daysMax;
+  const daysMax=(inp.sync?inp.sync.days:inp.days).length;let days=daysMax;const RP=inp.sync?(inp.sync.ramp||null):(inp.ramp||null);
   // volume max = référence du niveau × nombre de jours × mode, plafonné par rapport au volume actuel
   let peakKm=G.peak[lvl]*DAYF[days]*pm_;
   const minPeak=G.free?0:({fiveK:22,tenK:26,half:34,marathon:45}[inp.goal]||(G.ultra?Math.min(110,55+G.ke*.12):Math.min(60,20+G.ke*.8)))*(lvl===0?.85:1)*Math.min(1,DAYF[days]+.15);
@@ -633,12 +633,12 @@ function genPlan(inp){
   const days0=inp.sync?inp.sync.days:inp.days;const L=inp.sync?inp.sync.longDay:inp.longDay;
   // Paliers de fréquence : on part du nombre de sorties actuel et on ajoute un jour à la fois (ordre de préférence),
   // chaque palier durant au moins 4 à 8 semaines, pour atteindre le nombre visé avant le bloc spécifique.
-  let RS=null;const order=inp.ramp?[L,...inp.ramp.order.filter(d=>d!==L&&days0.includes(d)),...days0.filter(d=>d!==L&&!inp.ramp.order.includes(d))]:null;
-  if(inp.ramp&&!inp.sync&&inp.ramp.from<daysMax){const from=Math.max(2,inp.ramp.from),steps=daysMax-from;
-    if(inp.ramp.starts)RS=inp.ramp.starts.filter(x=>x.k<=daysMax);
+  let RS=null;const order=RP?[L,...RP.order.filter(d=>d!==L&&days0.includes(d)),...days0.filter(d=>d!==L&&!RP.order.includes(d))]:null;
+  if(RP&&RP.from<daysMax){const from=Math.max(2,RP.from),steps=daysMax-from;
+    if(RP.starts)RS=RP.starts.filter(x=>x.k<=daysMax);
     else{let reach=pre>=steps*4?pre:Math.max(steps*4,Math.round(n*.45));reach=Math.min(reach,Math.max(steps*3,n-taper-2));let len=Math.floor(reach/steps);if(len>=8)len-=len%4;len=Math.max(3,len);
       RS=[];for(let i=1;i<=steps;i++){const wk=Math.min(n-1,len*i);RS.push({k:from+i,t:+first+wk*7*DAY})}}}
-  const kAt=t=>{if(!RS)return daysMax;let k=Math.max(2,inp.ramp.from);RS.forEach(x=>{if(+t>=x.t)k=x.k});return Math.min(k,daysMax)};
+  const kAt=t=>{if(!RS)return daysMax;let k=Math.max(2,RP.from);RS.forEach(x=>{if(+t>=x.t)k=x.k});return Math.min(k,daysMax)};
   // moins de jours de course = moins de volume possible cette semaine-là
   if(RS)for(let w=0;w<n;w++){const k=kAt(+first+w*7*DAY);if(k<daysMax)vols[w]=Math.min(vols[w],Math.max(inp.km,peakKm*DAYF[k]/DAYF[daysMax]))}
   let chosen,others,q1,q2,free,renfoDay;
@@ -773,7 +773,7 @@ function genPlan(inp){
   if(!inp.noTest){const ft=sessions.find(x=>!['renfo','race'].includes(x.type));if(ft)mkTest(ft,false)}
   if(G.free){const lt=sessions.filter(x=>x.w===n-1&&QUAL.includes(x.type)).pop()||sessions.filter(x=>x.w===n-1&&['easy','long'].includes(x.type)).pop();if(lt&&lt.type!=='test')mkTest(lt,true)}
   const pkI=vols.indexOf(Math.max(...vols));
-  return{goal:inp.goal,fg:inp.fg,sync:inp.sync||null,renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,inp.ramp.from),order,starts:RS}:null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
+  return{goal:inp.goal,fg:inp.fg,sync:inp.sync||null,renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
 }
 function flat(s){const o=[];if(!s)return o;if(s.wu)o.push(s.wu);s.b.forEach(b=>{for(let i=0;i<b.n;i++)o.push(...b.steps)});if(s.cd)o.push(s.cd);return o}
 function est(s,E){if(!s)return{d:0,t:0};let d=0,t=0;const ep=E?(E[0]+E[1])/2:360;flat(s).forEach(x=>{const p=x.pace?(x.pace[0]+x.pace[1])/2:ep;if(x.goal.d){d+=x.goal.d;t+=x.goal.d/1000*p}else if(x.goal.t){t+=x.goal.t;d+=x.goal.t/p*1000}});return{d,t}}
@@ -1335,7 +1335,7 @@ function scrRun(id){const r=S.runs.find(x=>x.id===id);if(!r){S.view=null;return 
    Duo et profil
    ========================================================= */
 // Recrée le plan à partir d'aujourd'hui avec d'autres réglages (les séances passées de la semaine sont gardées)
-function planInput(pl,extra){const p=S.prof;return{goal:pl.goal,fg:pl.fg,tkm:pl.tkm,tdp:pl.tdp,name:pl.name,race:pl.race,target:pl.target,goalMode:pl.goalMode,days:pl.days,longDay:pl.longDay,ramp:pl.ramp||null,km:p.km,level:pl.level,mode:pl.mode,vdot:p.vdot,wu:15,cd:10,hour:7,renfo:true,renfoMode:pl.renfoMode,injuries:[],injured:false,noTest:!!p.vma||pl.sessions.some(x=>x.type==='test'&&x.status==='completed'),sync:pl.sync,...(extra||{})}}
+function planInput(pl,extra){const p=S.prof;return{goal:pl.goal,fg:pl.fg,tkm:pl.tkm,tdp:pl.tdp,name:pl.name,race:pl.race,target:pl.target,goalMode:pl.goalMode,days:pl.days,longDay:pl.longDay,ramp:(pl.sync?pl.soloRamp:pl.ramp)||null,km:p.km,level:pl.level,mode:pl.mode,vdot:p.vdot,wu:15,cd:10,hour:7,renfo:true,renfoMode:pl.renfoMode,injuries:[],injured:false,noTest:!!p.vma||pl.sessions.some(x=>x.type==='test'&&x.status==='completed'),sync:pl.sync,...(extra||{})}}
 function regenPlan(extra){const old=S.plan;const np=genPlan(planInput(old,extra));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
   const keep=old.sessions.filter(x=>x.date<today&&x.date>=w0).map(x=>({...x,w:0}));np.sessions=keep.concat(np.sessions).sort((a,b)=>a.date-b.date);S.plan=np;S.week=null;return true}
 // Plan du binôme (dans l'aperçu, il est simulé avec les mêmes réglages communs)
@@ -1577,7 +1577,7 @@ function shareOf(){const p=S.prof,pl=S.plan;const w0=+mon(new Date()),w2=w0+14*D
   return{first:p.first,sex:p.sex,goal:pl?goalOf(pl).L:'',
     done:pl?pl.sessions.filter(x=>x.status==='completed'&&x.type!=='renfo'&&x.date>Date.now()-21*DAY).sort((a,b)=>b.date-a.date).slice(0,20).map(x=>({id:x.id,date:x.date,type:x.type,title:x.title})):[],
     week:pl?(()=>{const w0=+mon(new Date()),w1=w0+7*DAY;const ss=pl.sessions.filter(x=>x.date>=w0&&x.date<w1&&x.type!=='renfo'&&x.status!=='skipped');return{done:ss.filter(x=>x.status==='completed').length,total:ss.length}})():{done:0,total:0},
-    sync:pl&&pl.sync?{days:pl.sync.days,longDay:pl.sync.longDay}:null,days:pl?pl.days:[],longDay:pl?pl.longDay:null,
+    sync:pl&&pl.sync?{days:pl.sync.days,longDay:pl.sync.longDay,ramp:pl.sync.ramp||null}:null,days:pl?pl.days:[],longDay:pl?pl.longDay:null,
     sessions:pl?pl.sessions.filter(x=>x.date>=w0&&x.date<w2).map(x=>({date:x.date,type:x.type,title:x.title,status:x.status})):[]}}
 async function duoPublish(){if(!cloudOk()||!S.prof)return;try{await CLOUD.sb.from('runforme_profiles').upsert({user_id:CLOUD.user.id,first:S.prof.first,share:shareOf(),updated_at:new Date().toISOString()})}catch(e){}}
 async function duoRefresh(quiet){if(!cloudOk()||DUO.busy)return;DUO.busy=true;const uid=CLOUD.user.id;
@@ -1593,13 +1593,19 @@ async function duoRefresh(quiet){if(!cloudOk()||DUO.busy)return;DUO.busy=true;co
   DUO.busy=false;if(!quiet&&S.route==='app'&&(S.tab==='duo'||S.tab==='home')&&!S.view&&!document.querySelector('.sheet')&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()}
 setInterval(()=>{if(document.visibilityState==='visible'&&cloudOk()&&S.route==='app')duoRefresh()},45000);
 function duoErr(e){const m=(e&&e.message||'').toLowerCase();if(m.includes('invalid_code'))return'Ce code n\'existe pas ou a déjà servi. Vérifie-le avec ton binôme.';if(m.includes('self'))return'C\'est ton propre code : envoie-le à ton binôme.';if(m.includes('already'))return'L\'un de vous deux est déjà en Duo avec quelqu\'un.';return cloudErr(e)}
-/* S'entraîner ensemble : mêmes jours de course et même famille de séance */
+/* S'entraîner ensemble : mêmes jours de course, même famille de séance, et mêmes paliers de sorties */
+function rampSolo(pl){return pl?(pl.sync?pl.soloRamp:pl.ramp)||null:null}
+function syncObj(ps,pl){// ps = sync partagé par le binôme (ou null) ; pl = mon plan
+  if(ps){const r=ps.ramp||rampSolo(pl);return{days:ps.days.slice(),longDay:ps.longDay,ramp:r?{from:r.from,order:r.order.slice(),starts:r.starts?r.starts.map(x=>({...x})):undefined}:null}}
+  const r=rampSolo(pl);return{days:pl.days.slice(),longDay:pl.longDay,ramp:r?{from:r.from,order:r.order.slice(),starts:r.starts.map(x=>({...x}))}:null}}
+function rampTxt(pl){const r=pl.ramp;return[r.from+''].concat(r.starts.map(x=>`${x.k} (${fr(x.t,{month:'short',year:'numeric'}).replace('.','')})`)).join(' → ')+' sorties / sem.'}
+const rampKey=r=>r&&r.starts?r.from+'|'+r.starts.map(x=>x.k+':'+x.t).join(','):'';
 function syncCard(){const pl=S.plan;const P=DUO.partner;const partner=P?P.first:'Ton binôme';if(!pl)return'';const on=!!pl.sync;const ps=P&&P.share;
-  const both=on&&ps&&ps.sync;const same=both&&ps.sync.days.slice().sort().join()===pl.sync.days.slice().sort().join()&&ps.sync.longDay===pl.sync.longDay;
+  const both=on&&ps&&ps.sync;const same=both&&ps.sync.days.slice().sort().join()===pl.sync.days.slice().sort().join()&&ps.sync.longDay===pl.sync.longDay&&rampKey(ps.sync.ramp)===rampKey(pl.sync.ramp);
   let list='';if(on){const cw=+mon(new Date()),ce=cw+7*DAY;const mine=pl.sessions.filter(x=>x.date>=cw&&x.date<ce&&x.type!=='renfo');const theirs=(ps&&ps.sessions||[]).filter(y=>y.type!=='renfo');
     list=`<div class="v" style="gap:8px"><span class="flabel">Cette semaine ensemble</span>${mine.map(x=>{const o=theirs.find(y=>+sod(y.date)===+sod(x.date));return`<div class="srow" style="padding:10px 12px;align-items:flex-start"><div style="width:44px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic">${cap(fr(x.date,{weekday:'short'}).replace('.',''))}</b><div class="muted small">${new Date(x.date).getDate()}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span class="small"><b>Toi</b> · ${esc(x.title)}</span><span class="small"><b>${esc(partner)}</b> · ${o?esc(o.title):`<span class="muted">${ps&&ps.sync?'repos':'pas encore synchronisé'}</span>`}</span></div></div>`}).join('')}</div>`}
   return`<div class="card v" style="gap:12px"><div class="row2"><span><b>S'entraîner ensemble</b><br><span class="muted small">Mêmes jours de course et même type de séance, chacun à ses allures et ses distances</span></span><button class="check ${on?'on':''}" data-act="synctog" aria-pressed="${on}" aria-label="S'entraîner ensemble">${ic('check')}</button></div>
-   ${on?`<span class="muted small">Jours communs : ${pl.sync.days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')} · sortie longue le ${WDN(pl.sync.longDay)}. ${ps&&ps.sync?(same?`${esc(partner)} a aussi coché la case : les jours de séance de qualité, vous avez la même famille de séance (fartlek, côtes, fractionné ou seuil), chacun à son niveau.`:`<b style="color:var(--warn)">${esc(partner)} a choisi d'autres jours.</b>`):`${esc(partner)} doit aussi cocher la case dans son app : ses séances prendront tes jours.`}</span>${both&&!same?`<button class="btn s" data-act="syncalign">Prendre les jours de ${esc(partner)}</button>`:''}${list}`
+   ${on?`<span class="muted small">Jours communs : ${pl.sync.days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')} · sortie longue le ${WDN(pl.sync.longDay)}.${pl.ramp?` Paliers communs : ${rampTxt(pl).replace(/\.$/,'')}.`:''} ${ps&&ps.sync?(same?`${esc(partner)} a aussi coché la case : les jours de séance de qualité, vous avez la même famille de séance (fartlek, côtes, fractionné ou seuil), chacun à son niveau.`:`<b style="color:var(--warn)">${esc(partner)} a d'autres jours ou d'autres paliers de sorties.</b>`):`${esc(partner)} doit aussi cocher la case dans son app : ses séances prendront tes jours.`}</span>${both&&!same?`<button class="btn s" data-act="syncalign">Prendre le rythme de ${esc(partner)}</button>`:''}${list}`
    :`<span class="muted small">En cochant la case, ton plan est recalculé à partir d'aujourd'hui ${ps&&ps.sync?`sur les jours de ${esc(partner)} (${ps.sync.days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')})`:'sur tes jours de course'}, avec le même type de séance le même jour. ${esc(partner)} doit aussi cocher la case.</span>`}</div>`}
 function scrDuo(){const p=S.prof;
   if(!CLOUD.on)return`<h1 class="t">Duo</h1><div class="card empty"><span class="ill">${ic('heart')}</span><b style="font-size:19px">Le Duo arrive avec les comptes en ligne</b><span class="muted">Relie ton compte à celui de ton binôme pour voir ses sorties, lui envoyer des bravos et vous entraîner les mêmes jours.</span></div>`;
@@ -1901,7 +1907,7 @@ const ACT={
     w.step++;render({top:true})},
   wizcreate(){const pl=genPlan(wizInput());if(!pl)return;S.plan=pl;S.prof.vdot=Math.round(wizV(S.wiz)*10)/10;if(S.wiz.ref==='vma'&&!S.wiz.adj){S.prof.vma=S.wiz.vmaK;S.prof.vmaHist=(S.prof.vmaHist||[]).concat([{d:Date.now(),v:S.wiz.vmaK}])}S.week=null;S.weekly={};S.route='app';S.tab='plan';S.view=null;render({top:true});toast(`Plan créé : ${pl.weeks} semaines, ${pl.sessions.length} séances 🎉`)},
   popen(){S.popen=!S.popen;render()},
-  synctog(){const pl=S.plan;if(!pl)return;const on=!pl.sync;const ps=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;const ok=regenPlan({sync:on?(ps?{days:ps.days.slice(),longDay:ps.longDay}:{days:pl.days.slice(),longDay:pl.longDay}):null});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();render();toast(on?'Entraînements synchronisés avec '+(S.prof.partner||'ton binôme')+' 🤝':'Synchronisation désactivée : ton plan reprend ses propres séances')},
+  synctog(){const pl=S.plan;if(!pl)return;const on=!pl.sync;const ps=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;const ok=regenPlan({sync:on?syncObj(ps,pl):null});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();duoPublish();render();toast(on?'Entraînements synchronisés avec '+(S.prof.partner||'ton binôme')+' 🤝':'Synchronisation désactivée : ton plan reprend ses propres séances')},
   vmasave(t){const d=Math.max(600,Math.min(2600,+$('vma-d').value||0));const vma=d/100;const pl=S.plan;const old=S.prof.vdot;const V2=vdotFromVMA(vma);const dv=V2-old;
     const prev=S.prof.vma;S.prof.vma=vma;S.prof.vmaHist=(S.prof.vmaHist||[]).concat([{d:Date.now(),v:vma}]);S.prof.vdot=Math.round(V2*10)/10;
     if(pl&&pl.goalMode==='improve'){const G=goalOf(pl);pl.finalV+=dv;pl.goalPace=predict(G.m,pl.finalV)/G.m*1000}if(pl)recal();S.vmaD=null;closeSheet();save();render();
@@ -1946,7 +1952,7 @@ const ACT={
   duoleave(){sheet(`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Quitter le Duo"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Quitter le Duo ?</b><span class="muted small">Vous ne verrez plus les sorties de l'autre. Ton plan et tes séances ne changent pas. Vous pourrez vous relier à nouveau avec un code.</span><button class="btn" style="background:var(--bad)" data-act="duoleaveok">Quitter le Duo</button><button class="link" data-close style="align-self:center;padding:6px">Annuler</button></div></div>`)},
   duoleaveok(t){busy(t,true);CLOUD.sb.rpc('rfm_leave').then(({error})=>{busy(t,false);closeSheet();if(error){toast(duoErr(error),'bad');return}DUO.partner=null;DUO.pid=null;DUO.loaded=false;S.prof.partner='';if(S.plan&&S.plan.sync){regenPlan({sync:null})}save();render();toast('Duo quitté')})},
   duorefresh(){DUO.loaded=true;duoRefresh().then(()=>toast('Fil à jour'))},
-  syncalign(){const ps=DUO.partner&&DUO.partner.share;if(!ps||!ps.sync)return;const ok=regenPlan({sync:{days:ps.sync.days.slice(),longDay:ps.sync.longDay}});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();duoPublish();render();toast(`Plan recalculé sur les jours de ${esc(DUO.partner.first)}`)},
+  syncalign(){const ps=DUO.partner&&DUO.partner.share;if(!ps||!ps.sync)return;const ok=regenPlan({sync:syncObj(ps.sync,null)});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();duoPublish();render();toast(`Plan recalculé sur le rythme de ${esc(DUO.partner.first)}`)},
   wramp(){const w=S.wiz;w.ramp=w.ramp||{from:2};w.ramp.on=!w.ramp.on;render()},
   rampok(t){const pl=S.plan;pl.rampSeen=(pl.rampSeen||[]).concat(+t.dataset.k);save();render()},
   relogin(){S.route='login';render({top:true})},
