@@ -130,6 +130,7 @@ h2.t{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800
 .chip.w{background:rgba(229,138,0,.14);color:#9a5b00}
 .chip.b{background:rgba(232,51,90,.12);color:#b8193d}
 .chip.c{background:rgba(18,175,194,.15);color:#077584}
+.circle.sy-ok,.circle.sy-wait{position:relative}.circle.sy-ok::after,.circle.sy-wait::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;border:2px solid #fff}.circle.sy-ok::after{background:#16a34a}.circle.sy-wait::after{background:#ff9f1c}
 .chip.ok{background:rgba(22,163,74,.14);color:#0f7a3a}.chip.warn{background:rgba(255,159,28,.18);color:#a85d00}
 /* logo */
 .logo{display:flex;align-items:center;gap:10px}
@@ -831,8 +832,8 @@ async function cloudInit(){if(!CFG.supabaseUrl||!CFG.supabaseAnonKey){CLOUD.read
     else if(S&&S.account&&S.account.uid&&!S.account.confirm){stash();S=fresh();S.route='login';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}catch(e){}
   CLOUD.ready=true;render({top:true});stravaReturn()}
 function snap(){const c=JSON.parse(JSON.stringify(S));if(c.strava)delete c.strava.busy;c.view=null;c.wiz=c.route==='wiz'?c.wiz:null;if(c.account)delete c.account.pwd;return c}
-function cloudQueue(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,1200)}
-async function cloudPush(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id)return;clearTimeout(CLOUD.timer);
+function cloudQueue(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,500);syncDot()}
+async function cloudPush(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id)return;clearTimeout(CLOUD.timer);CLOUD.timer=null;
   if(CLOUD.pushing){CLOUD.again=true;return}CLOUD.pushing=true;
   try{let saved=false;for(let k=0;k<4;k++){const cur=await cloudRemote();const tc=cur?(Date.parse(cur.updated_at)||0):0;
       if(cur&&tc>(CLOUD.base||0)){adoptRemote(cur);S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!document.querySelector('.sheet input:focus,.sheet textarea:focus'))render()}
@@ -842,7 +843,7 @@ async function cloudPush(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.
       const{data,error}=await CLOUD.sb.from('runforme_state').update({data:snap(),updated_at:at}).eq('user_id',CLOUD.user.id).eq('updated_at',cur.updated_at).select('updated_at');if(error)throw error;
       if(data&&data.length){CLOUD.base=Date.parse(at);saved=true;break}}
     if(!saved){const at=new Date(Math.max(Date.now(),(CLOUD.base||0)+1)).toISOString();const{error}=await CLOUD.sb.from('runforme_state').upsert({user_id:CLOUD.user.id,data:snap(),updated_at:at});if(error)throw error;CLOUD.base=Date.parse(at)}
-    CLOUD.pending=false}catch(e){CLOUD.pending=true}finally{CLOUD.pushing=false}
+    CLOUD.pending=false;CLOUD.lastOk=Date.now()}catch(e){CLOUD.pending=true}finally{CLOUD.pushing=false;syncDot()}
   if(CLOUD.again){CLOUD.again=false;cloudPush();return}duoPublish()}
 /* Synchro entre appareils : on récupère la version en ligne dès que l'app revient au premier plan,
    et on ne remplace jamais une version plus récente faite sur un autre appareil : on fusionne. */
@@ -866,14 +867,17 @@ function adoptRemote(data){const t=Date.parse(data.updated_at)||0;if(!data.data|
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return dirty}
 async function cloudRefresh(force){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id||CLOUD.refreshing)return false;
   if(!force&&Date.now()-(CLOUD.lastRefresh||0)<15000)return false;CLOUD.refreshing=true;CLOUD.lastRefresh=Date.now();
-  try{const data=await cloudRemote();if(data&&adoptRemote(data)===true)cloudPush();const changed=data&&(Date.parse(data.updated_at)||0)===CLOUD.base;
-    if(changed&&!document.querySelector('.sheet input:focus,.sheet textarea:focus'))render();return true}catch(e){return false}finally{CLOUD.refreshing=false}}
+  try{const data=await cloudRemote();CLOUD.lastOk=Date.now();if(data&&adoptRemote(data)===true)cloudPush();const changed=data&&(Date.parse(data.updated_at)||0)===CLOUD.base;
+    if(changed&&!document.querySelector('.sheet input:focus,.sheet textarea:focus'))render();return true}catch(e){return false}finally{CLOUD.refreshing=false;syncDot()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudRefresh()});
 window.addEventListener('focus',()=>cloudRefresh());
 setInterval(()=>{if(document.visibilityState==='visible')cloudRefresh()},60000);
 
 window.addEventListener('online',()=>{if(CLOUD.pending)cloudPush()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD.timer)cloudPush()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&(CLOUD.timer||CLOUD.pending))cloudPush()});
+window.addEventListener('pagehide',()=>{if(CLOUD.timer||CLOUD.pending)cloudPush()});
+/* voyant de synchro sur le bouton de l'accueil : vert = à jour, orange = envoi en cours ou en attente */
+function syncDot(){const b=document.querySelector('[data-act="sync"]');if(!b)return;const w=!!(CLOUD.timer||CLOUD.pushing||CLOUD.pending);b.classList.toggle('sy-wait',w);b.classList.toggle('sy-ok',!w&&!!CLOUD.lastOk);b.setAttribute('aria-label',w?'Synchronisation en cours':CLOUD.lastOk?'Synchronisé à '+new Date(CLOUD.lastOk).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Synchroniser')}
 /* Après connexion : on reprend la sauvegarde en ligne, ou on envoie la progression locale si elle est plus récente */
 async function cloudPull(){const u=CLOUD.user;const{data,error}=await CLOUD.sb.from('runforme_state').select('data,updated_at').eq('user_id',u.id).maybeSingle();if(error)throw error;
   const em=(u.email||'').toLowerCase();
@@ -1156,7 +1160,7 @@ function scrHome(){const p=S.prof,pl=S.plan;
   const run=today.find(s=>s.type!=='renfo');const rf=today.find(s=>s.type==='renfo');
   const next=pl&&pl.sessions.find(s=>s.date>=+sod(new Date())&&!isToday(s.date)&&s.status==='planned');
   const watchN=(WN[p.watch]||WN.none)[1];
-  let h=`<div class="h">${logo()}<span class="sp"></span><button class="circle" data-act="sync" aria-label="Synchroniser">${ic('sync')}</button><span class="avatar ${p.sex==='f'?'l':''}" data-tab="profile" role="button" tabindex="0" aria-label="Profil">${esc(p.first[0])}</span></div>
+  let h=`<div class="h">${logo()}<span class="sp"></span><button class="circle ${CLOUD.timer||CLOUD.pushing||CLOUD.pending?'sy-wait':CLOUD.lastOk?'sy-ok':''}" data-act="sync" aria-label="Synchroniser">${ic('sync')}</button><span class="avatar ${p.sex==='f'?'l':''}" data-tab="profile" role="button" tabindex="0" aria-label="Profil">${esc(p.first[0])}</span></div>
   <div><h1 class="t">Salut ${esc(p.first)}.</h1><p class="muted" style="margin:6px 0 0">${cap(fr(Date.now(),{weekday:'long',day:'numeric',month:'long'}))}${run?' · une séance t\'attend':pl?' · journée sans course':''}</p></div>`;
   {const rs=pl&&pl.ramp&&pl.ramp.starts.filter(s=>Date.now()>=s.t&&Date.now()-s.t<21*DAY&&!(pl.rampSeen||[]).includes(s.k)).pop();
    if(rs)h+=`<div class="card h" style="gap:12px;background:linear-gradient(135deg,#FFE5F1,#F1E8FF);border-color:transparent">${badge('flame','#7226FF',40)}<div style="flex:1"><b>Nouveau palier : ${rs.k} sorties par semaine</b><div class="small muted">Bravo pour ta régularité ! Nouveau jour de course : le ${WDN(pl.ramp.order[rs.k-1])}. Il commence par un footing facile.</div></div><button class="circle" data-act="rampok" data-k="${rs.k}" aria-label="Fermer">✕</button></div>`}
