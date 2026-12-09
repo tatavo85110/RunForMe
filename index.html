@@ -1735,6 +1735,12 @@ function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod
   const easyS=min=>({b:[{n:1,steps:[{kind:'steady',goal:{t:min*60},z:'E',pace:R.E,note:'Très facile, en aisance respiratoire'}]}]});
   const conv=(s,type,min,title,pu)=>{if(s.xo||s.status!=='planned'||s.type==='renfo')return;s.xo={type:s.type,title:s.title,purpose:s.purpose,s:s.s};s.type=type;s.title=title;s.purpose=pu;s.s=easyS(min)};
   const stash=list=>{list.forEach(s=>{if(s.status!=='planned')return;pl.sessions=pl.sessions.filter(x=>x!==s);pl.xstash.push(s)})};
+  const kmOf=s=>est(s.s,R.E).d/1000;
+  // change la durée d'une sortie (toutes les étapes du corps de séance à l'échelle)
+  const scale=(s,km,title,pu)=>{if(s.xo||s.status!=='planned'||!s.s||!s.s.b)return;const cur=kmOf(s);if(!(cur>0)||Math.abs(km-cur)<1)return;const f=km/cur;
+    s.xo={type:s.type,title:s.title,purpose:s.purpose,s:s.s};const ns=JSON.parse(JSON.stringify(s.s));
+    ns.b.forEach(b=>b.steps.forEach(x=>{if(x.goal.d)x.goal.d=Math.round(x.goal.d*f/100)*100;else if(x.goal.t)x.goal.t=Math.round(x.goal.t*f/60)*60}));
+    s.s=ns;s.title=title;s.purpose=pu+' '+(s.xo.purpose||'')};
   const runsOn=d=>pl.sessions.filter(x=>!x.xr&&+sod(x.date)===d&&x.type!=='renfo'&&x.status==='planned');
   const raceDay=+sod(pl.race);
   racesList().forEach(r=>{const d=+sod(r.date);if(d<today||d>=raceDay)return;
@@ -1747,10 +1753,13 @@ function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod
     if(km>=21)[2,3].forEach(i=>runsOn(d-i*DAY).forEach(s=>{if(HARD.includes(s.type))conv(s,'easy',35,'Footing 35 min avant ta course','Séance facile : on garde de la fraîcheur pour ta course de préparation.')}));
     // la course compte comme sortie longue de la semaine
     if(km>=25){const w0=+mon(new Date(d)),w1=w0+7*DAY;pl.sessions.filter(x=>!x.xr&&x.type==='long'&&+sod(x.date)>=w0&&+sod(x.date)<w1&&+sod(x.date)!==d).forEach(s=>conv(s,'easy',40,'Footing 40 min','Ta course de cette semaine remplace la sortie longue : ici, un footing tranquille suffit.'))}
-    // après : repos puis récupération
-    const rec=km<=12?1:km<=25?3:km<=50?6:10;
-    runsOn(d+DAY).forEach(s=>{if(km>=15)stash([s]);else conv(s,'recovery',25,'Récupération 25 min','Lendemain de course : très facile, juste pour faire circuler le sang.')});
-    for(let i=2;i<=rec;i++)runsOn(d+i*DAY).forEach(s=>{if(HARD.includes(s.type))conv(s,'recovery',30,'Footing de récupération 30 min','Tu récupères encore de ta course : on remplace la séance dure par un footing tout doux.')});
+    // après : reprise progressive, d'autant plus longue que la course est longue et vallonnée
+    const E=km+(+r.dp||0)/100;const span=E<=12?2:E<=25?6:E<=50?10:21;const rest=E>50?3:E>25?2:E>=15?1:0;
+    for(let i=1;i<=span;i++){const fr=i/span;runsOn(d+i*DAY).forEach(s=>{
+      if(i<=rest)stash([s]);
+      else if(fr<=.4||span<=2)conv(s,'recovery',i<=rest+1?25:30,`Récupération ${i<=rest+1?25:30} min`,'Reprise après ta course : très facile, juste pour faire circuler le sang. Tu peux marcher si les jambes sont lourdes.');
+      else if(fr<=.7){if(s.type==='long')conv(s,'easy',50,'Footing long tranquille 50 min','Reprise progressive après ta course : on rallonge un peu, toujours en aisance.');else if(HARD.includes(s.type))conv(s,'easy',40,'Footing 40 min + 4 accélérations','Reprise progressive : footing facile et quelques accélérations courtes et relâchées.')}
+      else if(s.type==='long')scale(s,kmOf(s)*.8,'Sortie longue (reprise)','Dernière étape de la reprise après ta course : un peu plus courte que prévu.')})}
     // la course elle-même
     let step,pu;
     if(!trail&&km<=21.1){const gp=predict(km*1000,v)/km;step={kind:'work',goal:{d:km*1000},z:'G',pace:[gp*.985,gp*1.015],note:'Ton allure course'};
@@ -1760,6 +1769,16 @@ function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod
     if(r.status!=='inscrit')pu=`⚠️ Tu n'es pas encore inscrit·e : pense à t'inscrire avant qu'il n'y ait plus de dossards. `+pu;
     const dt=new Date(d);dt.setHours(9,0,0,0);
     pl.sessions.push({id:'xr'+r.id,xr:r.id,date:+dt,type:'race',title:`${r.name} 🏁`,purpose:pu,s:{wu:!trail&&km<=21.1?{kind:'warmup',goal:{t:900},z:'E',pace:R.E}:undefined,b:[{n:1,steps:[step]}]},w:ref.w,p:ref.p,status:'planned'})});
+  // préparer les courses longues : la sortie longue monte dans les 8 semaines d'avant, pic 3 semaines avant, puis on allège
+  racesList().forEach(r=>{const d=+sod(r.date);if(d<today||d>=raceDay)return;const E=(+r.km||0)+(+r.dp||0)/100;if(E<18)return;
+    const target=Math.min(40,E<=25?E*.8:Math.max(E*.5,Math.min(E*.7,30)));const w0=+mon(new Date(d));
+    const longIn=k=>pl.sessions.filter(x=>!x.xr&&x.type==='long'&&x.status==='planned'&&+sod(x.date)>=w0-k*7*DAY&&+sod(x.date)<w0-(k-1)*7*DAY&&+sod(x.date)>=today);
+    const F={8:.55,7:.62,6:.7,5:.78,4:.86,3:1,2:.88};let prev=null;
+    for(let k=9;k>=2;k--){longIn(k).forEach(s=>{const cur=kmOf(s);if(k===9){prev=cur;return}
+      // pas de grosse sortie longue dans les 10 jours qui suivent une autre course
+      const near=racesList().some(o=>o.id!==r.id&&+sod(o.date)<+sod(s.date)&&+sod(s.date)-+sod(o.date)<=10*DAY);
+      const want=near?Math.min(cur*1.1,target*F[k]):Math.min(target*F[k],(prev||cur)*1.2+2);if(want>cur+1)scale(s,want,`Sortie longue ${Math.round(want)} km`,`Plus longue que d'habitude pour préparer ${r.name} (${f1(+r.km)} km).`);prev=Math.max(cur,want)})}
+    if(E>=40)longIn(1).forEach(s=>{const cur=kmOf(s);const want=target*.6;if(cur>want+1)scale(s,want,`Sortie longue ${Math.round(want)} km`,`On allège avant ${r.name} pour arriver frais.`)})});
   pl.sessions.sort((a,b)=>a.date-b.date);S.week=null}
 function racesCard(){const L=racesList();const today=+sod(new Date());const pl=S.plan;
   const row=r=>{const past=+sod(r.date)<today;const ins=r.status==='inscrit';return`<div class="srow" style="padding:10px 12px;gap:12px;${past?'opacity:.55':''}" role="button" tabindex="0" data-act="raceedit" data-id="${r.id}">
