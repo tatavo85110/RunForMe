@@ -833,7 +833,45 @@ async function cloudInit(){if(!CFG.supabaseUrl||!CFG.supabaseAnonKey){CLOUD.read
 function snap(){const c=JSON.parse(JSON.stringify(S));if(c.strava)delete c.strava.busy;c.view=null;c.wiz=c.route==='wiz'?c.wiz:null;if(c.account)delete c.account.pwd;return c}
 function cloudQueue(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id)return;clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,1200)}
 async function cloudPush(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id)return;clearTimeout(CLOUD.timer);
-  try{const{error}=await CLOUD.sb.from('runforme_state').upsert({user_id:CLOUD.user.id,data:snap(),updated_at:new Date(S.savedAt||Date.now()).toISOString()});CLOUD.pending=!!error}catch(e){CLOUD.pending=true}duoPublish()}
+  if(CLOUD.pushing){CLOUD.again=true;return}CLOUD.pushing=true;
+  try{let saved=false;for(let k=0;k<4;k++){const cur=await cloudRemote();const tc=cur?(Date.parse(cur.updated_at)||0):0;
+      if(cur&&tc>(CLOUD.base||0)){adoptRemote(cur);S.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!document.querySelector('.sheet input:focus,.sheet textarea:focus'))render()}
+      const at=new Date(Math.max(S.savedAt||0,tc+1,(CLOUD.base||0)+1)).toISOString();
+      if(!cur){const{error}=await CLOUD.sb.from('runforme_state').upsert({user_id:CLOUD.user.id,data:snap(),updated_at:at});if(error)throw error;CLOUD.base=Date.parse(at);saved=true;break}
+      // écriture conditionnelle : seulement si personne n'a écrit depuis notre lecture
+      const{data,error}=await CLOUD.sb.from('runforme_state').update({data:snap(),updated_at:at}).eq('user_id',CLOUD.user.id).eq('updated_at',cur.updated_at).select('updated_at');if(error)throw error;
+      if(data&&data.length){CLOUD.base=Date.parse(at);saved=true;break}}
+    if(!saved){const at=new Date(Math.max(Date.now(),(CLOUD.base||0)+1)).toISOString();const{error}=await CLOUD.sb.from('runforme_state').upsert({user_id:CLOUD.user.id,data:snap(),updated_at:at});if(error)throw error;CLOUD.base=Date.parse(at)}
+    CLOUD.pending=false}catch(e){CLOUD.pending=true}finally{CLOUD.pushing=false}
+  if(CLOUD.again){CLOUD.again=false;cloudPush();return}duoPublish()}
+/* Synchro entre appareils : on récupère la version en ligne dès que l'app revient au premier plan,
+   et on ne remplace jamais une version plus récente faite sur un autre appareil : on fusionne. */
+const DONE_ST=['completed','skipped'];
+function mergeState(remote,local){const m=JSON.parse(JSON.stringify(remote));
+  // sorties : on garde celles qui n'existent que sur cet appareil
+  const ids=new Set((m.runs||[]).map(r=>r.id));m.runs=(m.runs||[]).concat((local.runs||[]).filter(r=>r.id&&!ids.has(r.id))).sort((a,b)=>a.start-b.start);
+  // séances : une séance validée ici mais pas encore là-bas reste validée
+  if(m.plan&&local.plan&&m.plan.race===local.plan.race){const L=new Map(local.plan.sessions.map(s=>[s.id,s]));
+    m.plan.sessions=m.plan.sessions.map(s=>{const l=L.get(s.id);return l&&DONE_ST.includes(l.status)&&!DONE_ST.includes(s.status)?l:s})}
+  else if(!m.plan&&local.plan)m.plan=local.plan;
+  // mes courses : on ajoute celles créées ici
+  const rid=new Set((m.races||[]).map(r=>r.id));m.races=(m.races||[]).concat((local.races||[]).filter(r=>!rid.has(r.id)));
+  m.route=local.route;m.tab=local.tab;m.view=local.view;m.wiz=local.wiz;return m}
+async function cloudRemote(){const{data,error}=await CLOUD.sb.from('runforme_state').select('data,updated_at').eq('user_id',CLOUD.user.id).maybeSingle();if(error)throw error;return data}
+// adopte (ou fusionne) la version en ligne si un autre appareil l'a modifiée depuis la dernière synchro
+function adoptRemote(data){const t=Date.parse(data.updated_at)||0;if(!data.data||t<=(CLOUD.base||0))return false;
+  const dirty=(S.savedAt||0)>(CLOUD.base||0);const acc=S.account;
+  S=dirty?mergeState(data.data,S):Object.assign(data.data,{route:S.route,tab:S.tab,view:S.view,wiz:S.wiz});S.account=acc;
+  if(S.races&&S.plan)try{applyRaces()}catch(e){}if(S.route==='app')markMissed();CLOUD.base=t;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}return dirty}
+async function cloudRefresh(force){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.uid!==CLOUD.user.id||CLOUD.refreshing)return false;
+  if(!force&&Date.now()-(CLOUD.lastRefresh||0)<15000)return false;CLOUD.refreshing=true;CLOUD.lastRefresh=Date.now();
+  try{const data=await cloudRemote();if(data&&adoptRemote(data)===true)cloudPush();const changed=data&&(Date.parse(data.updated_at)||0)===CLOUD.base;
+    if(changed&&!document.querySelector('.sheet input:focus,.sheet textarea:focus'))render();return true}catch(e){return false}finally{CLOUD.refreshing=false}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudRefresh()});
+window.addEventListener('focus',()=>cloudRefresh());
+setInterval(()=>{if(document.visibilityState==='visible')cloudRefresh()},60000);
+
 window.addEventListener('online',()=>{if(CLOUD.pending)cloudPush()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&CLOUD.timer)cloudPush()});
 /* Après connexion : on reprend la sauvegarde en ligne, ou on envoie la progression locale si elle est plus récente */
@@ -842,8 +880,9 @@ async function cloudPull(){const u=CLOUD.user;const{data,error}=await CLOUD.sb.f
   const local=(S&&S.account&&(S.account.uid===u.id||S.account.email===em)&&S.prof)?S:(accts()[em]||null);
   const remote=data&&data.data;
   if(remote&&(!local||(Date.parse(data.updated_at)||0)>=(local.savedAt||0))){S=remote}
-  else if(local){S=local}
+  else if(local){S=remote?mergeState(remote,local):local}
   else{S=null}
+  CLOUD.base=data?(Date.parse(data.updated_at)||0):0;
   if(!S){S=fresh();S.ob=obBlank(u.user_metadata&&u.user_metadata.first||'',em);S.account={email:em,first:S.ob.first,uid:u.id};S.route='ob1';save();return}
   S.account=Object.assign({},S.account,{email:em,uid:u.id});delete S.account.pwd;delete S.account.confirm;
   S.route=S.prof?(S.plan||S.route==='app'?'app':(S.route==='wiz'&&S.wiz?'wiz':'app')):'ob1';if(!S.ob)S.ob=obBlank(S.account.first||'',em);S.view=null;
@@ -1997,7 +2036,8 @@ const ACT={
     S.prof.vdot=V2;if(pl.goalMode==='improve'){pl.finalV+=d;pl.goalPace=predict(G.m,pl.finalV)/G.m*1000}
     recal();S.padj=0;save();render();toast('Allures mises à jour sur toutes les séances à venir')},
   togrenfo(){S.wiz.renfo=!S.wiz.renfo;render()},
-  sync(){markMissed();render();toast('Synchronisé avec Apple Santé · aucune nouvelle sortie')},
+  sync(t){if(!CLOUD.on||!CLOUD.user){markMissed();render();toast('Connecte-toi pour synchroniser tes appareils');return}
+    t.style.opacity=.5;cloudRefresh(true).then(ok=>{t.style.opacity='';render();toast(ok?'À jour avec tes autres appareils ✓':'Pas de connexion pour l\'instant, réessaie dans un moment',ok?'':'bad')})},
   planmenu(t){const m=$('pmenu');m.hidden=!m.hidden;t.setAttribute('aria-expanded',String(!m.hidden))},
   delplan(){S.plan=null;render({top:true});toast('Plan supprimé. Tes sorties sont conservées.')},
   sendweek(){if(COPYW(S.prof.watch)){const nx=S.plan.sessions.find(s=>s.status==='planned'&&s.type!=='renfo'&&s.date>=+sod(new Date()));if(nx)sheet(shCopy(nx.id));return}let n=0;const lim=Date.now()+7*DAY;S.plan.sessions.forEach(s=>{if(s.status==='planned'&&s.type!=='renfo'&&s.date<lim&&s.date>=+sod(new Date())&&(S.prof.watch!=='garmin'||n===0)){s.sent=true;n++}});render();toast(S.prof.watch==='garmin'?'Prochaine séance envoyée sur ta Garmin ✓':`${n} séances planifiées sur ta montre ✓`)},
