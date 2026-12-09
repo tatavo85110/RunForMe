@@ -1045,13 +1045,15 @@ let _pp=null,_ppKey='';
 /* Paliers de fréquence dans l'assistant */
 function rampOk(w){if(w.surface==='free')return false;const wk=(+new Date(w.race+'T12:00')-Date.now())/(7*DAY);return wk>=17}
 function rampOrder(w){const L=w.longDay;const o=(w.rampOrder||[]).filter(d=>w.days.includes(d)&&d!==L);w.days.slice().sort((a,b)=>pos(a)-pos(b)).forEach(d=>{if(d!==L&&!o.includes(d))o.push(d)});return[L,...o]}
-function rampIn(w){if(!w.ramp||!w.ramp.on||!rampOk(w))return null;const f=Math.min(w.days.length-1,Math.max(2,w.ramp.from||2));return f<w.days.length?{from:f,order:rampOrder(w)}:null}
-function rampCard(w){if(!rampOk(w))return'';const r=w.ramp||(w.ramp={on:false,from:2});const on=r.on,f=Math.min(w.days.length-1,Math.max(2,r.from||2));
+// Paliers automatiques : dès que la course est assez loin, l'app part du nombre de sorties actuel (profil) et ajoute un jour à la fois.
+function rampFrom(w){const fq=S.prof&&S.prof.freq;return Math.max(2,w.ramp&&w.ramp.from!=null?w.ramp.from:(fq||2))}
+function rampIn(w){if(!rampOk(w))return null;const f=rampFrom(w);return f<w.days.length?{from:f,order:rampOrder(w)}:null}
+function rampCard(w){if(!rampOk(w))return'';const f=Math.min(w.days.length,rampFrom(w));const on=f<w.days.length;
   let plan=null;if(on&&f<w.days.length){try{plan=genPlan(wizInput())}catch(e){}}
   const o=rampOrder(w);const st=plan&&plan.ramp?plan.ramp.starts:[];
-  return`<div class="card v" style="gap:12px"><div class="row2"><span><b>Monter progressivement</b><br><span class="muted small">Ajoute un jour de course à la fois au fil de la préparation, jusqu'à ${w.days.length} sorties par semaine.</span></span><button class="check ${on?'on':''}" data-act="wramp" aria-pressed="${on}" aria-label="Monter progressivement">${ic('check')}</button></div>
-   ${on?`<div class="row2"><span class="small"><b>Aujourd'hui, je cours</b></span><span class="stepper"><button data-wrf="-1" aria-label="Moins">−</button><b style="min-width:110px">${f} fois / sem.</b><button data-wrf="1" aria-label="Plus">+</button></span></div>
-    <span class="flabel">Ordre d'ajout de tes jours</span>
+  return`<div class="card v" style="gap:12px"><div class="row2"><span><b>Montée progressive</b> <span class="chip c">Automatique</span><br><span class="muted small">${on?`Ta course est loin : l'app ajoute un jour de course à la fois, jusqu'à ${w.days.length} sorties par semaine. Rien à faire, tout se met en place tout seul.`:`Tu cours déjà ${w.days.length} fois par semaine : pas besoin de paliers.`}</span></span></div>
+   <div class="row2"><span class="small"><b>Aujourd'hui, je cours</b></span><span class="stepper"><button data-wrf="-1" aria-label="Moins">−</button><b style="min-width:110px">${f} fois / sem.</b><button data-wrf="1" aria-label="Plus">+</button></span></div>
+   ${on?`<span class="flabel">Ordre d'ajout de tes jours</span>
     <div class="v" style="gap:6px">${o.map((d,i)=>{const k=i+1;const s0=k<=f?null:st.find(x=>x.k===k);return`<div class="row2" style="padding:8px 10px;border-radius:12px;background:${k<=f?'var(--pink)':'#fff'};border:1px solid var(--line)"><span class="h" style="gap:8px"><b class="num" style="width:18px">${k}</b><b>${WDN(d)}</b>${d===w.longDay?'<span class="chip c">L</span>':''}</span><span class="h" style="gap:6px"><span class="muted small">${k<=f?'dès le début':s0?'dès le '+fr(s0.t,{day:'numeric',month:'short',year:new Date(s0.t).getFullYear()!==new Date().getFullYear()?'numeric':undefined}):'ajouté plus tard'}</span>${i>0?`<button class="circle" style="width:30px;height:30px" data-rord="${d}:-1" aria-label="Monter ${WDN(d)}" ${i===1?'disabled style="width:30px;height:30px;opacity:.3"':''}>↑</button><button class="circle" style="width:30px;height:30px" data-rord="${d}:1" aria-label="Descendre ${WDN(d)}" ${i===o.length-1?'disabled style="width:30px;height:30px;opacity:.3"':''}>↓</button>`:''}</span></div>`}).join('')}</div>
     <span class="muted small">La sortie longue est toujours là. Chaque nouveau jour commence par un petit footing facile, puis la séance grossit doucement. Le passage d'un palier au suivant se fait automatiquement : l'app te prévient.</span>`:''}</div>`}
 function wizInput(){const w=S.wiz;const p=S.prof;const fr_=w.surface==='free';return{goal:fr_?'free':w.goal,fg:fr_?w.fg:undefined,tkm:w.tkm,tdp:w.tdp,name:fr_?'':w.name,race:fr_?+mon(new Date())+((w.fw||8)-1)*7*DAY+6*DAY+12*3600000:+new Date(w.race+'T12:00'),target:fr_?0:wizTarget(w),goalMode:fr_?'free':w.goalMode,days:w.days,longDay:w.longDay,ramp:rampIn(w),km:p.km,level:w.level,mode:w.mode,vdot:Math.round(wizV(w)*10)/10,noTest:w.ref==='vma',wu:15,cd:10,hour:7,renfo:(w.renfoMode||'pdc')!=='none',renfoMode:w.renfoMode||'pdc',injuries:p.injuryWhen?p.injuries:[],injured:w.injured}}
@@ -1797,7 +1799,12 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
    ========================================================= */
 function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
-function render(opt={}){const sc=$('scroll');const keep=opt.top?0:sc.scrollTop;const wk=$('weeks');const keepWk=wk?wk.scrollLeft:0;
+function autoRamp(){const pl=S.plan;if(!pl||pl.ramp||pl.rampAuto||pl.sync||pl.goal==='free'||S.route!=='app')return;
+  pl.rampAuto=true;const fq=S.prof&&S.prof.freq;const from=Math.max(2,fq||2);
+  if((pl.race-Date.now())/(7*DAY)<17||from>=pl.days.length)return;
+  const L=pl.longDay;const order=[L,...pl.days.filter(d=>d!==L).sort((a,b)=>pos(a)-pos(b))];
+  try{if(regenPlan({ramp:{from,order}})&&S.plan.ramp){S.plan.rampAuto=true;save();setTimeout(()=>toast(`Ton plan monte maintenant par paliers : ${rampTxt(S.plan)}`),400)}else if(S.plan)S.plan.rampAuto=true}catch(e){}}
+function render(opt={}){autoRamp();const sc=$('scroll');const keep=opt.top?0:sc.scrollTop;const wk=$('weeks');const keepWk=wk?wk.scrollLeft:0;
   let h;const r=S.route;
   if(r==='welcome')h=scrWelcome();else if(r==='signup')h=scrSignup();else if(r==='login')h=scrLogin();else if(r==='ob1')h=scrOb1();else if(r==='ob2')h=scrOb2();else if(r==='ob3')h=scrOb3();else if(r==='wiz')h=scrWiz();
   else if(S.view&&S.view.k==='session')h=scrSession(S.view.id);else if(S.view&&S.view.k==='run')h=scrRun(S.view.id);
@@ -2031,7 +2038,7 @@ document.addEventListener('click',e=>{
   if(d.wv){S.wiz.adj=0;S.wiz.vmaK=Math.max(7,Math.min(25,Math.round(((S.wiz.vmaK||11)+ +d.wv)*2)/2));render();return}
   if(d.wp){S.wiz.adj=0;S.wiz.easyPace=Math.max(240,Math.min(600,S.wiz.easyPace+ +d.wp));render();return}
   if(d.day){const w=S.wiz,x=+d.day;if(w.days.includes(x)){if(w.days.length<=3){toast('Minimum 3 jours de course par semaine','warn');return}w.days=w.days.filter(y=>y!==x);if(w.longDay===x)w.longDay=w.days.includes(1)?1:w.days.slice().sort((a,b)=>pos(b)-pos(a))[0]}else{if(w.days.length>=6){toast('Maximum 6 jours : garde au moins un jour de repos','warn');return}w.days=[...w.days,x]}render();return}
-  if(d.wrf){const w=S.wiz;w.ramp.from=Math.min(w.days.length-1,Math.max(2,(w.ramp.from||2)+ +d.wrf));render();return}
+  if(d.wrf){const w=S.wiz;const f=Math.min(w.days.length,rampFrom(w));w.ramp=w.ramp||{};w.ramp.from=Math.min(w.days.length,Math.max(2,f+ +d.wrf));render();return}
   if(d.rord){const w=S.wiz;const[x,dir]=d.rord.split(':').map(Number);const o=rampOrder(w).slice(1);const i=o.indexOf(x),j=i+dir;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];w.rampOrder=o;render();return}
   if(d.week){S.week=+d.week;render();return}
   if(d.check){const s=S.plan.sessions.find(x=>x.id===d.check);if(s.status==='missed'&&!s.resolved){sheet(shMissed(s.id));return}
