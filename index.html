@@ -856,7 +856,7 @@ async function cloudPush(){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.account.
       const{data,error}=await CLOUD.sb.from('runforme_state').update({data:snap(),updated_at:at}).eq('user_id',CLOUD.user.id).eq('updated_at',cur.updated_at).select('updated_at');if(error)throw error;
       if(data&&data.length){CLOUD.base=Date.parse(at);saved=true;break}}
     if(!saved){const at=new Date(Math.max(Date.now(),(CLOUD.base||0)+1)).toISOString();const{error}=await CLOUD.sb.from('runforme_state').upsert({user_id:CLOUD.user.id,data:snap(),updated_at:at});if(error)throw error;CLOUD.base=Date.parse(at)}
-    CLOUD.pending=false;CLOUD.lastOk=Date.now()}catch(e){CLOUD.pending=true}finally{CLOUD.pushing=false;syncDot()}
+    CLOUD.pending=false;CLOUD.lastOk=Date.now();if(S.icsWeeks!=null&&S.plan&&Date.now()-(CLOUD.icsAt||0)>3600000){CLOUD.icsAt=Date.now();icsCloud(S.icsWeeks).catch(()=>{})}}catch(e){CLOUD.pending=true}finally{CLOUD.pushing=false;syncDot()}
   if(CLOUD.again){CLOUD.again=false;cloudPush();return}duoPublish()}
 /* Synchro entre appareils : on récupère la version en ligne dès que l'app revient au premier plan,
    et on ne remplace jamais une version plus récente faite sur un autre appareil : on fusionne. */
@@ -1816,6 +1816,16 @@ function icsText(weeks){const pl=S.plan;if(!pl)return'';const from=+sod(new Date
       'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2('Demain : '+s.title)}`,'TRIGGER:-PT4H','END:VALARM',
       'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2("Aujourd'hui : "+s.title)}`,'TRIGGER:PT8H','END:VALARM','END:VEVENT')});
   L.push('END:VCALENDAR');return L.join('\r\n')}
+// le fichier est mis en ligne dans ton espace (Supabase Storage) : un vrai lien https que l'iPhone sait ouvrir dans Calendrier
+async function icsCloud(weeks){const txt=icsText(weeks);const path=`${CLOUD.user.id}/runforme.ics`;
+  const up=await CLOUD.sb.storage.from('calendars').upload(path,new Blob([txt],{type:'text/calendar'}),{upsert:true,contentType:'text/calendar; charset=utf-8',cacheControl:'60'});if(up.error)throw up.error;
+  const sg=await CLOUD.sb.storage.from('calendars').createSignedUrl(path,365*86400);if(sg.error)throw sg.error;return sg.data.signedUrl}
+function shIcsReady(url,n){return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Calendrier prêt"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">📅 Ton calendrier est prêt</b>
+  <span class="muted small" style="margin-top:-6px">${n} séances, sur la journée entière, avec un rappel la veille à 20 h et le jour même à 8 h.</span>
+  <a class="btn" href="${esc(url.replace(/^https:/,'webcal:'))}">S'abonner (mise à jour automatique)</a>
+  <span class="muted small" style="margin-top:-4px">Conseillé : ton calendrier suit ton plan tout seul, sans doublons. Sur iPhone, touche « S'abonner », puis <b>désactive « Supprimer les alertes »</b> pour garder les rappels.</span>
+  <a class="btn s" href="${esc(url)}" target="_blank" rel="noopener">Ajouter une seule fois</a>
+  <span class="muted small" style="margin-top:-4px">Copie fixe : si ton plan change, il faudra recommencer.</span></div></div>`}
 function shIcs(){const n8=S.plan.sessions.filter(s=>s.status==='planned'&&s.date>=+sod(new Date())&&s.date<+sod(new Date())+56*DAY).length;
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Ajouter à mon calendrier"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">📅 Ajouter à mon calendrier</b>
   <span class="muted small" style="margin-top:-6px">Tes séances s'ajoutent au calendrier de ton téléphone, sur la <b>journée entière</b>, avec <b>un rappel la veille à 20 h</b> et <b>un autre le jour même à 8 h</b>.</span>
@@ -2331,7 +2341,9 @@ const ACT={
   ics(){if(!S.plan)return;sheet(shIcs())},
   review(){if(S.plan)sheet(shReview())},
   reviewshare(){reviewShare()},
-  icsgo(t){icsDownload(+t.dataset.w);closeSheet();if(!isIOS())toast('Fichier calendrier téléchargé : ouvre-le pour ajouter tes séances')},
+  icsgo(t){const w=+t.dataset.w;const n=S.plan.sessions.filter(s=>s.status==='planned'&&s.date>=+sod(new Date())&&(!w||s.date<+sod(new Date())+w*7*DAY)).length;
+    if(CLOUD.on&&CLOUD.user){t.textContent='Préparation…';t.disabled=true;icsCloud(w).then(url=>{S.icsWeeks=w;save();sheet(shIcsReady(url,n))}).catch(e=>{console.warn('ics',e);closeSheet();icsDownload(w);toast('Lien calendrier indisponible : fichier téléchargé à la place','bad')});return}
+    icsDownload(w);closeSheet();if(!isIOS())toast('Fichier calendrier téléchargé : ouvre-le pour ajouter tes séances')},
   recok(){S.recSeen=Object.fromEntries(Object.entries(records()).map(([k,x])=>[k,x.v]));save();render()},
   month(t){const y=+t.dataset.y,m=+t.dataset.m;const d=new Date();if(d.getDate()<=7){const pm=new Date(d.getFullYear(),d.getMonth()-1,1);if(pm.getFullYear()===y&&pm.getMonth()===m){S.monthSeen=y+'-'+m;save()}}sheet(shMonth(y,m))},
   monthshare(t){monthShare(+t.dataset.y,+t.dataset.m)},
