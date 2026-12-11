@@ -133,6 +133,10 @@ h2.t{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800
 .circle.sy-ok,.circle.sy-wait{position:relative}.circle.sy-ok::after,.circle.sy-wait::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;border:2px solid #fff}.circle.sy-ok::after{background:#16a34a}.circle.sy-wait::after{background:#ff9f1c}
 .circle.rbtn{width:32px;height:32px;box-shadow:none;color:var(--ink-soft)}.circle.rbtn:hover{color:var(--violet);border-color:var(--violet)}.circle.rbtn.del:hover{color:var(--bad);border-color:var(--bad)}
 .wk.rec{color:var(--good)}
+.nutri{padding:0;gap:0}.nutri summary{list-style:none;display:flex;flex-direction:column;gap:2px;padding:14px 16px;cursor:pointer}.nutri summary::-webkit-details-marker{display:none}
+.nutri summary::after{content:'';position:absolute}.nutri[open] summary{border-bottom:1px solid var(--line)}.nutri>.nrow,.nutri>span{padding:0 16px}.nutri>.nrow:first-of-type{padding-top:12px}.nutri>:last-child{padding-bottom:14px}
+.nrow{display:flex;gap:12px;align-items:flex-start;padding:6px 0}.nk{flex:none;width:78px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--violet);padding-top:2px}
+.ntimes{display:flex;flex-wrap:wrap;gap:6px}.ntime{font-size:11.5px;background:#F7F2FF;border-radius:8px;padding:3px 7px}
 .chip.ok{background:rgba(22,163,74,.14);color:#0f7a3a}.chip.warn{background:rgba(255,159,28,.18);color:#a85d00}
 /* logo */
 .logo{display:flex;align-items:center;gap:10px}
@@ -1244,6 +1248,9 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
   else h+=`<div class="bib" style="background:#fff">${s.type==='cross'?`<div><div class="l">Matériel</div><div class="x" style="font-size:18px">Salle</div></div>`:`<div><div class="l">Distance</div><div class="x">${fkm(e.d)}<small> km</small></div></div>`}<div><div class="l">Durée</div><div class="x">${fmin(e.t).replace(' min','<small> min</small>')}</div></div><div><div class="l">Effort prévu</div><div class="x" style="color:${effCol(effOf(s))}">${effOf(s)}<small>/10</small></div></div></div><span style="font-size:14px;line-height:1.45">${s.purpose}</span>
   <div class="card v" style="gap:10px"><b>Déroulé</b>${stepsHTML(s.s,false)}</div>`;
   if(s.adj)h+=`<div class="card h" style="gap:10px;background:rgba(229,138,0,.1);border-color:transparent">${ic('info').replace('<svg','<svg width="20" height="20" style="color:#9a5b00;flex:none"')}<span class="small">${s.adj}</span></div>`;
+  if(s.type==='race'){const rc=s.xr?(S.races||[]).find(r=>r.id===s.xr):null;const pl=S.plan;
+    h+=rc?nutriRaceCard(rc.name,+rc.km,+rc.dp||0,rc.surface==='trail'):nutriRaceCard(pl.name||goalOf(pl).L,pl.tkm||goalOf(pl).m/1000,pl.tdp||0,pl.goal==='trail'||pl.goal==='ultra')}
+  else h+=nutriSessionCard(s);
   if(run)h+=`<div class="sec"><h2>Réalisé</h2></div>${runRow(run)}`;
   else if(s.status==='completed'&&s.type!=='renfo')h+=`<div class="sec"><h2>Réalisé</h2></div><div class="card v" style="gap:8px"><b>Séance faite ✓</b><span class="muted small">Aucune information disponible pour l'instant (distance, allure, cardio, tracé). Ajoute-les avec une capture d'écran du résumé de ta montre, un fichier ou à la main.</span>${addBtn(s.id)}${S.strava&&S.strava.on?`<button class="btn s" data-act="stsync">Synchroniser Strava</button>`:''}</div>`;
   if(s.status!=='completed'){h+=`<div class="v" style="gap:10px">`;
@@ -1714,8 +1721,9 @@ function medalsCard(){const M=medals();const got=M.filter(m=>m.got).length;const
 function scrProfile(){const p=S.prof;const P=paces(p.vdot);const z=[.5,.6,.7,.8,.9,1].map(f=>Math.round(p.rest+(p.maxHR-p.rest)*f));const injN={genou:'Genou',achille:'Tendon d\'Achille',mollet:'Mollet',hanche:'Hanche',dos:'Dos',pied:'Pied',autre:'Autre'};
   return`<button class="back" data-tab="home">${ic('chevl')} Accueil</button><h1 class="t">Profil</h1>
   <div class="card h" style="gap:14px"><span class="avatar ${p.sex==='f'?'l':''}" style="width:62px;height:62px;font-size:26px">${esc(p.first[0])}</span><div style="flex:1;min-width:0"><b style="font-family:var(--display);font-size:22px">${esc(p.first)}</b><div class="muted small" style="overflow-wrap:anywhere">${esc(S.account?S.account.email:'')}</div><div class="muted small">${S.runs.length?`${S.runs.length} sortie${S.runs.length>1?'s':''} · ${fkm(S.runs.reduce((a,r)=>a+r.dist,0),0)} km`:'Aucune sortie importée pour l\'instant'}</div></div></div>
-  <div class="metrics">${[['Âge',p.age,'ans'],['Taille',p.height,'cm'],['Poids',p.weight,'kg']].map(x=>`<div class="card tight" style="text-align:center"><div class="muted small">${x[0]}</div><div class="num" style="font-size:22px;font-weight:700">${x[1]} <small class="muted" style="font-size:11px">${x[2]}</small></div></div>`).join('')}</div>
+  <div class="metrics">${[['Âge',p.age,'ans'],['Taille',p.height,'cm'],['Poids',p.weight,'kg']].map(x=>`<button class="card tight" data-act="bodyedit" style="text-align:center;cursor:pointer;width:100%" aria-label="Modifier ${x[0].toLowerCase()}"><div class="muted small">${x[0]} <span style="opacity:.6">✏️</span></div><div class="num" style="font-size:22px;font-weight:700">${x[1]} <small class="muted" style="font-size:11px">${x[2]}</small></div></button>`).join('')}</div>
   <div class="sec"><h2>Mes courses</h2></div>${racesCard()}
+  <button class="card h" data-act="nutriguide" style="gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%"><span style="font-size:26px">🍌</span><span style="flex:1"><b>Mes repères nutrition</b><br><span class="muted small">Quoi manger et boire avant, pendant et après</span></span>${ic('chevr')}</button>
   ${predCard(p)}
   ${medalsCard()}
   <div class="sec"><h2>Condition physique</h2></div><div class="card v" style="gap:10px">${[['Course',{'0':'Débutant·e (moins de 2 mois)','2-6':'Depuis 2 à 6 mois','6-24':'Depuis 6 mois à 2 ans','24+':'Depuis plus de 2 ans'}[p.since]],['Fréquence',`${p.freq===0?'0 à 1':p.freq===4?'4 ou +':p.freq} fois par semaine · ${p.km} km`],['Blessures',p.injuries.length?p.injuries.map(x=>injN[x]).join(', ')+(p.injuryWhen==='now'?' (douloureux)':' (guéri)'):'Aucune']].map(x=>`<div class="row2"><span class="muted">${x[0]}</span><b style="text-align:right">${x[1]}</b></div>`).join('')}</div>
@@ -1731,6 +1739,50 @@ function scrProfile(){const p=S.prof;const P=paces(p.vdot);const z=[.5,.6,.7,.8,
    Feuilles (décaler, ressenti, bilan, montre)
    ========================================================= */
 const HARD=QUAL.concat(['long']);
+/* =========================================================
+   Nutrition : quoi manger et boire avant, pendant et après chaque séance,
+   un plan minuté pour les courses, et un guide de repères.
+   Repères généraux de sport d'endurance, à adapter à chacun.
+   ========================================================= */
+const fh=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h${m?String(m).padStart(2,'0'):''}`:`${m} min`};
+// temps estimé d'une course (route : prédiction VDOT ; trail : km-effort à une vitesse qui baisse avec la distance)
+function raceTime(km,dp,trail){const v=(S.prof&&S.prof.vdot)||40;if(!trail)return predict(km*1000,v);
+  const E=km+(dp||0)/100;const vE=3600/(paces(v).E[0]||paces(v).E);const f=E<=25?1:E<=45?.92:E<=80?.85:.78;return E/(vE*f)*3600}
+function nutriPlan(sec,hot){const h=sec/3600;const cph=h<1.25?0:h<2.5?40:60;const water=hot?700:500;
+  const salt=h>=2||hot;const items=cph?Math.ceil(h*cph/25):0;const every=cph?Math.round(60*25/cph/5)*5:0;return{h,cph,water,salt,items,every}}
+function nutriSessionCard(s){if(s.type==='renfo'||s.type==='cross')return'';const t=s.type==='race'?null:sEst(s).t;if(t==null)return'';
+  const hr=new Date(s.date).getHours();const long=t>=75*60,vlong=t>=150*60,hard=QUAL.includes(s.type);const P=nutriPlan(t);
+  const before=t<50*60&&!hard?`Footing court : tu peux partir à jeun le matin, ou 1 à 2 h après un repas léger.${hr<10?' Un verre d\'eau au réveil suffit.':''}`
+    :vlong?`Repas riche en glucides <b>2 à 3 h avant</b> (pain, riz, pâtes, flocons d'avoine), peu de fibres et de gras. Si tu cours tôt : petit-déjeuner 1 h 30 avant (pain + miel ou confiture, banane) et une compote 15 min avant le départ.`
+    :`Petit repas ou collation <b>1 h 30 à 2 h avant</b> (pain + miel, banane, yaourt). ${hard?'Évite de faire une séance dure le ventre vide : tu manquerais d\'énergie sur les efforts.':''}`;
+  const during=t<60*60?`Rien à manger. De l'eau seulement s'il fait chaud.`
+    :!vlong?`Bois 400 à 600 ml par heure, par petites gorgées toutes les 10–15 min. ${long?'Tu peux prendre 1 gel ou 1 pâte de fruits vers la 45e minute pour t\'habituer.':''}`
+    :`Vise <b>${P.cph} g de glucides par heure</b> : 1 gel ou 1 pâte de fruits toutes les ${P.every} min (environ <b>${P.items}</b> au total), et 500 à 700 ml d'eau par heure. Ajoute du sel (pastille ou boisson d'effort) s'il fait chaud.${t>=180*60?' Au-delà de 3 h, alterne avec du solide : barre, banane, quelques crackers salés.':''}<br><b>C'est ta séance pour tester ce que tu mangeras en course.</b>`;
+  const after=long||hard?`Dans les <b>30 à 60 min</b> : glucides + protéines (lait chocolaté, yaourt + banane, ou un vrai repas : riz/pâtes + œufs, poulet ou légumineuses). Bois jusqu'à avoir les urines claires.`
+    :`Un repas normal suffit. Bois un grand verre d'eau en rentrant.`;
+  return`<details class="card nutri" ${vlong?'open':''}><summary><b>🍌 Manger et boire</b><span class="muted small">${vlong?'Sortie longue : à préparer':t<60*60?'Séance courte':'Hydratation'}</span></summary>
+    <div class="nrow"><span class="nk">Avant</span><span class="small">${before}</span></div><div class="nrow"><span class="nk">Pendant</span><span class="small">${during}</span></div><div class="nrow"><span class="nk">Après</span><span class="small">${after}</span></div></details>`}
+function nutriRaceCard(name,km,dp,trail){const sec=raceTime(km,dp,trail);const P=nutriPlan(sec);
+  const sched=[];if(P.cph){const alt=['gel','pâte de fruits'];let k=0;for(let m=P.every;m<Math.min(sec/60-10,180);m+=P.every){const solid=P.h>=4&&k%3===2;sched.push(`<span class="ntime"><b>${fh(m*60)}</b> ${solid?'solide (barre, banane, salé)':alt[k%2]}</span>`);k++}}
+  const nGel=Math.ceil(P.items*(P.h>=4?.67:1)),nSolid=P.h>=4?P.items-nGel+2:0;
+  return`<details class="card nutri" open><summary><b>🍌 Plan nutrition de ${esc(name)}</b><span class="muted small">Temps estimé ≈ ${fh(sec)}</span></summary>
+    <div class="nrow"><span class="nk">La veille</span><span class="small">Repas riche en glucides (pâtes, riz, pommes de terre), <b>peu de fibres, de gras et d'épices</b>. Rien de nouveau. Bois régulièrement dans la journée.</span></div>
+    <div class="nrow"><span class="nk">Le matin</span><span class="small">Petit-déjeuner <b>3 h avant le départ</b> : pain blanc + miel ou confiture, ou porridge, banane, boisson chaude. Ce que tu as testé à l'entraînement. Puis <b>une compote ou une demi-banane 30 min avant</b>, et quelques gorgées d'eau.</span></div>
+    <div class="nrow"><span class="nk">Pendant</span><span class="small">${P.cph?`<b>${P.cph} g de glucides par heure</b>${P.h>=6?' (tu pourras monter vers 70–90 g si ton estomac s\'y est habitué à l\'entraînement)':''}, soit 1 prise toutes les <b>${P.every} min</b>. Bois <b>${P.water} ml par heure</b>${P.salt?', avec du sel (pastilles ou boisson d\'effort)':''}. Commence dès la 1re prise prévue, sans attendre d'avoir faim.`:`Course courte : de l'eau si besoin, rien à manger.`}</span></div>
+    ${P.cph?`<div class="nrow"><span class="nk">À emporter</span><span class="small">≈ <b>${nGel} gels ou pâtes de fruits</b>${nSolid?` + <b>${nSolid} en-cas solides</b> (barres, pain d'épices, crackers salés)`:''}${P.salt?` + pastilles de sel`:''}. Complète aux ravitaillements (soupe, salé, coca en fin de course si ton estomac le supporte).</span></div>
+    <div class="nrow"><span class="nk">Minutage</span><span class="ntimes">${sched.join('')}${sec>190*60?`<span class="small" style="width:100%">… puis <b>le même rythme jusqu'à l'arrivée</b> : une prise toutes les ${P.every} min, avec du solide toutes les 3 prises.</span>`:''}</span></div>`:''}
+    <div class="nrow"><span class="nk">Après</span><span class="small">Bois tout de suite, puis glucides + protéines dans l'heure (lait chocolaté, sandwich, repas). Une boisson avec du sel aide à récupérer.</span></div>
+    <span class="muted small">Repères généraux pour un sportif en bonne santé : teste-les à l'entraînement et ajuste à ton ressenti.</span></details>`}
+function shNutriGuide(){return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Mes repères nutrition" style="max-height:88vh;overflow:auto"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Mes repères nutrition</b>
+  <span class="muted small" style="margin-top:-6px">Les règles de base pour bien courir, de la sortie de 30 min à l'ultra.</span>
+  <div class="nrow"><span class="nk">Avant</span><span class="small">Repas complet <b>2 à 3 h avant</b> une séance dure ou longue (glucides, peu de fibres et de gras). Collation légère <b>30 à 60 min avant</b> si besoin : banane, compote, pain + miel. Footing court le matin : à jeun possible.</span></div>
+  <div class="nrow"><span class="nk">Boire</span><span class="small">Moins de 1 h : eau seulement s'il fait chaud. Plus de 1 h : <b>400 à 800 ml par heure</b> selon la chaleur, par petites gorgées toutes les 10–15 min. Au-delà de 2 h ou par forte chaleur : ajoute du sel.</span></div>
+  <div class="nrow"><span class="nk">Manger</span><span class="small">Plus de 1 h 15 : <b>30 à 60 g de glucides par heure</b> (1 gel ≈ 25 g, 1 pâte de fruits ≈ 20 g). En ultra : jusqu'à 60–90 g par heure avec un estomac entraîné, et du solide salé toutes les 2–3 prises.</span></div>
+  <div class="nrow"><span class="nk">S'entraîner</span><span class="small">L'estomac s'entraîne comme les jambes : <b>teste tout sur tes sorties longues</b> (marques de gels, quantités, horaires). Le jour de la course, rien de nouveau.</span></div>
+  <div class="nrow"><span class="nk">Après</span><span class="small">Dans l'heure : <b>glucides + protéines</b> (lait chocolaté, yaourt + banane, repas). Réhydrate-toi jusqu'à avoir les urines claires.</span></div>
+  <div class="nrow"><span class="nk">Attention</span><span class="small">Nausées, crampes ou ventre en vrac : ralentis, bois par petites gorgées et passe au salé. Si ça revient souvent, parles-en à un médecin du sport ou un diététicien.</span></div>
+  <button class="btn" data-close>Compris</button></div></div>`}
+
 /* =========================================================
    Après la course objectif : le plan continue avec une récupération adaptée à la distance
    (1 semaine pour un 10 km … 4 semaines pour un ultra), puis « Et maintenant ? ».
@@ -2041,6 +2093,14 @@ function shVma(id){const s=S.plan.sessions.find(x=>x.id===id);const guess=Math.r
 /* ---------- actions ---------- */
 const ACT={
   raceadd(){sheet(shRace(null))},
+  nutriguide(){sheet(shNutriGuide())},
+  bodyedit(){const p=S.prof;const f=(id,l,v,u,mn,mx,st)=>`<div class="field" style="flex:1"><label for="${id}">${l} (${u})</label><input class="inp" id="${id}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${v}"></div>`;
+    sheet(`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Modifier mes infos"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Mes infos</b>
+    <div class="h" style="gap:10px">${f('bd-age','Âge',p.age,'ans',12,90,1)}${f('bd-h','Taille',p.height,'cm',120,220,1)}${f('bd-w','Poids',p.weight,'kg',35,160,0.1)}</div>
+    <span class="muted small">Ces infos servent à estimer tes calories et ta fréquence cardiaque.</span><button class="btn" data-act="bodysave">Enregistrer</button></div></div>`)},
+  bodysave(){const g=(id,mn,mx)=>{const v=parseFloat(String($(id).value).replace(',','.'));return v>=mn&&v<=mx?v:null};
+    const a=g('bd-age',12,90),h=g('bd-h',120,220),w=g('bd-w',35,160);if(a==null||h==null||w==null){toast('Vérifie les valeurs : âge 12–90, taille 120–220 cm, poids 35–160 kg','bad');return}
+    Object.assign(S.prof,{age:Math.round(a),height:Math.round(h),weight:Math.round(w*10)/10});save();closeSheet();render();toast('Infos mises à jour ✓')},
   raceedit(t){sheet(shRace(t.dataset.id))},
   raceask(t){const r=(S.races||[]).find(x=>x.id===t.dataset.id);if(!r)return;sheet(`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Supprimer la course"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Supprimer « ${esc(r.name)} » ?</b>
     <span class="muted small">Elle sera retirée de ta liste et de ton plan. Les séances autour redeviennent normales.</span>
