@@ -1808,16 +1808,16 @@ function icsText(weeks){const pl=S.plan;if(!pl)return'';const from=+sod(new Date
   const fold=l=>{const out=[];while(l.length>72){out.push(l.slice(0,72));l=' '+l.slice(72)}out.push(l);return out.join('\r\n')};
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RunForMe//FR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:RunForMe'];
   pl.sessions.filter(s=>s.status==='planned'&&s.date>=from&&s.date<to).forEach(s=>{const e=sEst(s);const T=TYPES[s.type]||TYPES.easy;const dur=Math.max(20*60,e.t||1800)+(s.type==='renfo'?0:10*60);
-    const toEve=Math.round((s.date-(+sod(new Date(s.date))-4*3600000))/60000);
+    const d0=new Date(s.date),d1=new Date(+sod(d0)+DAY+3600000);const day=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
     const what=s.type==='renfo'?`Renfo ${s.renfo.min} min`:`${s.type==='cross'?'':'≈ '+fkm(e.d)+' km · '}≈ ${fmin(e.t)}`;
-    L.push('BEGIN:VEVENT',`UID:${s.id}@runforme`,`DTSTAMP:${dt(Date.now())}`,`DTSTART:${dt(s.date)}`,`DTEND:${dt(s.date+dur*1000)}`,
+    L.push('BEGIN:VEVENT',`UID:${s.id}@runforme`,`DTSTAMP:${dt(Date.now())}`,`DTSTART;VALUE=DATE:${day(d0)}`,`DTEND;VALUE=DATE:${day(d1)}`,'TRANSP:TRANSPARENT',
       fold(`SUMMARY:${s.type==='renfo'?'💪':s.type==='race'?'🏁':'🏃'} ${esc2(s.title)}`),fold(`DESCRIPTION:${esc2(what+'\n\n'+(s.purpose||'')+'\n\nOuvre RunForMe pour le détail de la séance.')}`),
-      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2('Demain : '+s.title)}`,`TRIGGER:-PT${toEve}M`,'END:VALARM',
-      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2('Dans 1 h : '+s.title)}`,'TRIGGER:-PT1H','END:VALARM','END:VEVENT')});
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2('Demain : '+s.title)}`,'TRIGGER:-PT4H','END:VALARM',
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2("Aujourd'hui : "+s.title)}`,'TRIGGER:PT8H','END:VALARM','END:VEVENT')});
   L.push('END:VCALENDAR');return L.join('\r\n')}
 function shIcs(){const n8=S.plan.sessions.filter(s=>s.status==='planned'&&s.date>=+sod(new Date())&&s.date<+sod(new Date())+56*DAY).length;
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Ajouter à mon calendrier"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">📅 Ajouter à mon calendrier</b>
-  <span class="muted small" style="margin-top:-6px">Tes séances s'ajoutent au calendrier de ton téléphone, avec <b>un rappel la veille à 20 h</b> et <b>un autre 1 h avant</b>.</span>
+  <span class="muted small" style="margin-top:-6px">Tes séances s'ajoutent au calendrier de ton téléphone, sur la <b>journée entière</b>, avec <b>un rappel la veille à 20 h</b> et <b>un autre le jour même à 8 h</b>.</span>
   <button class="btn" data-act="icsgo" data-w="8">Les 8 prochaines semaines (${n8} séances)</button><button class="btn s" data-act="icsgo" data-w="0">Tout le plan</button>
   <span class="muted small">Sur iPhone : touche <b>« Tout ajouter »</b>, puis choisis un calendrier (l'idéal : un calendrier « RunForMe » que tu crées dans l'app Calendrier). Si ton plan change, recommence : supprime d'abord ce calendrier pour éviter les doublons.</span></div></div>`}
 function icsDownload(weeks){const txt=icsText(weeks);if(!txt)return;
