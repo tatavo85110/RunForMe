@@ -141,6 +141,7 @@ h2.t{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips .chip{border:1px solid var(--line);background:#fff;cursor:pointer;font-size:12.5px;padding:7px 11px}.chips .chip.on{background:var(--violet);color:#fff;border-color:var(--violet)}
 @media (min-width:700px){.recs{grid-template-columns:repeat(4,1fr)}}
 .surf{margin-left:6px;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;letter-spacing:0}.surf.trail{background:#E8F7EE;color:#0f7a3a}.surf.route{background:#EEF2FF;color:#3346b8}
+.ba{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}.ba .up{color:var(--good);font-size:11px}.ba .down{color:var(--bad);font-size:11px}
 .chip.ok{background:rgba(22,163,74,.14);color:#0f7a3a}.chip.warn{background:rgba(255,159,28,.18);color:#a85d00}
 /* logo */
 .logo{display:flex;align-items:center;gap:10px}
@@ -1231,7 +1232,7 @@ function scrPlan(){const pl=S.plan;
   const w=S.week??curWeek();const ss=sessionsWeek(w);const G=goalOf(pl);const ph=(ss.find(s=>s.type!=='renfo')||{}).p||'base';
   const km=ss.filter(s=>s.type!=='renfo').reduce((a,s)=>a+sEst(s).d,0);
   return`<div class="h" style="align-items:flex-start"><div style="flex:1"><span class="eyebrow">${G.free?`Programme ${pl.weeks} semaines · fin le ${fr(pl.race,{day:'numeric',month:'long'})}`:`${G.L} · J-${Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY))}`}</span><h1 class="t">${esc(pl.name||(G.free?G.L:'Objectif '+G.L))}</h1></div><button class="circle" data-act="planmenu" aria-label="Options du plan" aria-expanded="false">•••</button></div>
-  <div id="pmenu" hidden class="card v" style="gap:8px"><button class="btn s" data-act="sendweek">${S.prof.watch==='garmin'?'Envoyer la prochaine séance à la Garmin':COPYW(S.prof.watch)?'Voir la prochaine séance à recopier':'Envoyer les 7 prochains jours à la montre'}</button><button class="btn s" data-act="ics">📅 Ajouter mes séances à mon calendrier</button><button class="btn s" data-act="ease">Alléger la semaine (fatigue, maladie)</button><button class="btn s" data-act="newplan">Nouveau plan</button><button class="btn s" data-act="delplan" style="color:var(--bad)">Supprimer le plan</button></div>
+  <div id="pmenu" hidden class="card v" style="gap:8px"><button class="btn s" data-act="sendweek">${S.prof.watch==='garmin'?'Envoyer la prochaine séance à la Garmin':COPYW(S.prof.watch)?'Voir la prochaine séance à recopier':'Envoyer les 7 prochains jours à la montre'}</button><button class="btn s" data-act="ics">📅 Ajouter mes séances à mon calendrier</button><button class="btn s" data-act="review">📈 Ma progression (avant / après)</button><button class="btn s" data-act="ease">Alléger la semaine (fatigue, maladie)</button><button class="btn s" data-act="newplan">Nouveau plan</button><button class="btn s" data-act="delplan" style="color:var(--bad)">Supprimer le plan</button></div>
   <div class="card v" style="gap:12px"><div class="h" style="flex-wrap:wrap;gap:6px"><span class="chip f">${PH[(sessionsWeek(curWeek()).find(s=>s.type!=='renfo')||{}).p||'base']}</span><span class="chip">${{cautious:'Prudent',standard:'Standard',ambitious:'Ambitieux'}[pl.mode]}</span><span class="chip">${rampNow(pl)} courses${pl.sessions.some(s=>s.type==='renfo')?' + 1 renfo':''} / sem.</span></div>
    <div class="metrics"><div class="m"><div class="l">${curWeek()>=pl.weeks?'Récup':'Semaine'}</div><div class="x">${curWeek()>=pl.weeks?(curWeek()-pl.weeks+1)+'<small> / '+pl.postWeeks+'</small>':(curWeek()+1)+'<small> / '+pl.weeks+'</small>'}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${G.free?{forme:'Forme',vitesse:'Vitesse',endurance:'Endurance',reprise:'Reprise'}[G.fg]:pl.goalMode==='finish'?'Finir':fdur(pl.goalPace*G.m/1000)}</div></div><div class="m"><div class="l">Aujourd'hui</div><div class="x" style="font-size:16px">${fdur(predict(G.m,S.prof.vdot))}</div></div></div>
    <div class="progress"><i style="width:${prog()*100}%"></i></div><span class="muted small">${Math.round(prog()*100)} % des séances réalisées</span></div>
@@ -1997,10 +1998,55 @@ function addPost(pl){if(!pl||pl.postWeeks!=null)return pl;const P=postSpan(pl);p
   const maxW=Math.max(pl.weeks-1,...pl.sessions.filter(s=>s.p==='recovery').map(s=>s.w));pl.postWeeks=maxW-(pl.weeks-1);pl.postEnd=race+P.days*DAY;return pl}
 // plans déjà créés : ajout une seule fois
 function autoPost(){const pl=S.plan;if(!pl||S.route!=='app'||(pl.postWeeks!=null&&pl.nightDone))return;addPost(pl);nightRuns(pl);save()}
+/* =========================================================
+   Bilan du plan : début du plan → fin du plan (avant / après)
+   ========================================================= */
+function planReview(){const pl=S.plan;if(!pl)return null;const G=goalOf(pl);const now=Date.now();const race=+sod(pl.race);const end=Math.min(now,race+DAY);const done=now>=race;
+  const runs=(S.runs||[]).filter(r=>r.dist>0&&r.dur>0);const inPlan=runs.filter(r=>r.start>=pl.start&&r.start<end);
+  const wkAvg=(a,b)=>{const n=Math.max(1,(b-a)/(7*DAY));return runs.filter(r=>r.start>=a&&r.start<b).reduce((s,r)=>s+r.dist,0)/1000/n};
+  const before=runs.filter(r=>r.start>=pl.start-28*DAY&&r.start<pl.start);
+  const startWin=before.length?[pl.start-28*DAY,pl.start]:[pl.start,pl.start+28*DAY];
+  const endTo=Math.min(end,done?taperStart(pl):end),endWin=[Math.max(startWin[1],endTo-28*DAY),endTo];
+  const pace=(a,b)=>{const R=runs.filter(r=>r.start>=a&&r.start<b&&r.dist>=3000&&!(r.sid&&/race/.test((S.plan.sessions.find(x=>x.id===r.sid)||{}).type||'')));const d=R.reduce((s,r)=>s+r.dist,0);return d?R.reduce((s,r)=>s+r.dur,0)/d*1000:null};
+  const vh=(S.prof.vmaHist||[]);const vma0=(vh.filter(x=>x.d<=pl.start+7*DAY).pop()||vh[0]||{}).v||null,vma1=(vh[vh.length-1]||{}).v||null;
+  const m=G.free?10000:G.m;const v0=pl.startV||S.prof.vdot,v1=S.prof.vdot;
+  const longBefore=runs.filter(r=>r.start<pl.start).reduce((s,r)=>Math.max(s,r.dist),0),longIn=inPlan.reduce((s,r)=>Math.max(s,r.dist),0);
+  const ss=pl.sessions.filter(s=>s.p!=='recovery'&&s.type!=='renfo'&&s.date<end);const rs=pl.sessions.find(s=>s.type==='race'&&!s.xr);const raceRun=rs&&runs.find(r=>r.sid===rs.id);
+  const rows=[['Forme (VDOT)',f1(v0),f1(v1),v1-v0,1],
+    vma0&&vma1?['VMA',f1(vma0)+' km/h',f1(vma1)+' km/h',vma1-vma0,1]:null,
+    ['Temps estimé '+(G.free?'10 km':G.m>=42195?'marathon':G.m>=21000?'semi':G.m>=10000?'10 km':'5 km'),fdur(predict(Math.min(m,42195),v0)),fdur(predict(Math.min(m,42195),v1)),predict(Math.min(m,42195),v0)-predict(Math.min(m,42195),v1),1],
+    ['Km par semaine',f1(wkAvg(...startWin))+' km',f1(wkAvg(...endWin))+' km',wkAvg(...endWin)-wkAvg(...startWin),1],
+    ['Plus longue sortie',longBefore?fkm(longBefore)+' km':'—',longIn?fkm(longIn)+' km':'—',longIn-longBefore,1],
+    pace(...startWin)&&pace(...endWin)?['Allure moyenne',fpace(pace(...startWin)),fpace(pace(...endWin)),pace(...startWin)-pace(...endWin),1]:null].filter(Boolean);
+  return{pl,G,done,rows,totKm:inPlan.reduce((s,r)=>s+r.dist,0)/1000,totElev:inPlan.reduce((s,r)=>s+(r.elev||0),0),totTime:inPlan.reduce((s,r)=>s+r.dur,0),n:inPlan.length,
+    done_:ss.filter(s=>s.status==='completed').length,planned:ss.length,weeks:Math.max(1,Math.round((end-pl.start)/(7*DAY))),raceRun}}
+const fpace=s=>s?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')} /km`:'—';
+function shReview(){const R=planReview();if(!R)return'';const c=(l,v)=>`<div class="rec"><span class="muted small">${l}</span><b>${v}</b></div>`;
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Bilan du plan" style="max-height:90vh;overflow:auto"><span class="grab"></span>
+   <b style="font-family:var(--display);font-size:22px">📈 ${R.done?'Bilan de ton plan':'Ta progression jusqu\'ici'}</b><span class="muted small" style="margin-top:-6px">${esc(R.pl.name||R.G.L)} · ${R.weeks} semaine${R.weeks>1?'s':''}${R.done?'':' (le bilan complet arrive après la course)'}</span>
+   ${R.raceRun?`<div class="card h" style="gap:12px;align-items:center;background:linear-gradient(135deg,#FFF4D6,#FFE5F1);border-color:transparent"><span style="font-size:28px">🏁</span><span style="flex:1"><b>Ta course : ${fdur(R.raceRun.dur)}</b><br><span class="muted small">${fkm(R.raceRun.dist)} km${R.raceRun.elev?' · '+Math.round(R.raceRun.elev)+' m D+':''}</span></span></div>`:''}
+   <div class="ba"><span></span><span class="muted small">Début</span><span class="muted small">${R.done?'Fin':'Aujourd\'hui'}</span>
+    ${R.rows.map(x=>`<span class="small"><b>${x[0]}</b></span><span>${x[1]}</span><span><b>${x[2]}</b> ${x[3]>0.05?'<span class="up">▲</span>':x[3]<-0.05?'<span class="down">▼</span>':''}</span>`).join('')}</div>
+   <b style="margin-top:4px">Pendant le plan</b>
+   <div class="recs">${c('Distance',f1(R.totKm)+' km')}${c('Temps',fdur(R.totTime))}${c('Dénivelé',Math.round(R.totElev)+' m D+')}${c('Séances faites',R.planned?R.done_+' / '+R.planned+' ('+Math.round(R.done_/R.planned*100)+' %)':'—')}</div>
+   <span class="muted small">▲ = progrès. Les mesures viennent de tes sorties enregistrées et de tes tests de VMA : plus tu enregistres, plus le bilan est juste.</span>
+   <button class="btn" data-act="reviewshare">📸 Partager mon avant / après</button></div></div>`}
+async function reviewShare(){const R=planReview();if(!R)return;const W=1080,H=1920;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#FFE5F1');gr.addColorStop(.55,'#F1E8FF');gr.addColorStop(1,'#E3F6F2');g.fillStyle=gr;g.fillRect(0,0,W,H);
+  try{await document.fonts.ready}catch(e){}const F=(w,s)=>`${w} ${s}px ${getComputedStyle(document.body).fontFamily}`;
+  g.fillStyle='#7226FF';g.font=F('800 italic',64);g.fillText('RunForMe',90,170);g.fillStyle='#1B0B4D';g.font=F('800 italic',96);g.fillText('Avant / après',90,360);
+  g.font=F('600',50);g.fillStyle='#6b5a8e';g.fillText((R.pl.name||R.G.L).slice(0,30),90,440);
+  let y=600;R.rows.slice(0,6).forEach(x=>{g.fillStyle='rgba(255,255,255,.78)';g.fillRect(90,y-70,900,170);g.fillStyle='#6b5a8e';g.font=F('600',36);g.fillText(x[0],130,y);
+    g.fillStyle='#1B0B4D';g.font=F('700',54);g.fillText(`${x[1]}  →  ${x[2]}`,130,y+70);y+=200});
+  g.fillStyle='#1B0B4D';g.font=F('800 italic',54);g.fillText(`${f1(R.totKm)} km en ${R.weeks} semaines`,90,1820);
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));const file=new File([blob],'RunForMe-avant-apres.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Mon avant / après'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Image enregistrée')}
+
 function postCard(){const pl=S.plan;if(!pl||!pl.postEnd||goalOf(pl).free)return'';const t=+sod(new Date());if(t<=+sod(pl.race))return'';
   const left=Math.round((pl.postEnd-t)/DAY);
-  if(left>2)return`<div class="card h" style="gap:12px;align-items:center"><span class="badge" style="background:#E8F7EE;color:var(--good)">${ic('leaf')}</span><span style="flex:1"><b>Récupération en cours</b><br><span class="muted small">Encore ${left} jour${left>1?'s':''} de reprise douce après ${esc(pl.name||'ta course')}. Pas de séance dure, écoute tes jambes.</span></span></div>`;
-  return`<div class="card v" style="gap:10px"><b style="font-family:var(--display);font-size:20px">Récup terminée 🎉 Et maintenant ?</b><span class="muted small">Ton corps a récupéré de ${esc(pl.name||'ta course')}. Choisis ta prochaine course pour créer un nouveau plan, ou ajoute-la d'abord dans « Mes courses ».</span><button class="btn" data-act="newplan">Créer mon prochain plan</button><button class="btn s" data-tab="profile">Voir mes courses</button></div>`}
+  if(left>2)return`<div class="card h" style="gap:12px;align-items:center"><span class="badge" style="background:#E8F7EE;color:var(--good)">${ic('leaf')}</span><span style="flex:1"><b>Récupération en cours</b><br><span class="muted small">Encore ${left} jour${left>1?'s':''} de reprise douce après ${esc(pl.name||'ta course')}. Pas de séance dure, écoute tes jambes.</span></span></div><button class="card h" data-act="review" style="gap:12px;align-items:center;cursor:pointer;width:100%;text-align:left;background:linear-gradient(135deg,#F1E8FF,#E3F6F2);border-color:transparent"><span style="font-size:28px">📈</span><span style="flex:1"><b>Ton avant / après</b><br><span class="muted small">Ta progression du début à la fin du plan</span></span>${sm(ic('chevr'),18)}</button>`;
+  return`<div class="card v" style="gap:10px"><b style="font-family:var(--display);font-size:20px">Récup terminée 🎉 Et maintenant ?</b><span class="muted small">Ton corps a récupéré de ${esc(pl.name||'ta course')}. Choisis ta prochaine course pour créer un nouveau plan, ou ajoute-la d'abord dans « Mes courses ».</span><button class="btn s" data-act="review">📈 Voir mon avant / après</button><button class="btn" data-act="newplan">Créer mon prochain plan</button><button class="btn s" data-tab="profile">Voir mes courses</button></div>`}
 
 /* =========================================================
    Mes courses : les courses où je suis inscrit·e et celles que je veux faire.
@@ -2283,6 +2329,8 @@ const ACT={
   raceadd(){sheet(shRace(null))},
   nutriguide(){sheet(shNutriGuide())},
   ics(){if(!S.plan)return;sheet(shIcs())},
+  review(){if(S.plan)sheet(shReview())},
+  reviewshare(){reviewShare()},
   icsgo(t){icsDownload(+t.dataset.w);closeSheet();if(!isIOS())toast('Fichier calendrier téléchargé : ouvre-le pour ajouter tes séances')},
   recok(){S.recSeen=Object.fromEntries(Object.entries(records()).map(([k,x])=>[k,x.v]));save();render()},
   month(t){const y=+t.dataset.y,m=+t.dataset.m;const d=new Date();if(d.getDate()<=7){const pm=new Date(d.getFullYear(),d.getMonth()-1,1);if(pm.getFullYear()===y&&pm.getMonth()===m){S.monthSeen=y+'-'+m;save()}}sheet(shMonth(y,m))},
