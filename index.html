@@ -132,6 +132,7 @@ h2.t{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800
 .chip.c{background:rgba(18,175,194,.15);color:#077584}
 .circle.sy-ok,.circle.sy-wait{position:relative}.circle.sy-ok::after,.circle.sy-wait::after{content:'';position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;border:2px solid #fff}.circle.sy-ok::after{background:#16a34a}.circle.sy-wait::after{background:#ff9f1c}
 .circle.rbtn{width:32px;height:32px;box-shadow:none;color:var(--ink-soft)}.circle.rbtn:hover{color:var(--violet);border-color:var(--violet)}.circle.rbtn.del:hover{color:var(--bad);border-color:var(--bad)}
+.wk.rec{color:var(--good)}
 .chip.ok{background:rgba(22,163,74,.14);color:#0f7a3a}.chip.warn{background:rgba(255,159,28,.18);color:#a85d00}
 /* logo */
 .logo{display:flex;align-items:center;gap:10px}
@@ -512,7 +513,7 @@ function freeGoal(fg){fg=FREE[fg]?fg:'forme';const B={forme:[GOALS.tenK,{cap:14,
 const goalOf=o=>o.goal==='free'?freeGoal(o.fg):o.goal==='trail'?trailGoal(o.tkm,o.tdp):{...GOALS[o.goal],km:GOALS[o.goal].m/1000};
 const TYPES={test:['Test VMA','#160078','gauge'],easy:['Footing','#12AFC2','run'],recovery:['Récupération','#5CCFD9','leaf'],long:['Sortie longue','#7226FF','road'],tempo:['Seuil','#FF9F1C','gauge'],intervals:['Fractionné','#F042FF','bolt'],hills:['Côtes','#C23BD4','mount'],fartlek:['Fartlek','#FF6FB5','wave'],racePace:['Allure course','#E0306E','target'],race:['Jour de course','#160078','flag'],renfo:['Renfo','#4C6FFF','dumb'],cross:['Vélo ou rameur','#4C9AFF','wave']};
 const KIND={warmup:['Échauffement','#5CCFD9'],work:['Effort','#F042FF'],recovery:['Récup','#B9B2E0'],cooldown:['Retour au calme','#5CCFD9'],steady:['Course','#7226FF']};
-const PH={prep:'Préparation générale',base:'Fondations',build:'Développement',peak:'Spécifique',taper:'Affûtage'};
+const PH={prep:'Préparation générale',base:'Fondations',build:'Développement',peak:'Spécifique',taper:'Affûtage',recovery:'Récupération'};
 const QUAL=['tempo','intervals','hills','fartlek','racePace','race','test'];
 // Familles de séances pour s'entraîner ensemble : même famille le même jour, chacun à son niveau
 const FAM={fartlek:['fartlek','pyramid','natureFartlek'],cotes:['hills','longHills','shortClimbs','climbs','downhill','powerHike'],fractionne:['intervals','vma3030','ladder','mixed'],seuil:['threshold','sweet','tempoRun','cruise','progressive']};
@@ -1132,7 +1133,7 @@ function shEx(id,dose){const e=EX.find(x=>x.id===id);if(!e)return'';const inj=S.
    <div class="v" style="gap:6px;font-size:14px;line-height:1.5;color:var(--ink-soft)"><span><b style="color:var(--ink)">Comment :</b> ${esc(e.cue)}</span><span><b style="color:var(--ink)">Pourquoi :</b> ${esc(e.why)}</span></div>
    <button class="btn" data-close>Fermer</button></div></div>`}
 function isToday(ts){return+sod(ts)===+sod(new Date())}
-function curWeek(){if(!S.plan)return 0;const w=Math.floor((+mon(new Date())-S.plan.start)/(7*DAY));return Math.max(0,Math.min(S.plan.weeks-1,w))}
+function curWeek(){if(!S.plan)return 0;const w=Math.round((+mon(new Date())-S.plan.start)/(7*DAY));return Math.max(0,Math.min(totalWeeks(S.plan)-1,w))}
 function sessionsWeek(w){return S.plan?S.plan.sessions.filter(s=>s.w===w):[]}
 function runTitle(r){if(r.title)return r.title;if(r.sid&&S.plan){const s=S.plan.sessions.find(x=>x.id===r.sid);if(s)return s.title}const h=new Date(r.start).getHours();return h<12?'Course du matin':h<18?"Course de l'après-midi":'Course du soir'}
 function checkBtn(s){const st=s.status;return`<button class="check ${st==='completed'?'on':st==='missed'?'miss':st==='skipped'?'skip':''}" data-check="${s.id}" aria-label="${st==='completed'?'Marquer comme non faite':'Marquer comme faite'}" aria-pressed="${st==='completed'}">${st==='missed'?'<span style="font-weight:800;font-size:14px">!</span>':ic('check')}</button>`}
@@ -1150,7 +1151,7 @@ function runRow(r){const T=TYPES[r.kind]||TYPES.easy;return`<div class="srow" da
 function weekKm(off=0){const m=+mon(new Date())-off*7*DAY;return S.runs.filter(r=>r.start>=m&&r.start<m+7*DAY).reduce((a,r)=>a+r.dist,0)}
 function weekPlanned(off=0){if(!S.plan)return 0;const m=+mon(new Date())-off*7*DAY,e=m+7*DAY;return S.plan.sessions.filter(s=>s.date>=m&&s.date<e&&s.type!=='renfo').reduce((a,s)=>a+sEst(s).d,0)}
 function rel(t){const d=Math.round((+sod(Date.now())-+sod(t))/DAY);return d<=0?"aujourd'hui":d===1?'hier':`il y a ${d} jours`}
-function prog(){if(!S.plan)return 0;const s=S.plan.sessions;return s.length?s.filter(x=>x.status==='completed').length/s.length:0}
+function prog(){if(!S.plan)return 0;const s=S.plan.sessions.filter(x=>x.p!=='recovery');return s.length?s.filter(x=>x.status==='completed').length/s.length:0}
 function loadOf(r){const P=paces(S.prof.vdot);const p=r.dur/r.dist*1000;const f=Math.min(1.05,Math.max(.55,P.T/p*.9));return r.dur/60*f*f*1.6}
 function loadStatus(at=Date.now()){const a=S.runs.filter(r=>r.start>at-7*DAY&&r.start<=at).reduce((x,r)=>x+loadOf(r),0),c=S.runs.filter(r=>r.start>at-28*DAY&&r.start<=at).reduce((x,r)=>x+loadOf(r),0)/4;const ratio=c>1?a/c:0;const lv=ratio===0?1:ratio<.8?0:ratio<1.3?1:ratio<1.5?2:3;
   return{a,c,ratio,lv,label:ratio===0?'En construction':['Légère','Optimale','Élevée','Risque'][lv],color:['#12AFC2','#16B387','#FF9F1C','#FF4D6D'][lv],advice:ratio===0?'Encore quelques sorties pour connaître ta charge habituelle.':['Moins que d\'habitude : parfait en récupération, sinon reprends le plan.','Tu es dans la zone idéale pour progresser sans te blesser.','Hausse rapide : garde tes footings vraiment faciles cette semaine.','Hausse trop brutale : risque de blessure, allège les prochains jours.'][lv]}}
@@ -1167,6 +1168,7 @@ function scrHome(){const p=S.prof,pl=S.plan;
   <div><h1 class="t">Salut ${esc(p.first)}.</h1><p class="muted" style="margin:6px 0 0">${cap(fr(Date.now(),{weekday:'long',day:'numeric',month:'long'}))}${run?' · une séance t\'attend':pl?' · journée sans course':''}</p></div>`;
   {const rs=pl&&pl.ramp&&pl.ramp.starts.filter(s=>Date.now()>=s.t&&Date.now()-s.t<21*DAY&&!(pl.rampSeen||[]).includes(s.k)).pop();
    if(rs)h+=`<div class="card h" style="gap:12px;background:linear-gradient(135deg,#FFE5F1,#F1E8FF);border-color:transparent">${badge('flame','#7226FF',40)}<div style="flex:1"><b>Nouveau palier : ${rs.k} sorties par semaine</b><div class="small muted">Bravo pour ta régularité ! Nouveau jour de course : le ${WDN(pl.ramp.order[rs.k-1])}. Il commence par un footing facile.</div></div><button class="circle" data-act="rampok" data-k="${rs.k}" aria-label="Fermer">✕</button></div>`}
+  h+=postCard();
   const pending=pl?pl.sessions.filter(s=>s.status==='missed'&&!s.resolved).slice(-2).reverse():[];
   pending.forEach(s=>{h+=`<div class="card v" style="gap:12px;border-color:rgba(229,138,0,.45)"><div class="h" style="gap:12px"><span class="thumb" style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none">${thumbOf(s)}</span><div style="flex:1;min-width:0"><span class="chip w">À valider · ${fr(s.date,{weekday:'long',day:'numeric'})}</span><div style="font-weight:700;margin-top:4px">${esc(s.title)}</div></div></div><div class="pair"><button class="btn sm yes" style="width:100%" data-act="didit" data-id="${s.id}">${sm(ic('check'),16)} Je l'ai faite</button><button class="btn sm no2" style="width:100%" data-notdone="${s.id}">✕ Pas faite</button></div></div>`});
   if(!pl)h+=`<div class="today"><div class="photo" style="height:220px"><img src="${RO[17]}" alt="Coureuse pendant un marathon en ville"><div class="in"><span class="tag glass">Ton objectif</span><div class="ttl">Crée ton plan d'entraînement</div></div></div><div class="body"><span class="muted">Choisis ta course, ton objectif et tes jours : RunForMe construit ton programme jusqu'au jour J.</span><button class="btn" data-act="newplan">Créer mon plan</button></div></div>`;
@@ -1223,12 +1225,12 @@ function scrPlan(){const pl=S.plan;
   return`<div class="h" style="align-items:flex-start"><div style="flex:1"><span class="eyebrow">${G.free?`Programme ${pl.weeks} semaines · fin le ${fr(pl.race,{day:'numeric',month:'long'})}`:`${G.L} · J-${Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY))}`}</span><h1 class="t">${esc(pl.name||(G.free?G.L:'Objectif '+G.L))}</h1></div><button class="circle" data-act="planmenu" aria-label="Options du plan" aria-expanded="false">•••</button></div>
   <div id="pmenu" hidden class="card v" style="gap:8px"><button class="btn s" data-act="sendweek">${S.prof.watch==='garmin'?'Envoyer la prochaine séance à la Garmin':COPYW(S.prof.watch)?'Voir la prochaine séance à recopier':'Envoyer les 7 prochains jours à la montre'}</button><button class="btn s" data-act="ease">Alléger la semaine (fatigue, maladie)</button><button class="btn s" data-act="newplan">Nouveau plan</button><button class="btn s" data-act="delplan" style="color:var(--bad)">Supprimer le plan</button></div>
   <div class="card v" style="gap:12px"><div class="h" style="flex-wrap:wrap;gap:6px"><span class="chip f">${PH[(sessionsWeek(curWeek()).find(s=>s.type!=='renfo')||{}).p||'base']}</span><span class="chip">${{cautious:'Prudent',standard:'Standard',ambitious:'Ambitieux'}[pl.mode]}</span><span class="chip">${rampNow(pl)} courses${pl.sessions.some(s=>s.type==='renfo')?' + 1 renfo':''} / sem.</span></div>
-   <div class="metrics"><div class="m"><div class="l">Semaine</div><div class="x">${curWeek()+1}<small> / ${pl.weeks}</small></div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${G.free?{forme:'Forme',vitesse:'Vitesse',endurance:'Endurance',reprise:'Reprise'}[G.fg]:pl.goalMode==='finish'?'Finir':fdur(pl.goalPace*G.m/1000)}</div></div><div class="m"><div class="l">Aujourd'hui</div><div class="x" style="font-size:16px">${fdur(predict(G.m,S.prof.vdot))}</div></div></div>
+   <div class="metrics"><div class="m"><div class="l">${curWeek()>=pl.weeks?'Récup':'Semaine'}</div><div class="x">${curWeek()>=pl.weeks?(curWeek()-pl.weeks+1)+'<small> / '+pl.postWeeks+'</small>':(curWeek()+1)+'<small> / '+pl.weeks+'</small>'}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${G.free?{forme:'Forme',vitesse:'Vitesse',endurance:'Endurance',reprise:'Reprise'}[G.fg]:pl.goalMode==='finish'?'Finir':fdur(pl.goalPace*G.m/1000)}</div></div><div class="m"><div class="l">Aujourd'hui</div><div class="x" style="font-size:16px">${fdur(predict(G.m,S.prof.vdot))}</div></div></div>
    <div class="progress"><i style="width:${prog()*100}%"></i></div><span class="muted small">${Math.round(prog()*100)} % des séances réalisées</span></div>
   ${rampPlanCard(pl)}
   ${paceCard(pl)}
-  <div class="weeks" id="weeks">${Array.from({length:pl.weeks},(_,i)=>{const s=sessionsWeek(i);const done=s.length&&s.every(x=>x.status!=='planned');return`<button class="wk ${i===w?'on':''}" data-week="${i}" aria-label="Semaine ${i+1}">S${i+1}<i class="${done?'c':''}" style="${i===curWeek()&&!done&&i!==w?'opacity:1;background:#F042FF':''}"></i></button>`}).join('')}</div>
-  <div class="sec"><div><h2>Semaine ${w+1} · ${PH[ph]}${w%4===3&&!['peak','taper'].includes(ph)?' (allégée)':''}</h2><div class="muted small">${fr(pl.start+w*7*DAY,{day:'numeric',month:'short'})} – ${fr(pl.start+w*7*DAY+6*DAY,{day:'numeric',month:'short'})} · ≈ ${Math.round(km/1000)} km · ${ss.filter(s=>s.status==='completed').length}/${ss.length} faites</div></div></div>
+  <div class="weeks" id="weeks">${Array.from({length:totalWeeks(pl)},(_,i)=>{const s=sessionsWeek(i);const done=s.length&&s.every(x=>x.status!=='planned');const rw=i>=pl.weeks;return`<button class="wk ${i===w?'on':''} ${rw?'rec':''}" data-week="${i}" aria-label="${rw?'Récupération semaine '+(i-pl.weeks+1):'Semaine '+(i+1)}">${rw?'R'+(i-pl.weeks+1):'S'+(i+1)}<i class="${done?'c':''}" style="${i===curWeek()&&!done&&i!==w?'opacity:1;background:#F042FF':''}"></i></button>`}).join('')}</div>
+  <div class="sec"><div><h2>${w>=pl.weeks?'Récupération · semaine '+(w-pl.weeks+1)+' / '+pl.postWeeks:'Semaine '+(w+1)+' · '+PH[ph]}${w<pl.weeks&&w%4===3&&!['peak','taper'].includes(ph)?' (allégée)':''}</h2><div class="muted small">${fr(pl.start+w*7*DAY,{day:'numeric',month:'short'})} – ${fr(pl.start+w*7*DAY+6*DAY,{day:'numeric',month:'short'})} · ≈ ${Math.round(km/1000)} km · ${ss.filter(s=>s.status==='completed').length}/${ss.length} faites</div></div></div>
   <div class="list">${ss.map(sessionRow).join('')||'<div class="card muted">Pas de séance cette semaine.</div>'}</div>
   <p class="muted small" style="margin:0;text-align:center">Coche une séance quand elle est faite. Si tu ne l'as pas faite, ouvre-la et touche « Pas faite » : RunForMe décale la suite et rééquilibre le plan.</p>
   ${w<curWeek()&&!S.weekly[w]?`<button class="btn s" data-act="weekly" data-wk="${w}">Faire le bilan de la semaine ${w+1}</button>`:''}`}
@@ -1386,7 +1388,7 @@ function scrRun(id){const r=S.runs.find(x=>x.id===id);if(!r){S.view=null;return 
 // Recrée le plan à partir d'aujourd'hui avec d'autres réglages (les séances passées de la semaine sont gardées)
 function planInput(pl,extra){const p=S.prof;return{goal:pl.goal,fg:pl.fg,tkm:pl.tkm,tdp:pl.tdp,name:pl.name,race:pl.race,target:pl.target,goalMode:pl.goalMode,days:pl.days,longDay:pl.longDay,ramp:(pl.sync?pl.soloRamp:pl.ramp)||null,km:p.km,level:pl.level,mode:pl.mode,vdot:p.vdot,wu:15,cd:10,hour:7,renfo:true,renfoMode:pl.renfoMode,injuries:[],injured:false,noTest:!!p.vma||pl.sessions.some(x=>x.type==='test'&&x.status==='completed'),sync:pl.sync,...(extra||{})}}
 function regenPlan(extra){const old=S.plan;const np=genPlan(planInput(old,extra));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
-  const keep=old.sessions.filter(x=>x.date<today&&x.date>=w0).map(x=>({...x,w:0}));np.sessions=keep.filter(x=>!x.xr).concat(np.sessions).sort((a,b)=>a.date-b.date);S.plan=np;S.week=null;applyRaces();return true}
+  const keep=old.sessions.filter(x=>x.date<today&&x.date>=w0).map(x=>({...x,w:0}));np.sessions=keep.filter(x=>!x.xr).concat(np.sessions).sort((a,b)=>a.date-b.date);S.plan=addPost(np);S.week=null;applyRaces();return true}
 // Plan du binôme (dans l'aperçu, il est simulé avec les mêmes réglages communs)
 /* =========================================================
    Strava : les vraies sorties de la montre arrivent toutes seules
@@ -1730,6 +1732,37 @@ function scrProfile(){const p=S.prof;const P=paces(p.vdot);const z=[.5,.6,.7,.8,
    ========================================================= */
 const HARD=QUAL.concat(['long']);
 /* =========================================================
+   Après la course objectif : le plan continue avec une récupération adaptée à la distance
+   (1 semaine pour un 10 km … 4 semaines pour un ultra), puis « Et maintenant ? ».
+   ========================================================= */
+const totalWeeks=pl=>pl.weeks+(pl.postWeeks||0);
+function postSpan(pl){const G=goalOf(pl);if(G.free)return null;const km=pl.tkm||(G.m/1000)||10;const E=km+(pl.tdp||0)/100;
+  return{E,days:E<=12?7:E<=25?14:E<=60?21:28,rest:E>60?5:E>25?3:E>12?2:1}}
+function addPost(pl){if(!pl||pl.postWeeks!=null)return pl;const P=postSpan(pl);pl.postWeeks=0;if(!P)return pl;
+  const v=(S.prof&&S.prof.vdot)||40;const R=rngOf(v,360);const race=+sod(pl.race);
+  const ref=pl.sessions.filter(s=>s.type!=='renfo'&&s.type!=='race'&&+sod(s.date)<race).slice(-12);
+  const runDays=[...new Set(ref.map(s=>new Date(s.date).getDay()))];const longDay=(ref.filter(s=>s.type==='long').pop()||{}).date;const LD=longDay!=null?new Date(longDay).getDay():0;
+  const hour=ref.length?new Date(ref[ref.length-1].date).getHours():9;
+  const mk=(d,type,min,title,pu,strides)=>{const dt=new Date(d);dt.setHours(hour,0,0,0);const steps=[{kind:'steady',goal:{t:min*60},z:'E',pace:R.E,note:'Très facile, en aisance respiratoire'}];
+    if(strides)steps.push({kind:'work',goal:{t:20},z:'R',pace:R.R||R.I,note:'Accélération relâchée, sans forcer'},{kind:'rest',goal:{t:60},z:'E',pace:R.E,note:'Trot'});
+    return{id:'po'+d.toString(36)+Math.random().toString(36).slice(2,5),date:+dt,type,title,purpose:pu,s:{b:[{n:1,steps:steps.slice(0,1)}].concat(strides?[{n:4,steps:steps.slice(1)}]:[])},w:0,p:'recovery',status:'planned'}};
+  const perWeek={};const add=s=>{const wk=+mon(new Date(s.date));perWeek[wk]=(perWeek[wk]||0)+1;pl.sessions.push(s)};
+  const cap=(d,n)=>(perWeek[+mon(new Date(d))]||0)<n;
+  for(let i=1;i<=P.days;i++){const d=race+i*DAY;const wd=new Date(d).getDay();if(!runDays.includes(wd)||i<=P.rest)continue;const fr=i/P.days;
+    if(fr<=.45){if(cap(d,2))add(mk(d,'recovery',i<=P.rest+3?20:30,`Récupération ${i<=P.rest+3?20:30} min`,`Récupération après ta course : très doux, juste pour faire circuler le sang. Si les jambes sont encore lourdes, remplace par 30 min de marche ou de vélo tranquille.`))}
+    else if(fr<=.75){if(cap(d,3))add(mk(d,'easy',wd===LD?50:40,`Footing ${wd===LD?50:40} min`,`Reprise progressive après ta course : toujours en aisance, tu dois pouvoir parler.`))}
+    else{if(cap(d,4)){const st=!pl.sessions.some(x=>x.p==='recovery'&&+mon(new Date(x.date))===+mon(new Date(d))&&x.s.b.length>1);add(mk(d,'easy',wd===LD?60:45,wd===LD?'Sortie tranquille 1 h':st?'Footing 45 min + 4 accélérations':'Footing 45 min',`Dernière étape de la récupération : retour à un rythme normal, sans séance dure.`,wd!==LD&&st))}}}
+  pl.sessions.sort((a,b)=>a.date-b.date);
+  pl.sessions.forEach(s=>{if(s.p==='recovery')s.w=Math.round((+mon(new Date(s.date))-pl.start)/(7*DAY))});
+  const maxW=Math.max(pl.weeks-1,...pl.sessions.filter(s=>s.p==='recovery').map(s=>s.w));pl.postWeeks=maxW-(pl.weeks-1);pl.postEnd=race+P.days*DAY;return pl}
+// plans déjà créés : ajout une seule fois
+function autoPost(){const pl=S.plan;if(!pl||pl.postWeeks!=null||S.route!=='app')return;addPost(pl);save()}
+function postCard(){const pl=S.plan;if(!pl||!pl.postEnd||goalOf(pl).free)return'';const t=+sod(new Date());if(t<=+sod(pl.race))return'';
+  const left=Math.round((pl.postEnd-t)/DAY);
+  if(left>2)return`<div class="card h" style="gap:12px;align-items:center"><span class="badge" style="background:#E8F7EE;color:var(--good)">${ic('leaf')}</span><span style="flex:1"><b>Récupération en cours</b><br><span class="muted small">Encore ${left} jour${left>1?'s':''} de reprise douce après ${esc(pl.name||'ta course')}. Pas de séance dure, écoute tes jambes.</span></span></div>`;
+  return`<div class="card v" style="gap:10px"><b style="font-family:var(--display);font-size:20px">Récup terminée 🎉 Et maintenant ?</b><span class="muted small">Ton corps a récupéré de ${esc(pl.name||'ta course')}. Choisis ta prochaine course pour créer un nouveau plan, ou ajoute-la d'abord dans « Mes courses ».</span><button class="btn" data-act="newplan">Créer mon prochain plan</button><button class="btn s" data-tab="profile">Voir mes courses</button></div>`}
+
+/* =========================================================
    Mes courses : les courses où je suis inscrit·e et celles que je veux faire.
    Chacune s'ajoute au plan à sa date, et les séances autour s'adaptent.
    ========================================================= */
@@ -1809,7 +1842,7 @@ function shRace(id){const r=(S.races||[]).find(x=>x.id===id)||{name:'',date:null
 
 /* Décaler une séance : calendrier de 10 jours, les jours déjà pris sont affichés */
 function shMove(id){const s=S.plan.sessions.find(x=>x.id===id);const pl=S.plan;const today=+sod(new Date());const day0=+sod(s.date);
-  const start=Math.max(today,day0-3*DAY);const lim=Math.min(pl.race-1,s.p==='taper'?pl.race-1:taperStart(pl)-1);const isRun=s.type!=='renfo';
+  const start=Math.max(today,day0-3*DAY);const lim=s.p==='recovery'?(pl.postEnd||pl.race+28*DAY):Math.min(pl.race-1,s.p==='taper'?pl.race-1:taperStart(pl)-1);const isRun=s.type!=='renfo';
   const cells=[];for(let i=0;i<10;i++){const d=start+i*DAY;const dt=new Date(d+12*3600000);
     const there=pl.sessions.filter(x=>x.id!==id&&+sod(x.date)===d&&!['skipped','missed'].includes(x.status));
     const runs=there.filter(x=>x.type!=='renfo'),rf=there.filter(x=>x.type==='renfo');
@@ -1844,7 +1877,7 @@ function rebalancePreview(id){const pl=S.plan;const m=pl.sessions.find(x=>x.id==
   if(m.type==='renfo'){let k=0;while(k++<7&&pl.sessions.some(x=>x.status==='planned'&&HARD.includes(x.type)&&(+sod(x.date)===start||+sod(x.date)===+sod(start+DAY+3*3600000))))start=+sod(start+DAY+3*3600000)}
   return shiftPlan(id,start)}
 function applyShift(id,r,reason){const pl=S.plan;const m=pl.sessions.find(x=>x.id===id);
-  r.moves.forEach(mv=>{const x=mv.s;x.date=mv.to;x.w=Math.max(0,Math.min(pl.weeks-1,Math.floor((+mon(mv.to)-pl.start)/(7*DAY))));x.moved=true;x.sent=false;x.status='planned';x.adj=x===m?reason:'Décalée d\'un cran avec le reste du plan.'});
+  r.moves.forEach(mv=>{const x=mv.s;x.date=mv.to;x.w=Math.max(0,Math.min(pl.weeks-1,Math.round((+mon(mv.to)-pl.start)/(7*DAY))));x.moved=true;x.sent=false;x.status='planned';x.adj=x===m?reason:'Décalée d\'un cran avec le reste du plan.'});
   r.dropped.forEach(x=>{x.status='skipped';x.dropped=x!==m;x.resolved=true;x.adj=x===m?'Retirée : plus de place avant l\'affûtage.':'Footing retiré pour rattraper le décalage avant l\'affûtage.'});
   m.resolved=true;pl.sessions.sort((a,b)=>a.date-b.date);
   const q=pl.sessions.filter(x=>x.status==='planned'&&QUAL.includes(x.type)&&x.type!=='race');let fixed=0;
@@ -1930,7 +1963,7 @@ function autoRamp(){const pl=S.plan;if(!pl||pl.ramp||pl.rampAuto||pl.sync||pl.go
   if((pl.race-Date.now())/(7*DAY)<17||from>=pl.days.length)return;
   const L=pl.longDay;const order=[L,...pl.days.filter(d=>d!==L).sort((a,b)=>pos(a)-pos(b))];
   try{if(regenPlan({ramp:{from,order}})&&S.plan.ramp){S.plan.rampAuto=true;save();setTimeout(()=>toast(`Ton plan monte maintenant par paliers : ${rampTxt(S.plan)}`),400)}else if(S.plan)S.plan.rampAuto=true}catch(e){}}
-function render(opt={}){autoRamp();const sc=$('scroll');const keep=opt.top?0:sc.scrollTop;const wk=$('weeks');const keepWk=wk?wk.scrollLeft:0;
+function render(opt={}){autoRamp();autoPost();const sc=$('scroll');const keep=opt.top?0:sc.scrollTop;const wk=$('weeks');const keepWk=wk?wk.scrollLeft:0;
   let h;const r=S.route;
   if(r==='welcome')h=scrWelcome();else if(r==='signup')h=scrSignup();else if(r==='login')h=scrLogin();else if(r==='ob1')h=scrOb1();else if(r==='ob2')h=scrOb2();else if(r==='ob3')h=scrOb3();else if(r==='wiz')h=scrWiz();
   else if(S.view&&S.view.k==='session')h=scrSession(S.view.id);else if(S.view&&S.view.k==='run')h=scrRun(S.view.id);
@@ -1980,12 +2013,13 @@ function adaptAfterSkip(s){const pl=S.plan;if(!pl||!RUNT(s))return null;const w=
   return msgs.length?msgs.join(' '):null}
 function markMissed(){if(!S.plan)return;const t=+sod(new Date());S.plan.sessions.forEach(s=>{if(s.status==='planned'&&s.date<t)s.status='missed'})}
 function doMove(id,ts){const pl=S.plan;const s=pl.sessions.find(x=>x.id===id);const nd=new Date(ts);nd.setHours(new Date(s.date).getHours(),0,0,0);
-  if(+sod(nd)>=taperStart(pl)&&s.p!=='taper'){toast('Choisis une date avant l\'affûtage de fin de plan.','bad');return}
-  if(+nd>=pl.race){toast('Choisis une date avant la course.','bad');return}
+  if(s.p==='recovery'){if(+sod(nd)<=+sod(pl.race)){toast('Choisis une date après la course.','bad');return}}
+  else{if(+sod(nd)>=taperStart(pl)&&s.p!=='taper'){toast('Choisis une date avant l\'affûtage de fin de plan.','bad');return}
+  if(+nd>=pl.race){toast('Choisis une date avant la course.','bad');return}}
   const reason=`Décalée à ta demande depuis le ${fr(s.date,{weekday:'long',day:'numeric'})}.`;
   if(false){const res=applyShift(id,shiftPlan(id,+sod(nd)),reason);closeSheet();S.week=s.w;render();toast(shiftMsg(res));return}
   s.date=+nd;s.moved=true;s.sent=false;s.resolved=true;s.adj=reason;if(s.status==='missed'||s.status==='skipped')s.status='planned';
-  s.w=Math.max(0,Math.min(pl.weeks-1,Math.floor((+mon(nd)-pl.start)/(7*DAY))));pl.sessions.sort((a,b)=>a.date-b.date);
+  s.w=Math.max(0,Math.min(totalWeeks(pl)-1,Math.round((+mon(nd)-pl.start)/(7*DAY))));pl.sessions.sort((a,b)=>a.date-b.date);
   let note='';
   if(HARD.includes(s.type)){const nb=pl.sessions.find(x=>x.id!==s.id&&QUAL.includes(x.type)&&x.type!=='race'&&x.status==='planned'&&Math.abs(+sod(x.date)-+sod(nd))<=DAY);if(nb){toEasy(nb,`Allégée car « ${s.title} » a été décalée juste à côté.`);note=' La séance voisine devient un footing pour éviter deux jours durs d\'affilée.'}}
   closeSheet();S.week=s.w;render();toast(`Séance décalée au ${fr(nd,{weekday:'long',day:'numeric'})}.${note}`)}
@@ -2053,7 +2087,7 @@ const ACT={
     if(w.step===0&&w.surface==='trail'&&(!(w.tkm>=5)||!(w.tdp>=0))){toast('Indique une distance d\'au moins 5 km.','bad');return}
     if(w.step===1&&w.goalMode==='time'&&wizTarget(w)<goalOf(w).m/1000*150){toast('Ce temps semble trop rapide, vérifie-le.','bad');return}
     w.step++;render({top:true})},
-  wizcreate(){const pl=genPlan(wizInput());if(!pl)return;S.plan=pl;applyRaces();S.prof.vdot=Math.round(wizV(S.wiz)*10)/10;if(S.wiz.ref==='vma'&&!S.wiz.adj){S.prof.vma=S.wiz.vmaK;S.prof.vmaHist=(S.prof.vmaHist||[]).concat([{d:Date.now(),v:S.wiz.vmaK}])}S.week=null;S.weekly={};S.route='app';S.tab='plan';S.view=null;render({top:true});toast(`Plan créé : ${pl.weeks} semaines, ${pl.sessions.length} séances 🎉`)},
+  wizcreate(){const pl=genPlan(wizInput());if(!pl)return;S.plan=addPost(pl);applyRaces();S.prof.vdot=Math.round(wizV(S.wiz)*10)/10;if(S.wiz.ref==='vma'&&!S.wiz.adj){S.prof.vma=S.wiz.vmaK;S.prof.vmaHist=(S.prof.vmaHist||[]).concat([{d:Date.now(),v:S.wiz.vmaK}])}S.week=null;S.weekly={};S.route='app';S.tab='plan';S.view=null;render({top:true});toast(`Plan créé : ${pl.weeks} semaines, ${pl.sessions.length} séances 🎉`)},
   popen(){S.popen=!S.popen;render()},
   synctog(){const pl=S.plan;if(!pl)return;const on=!pl.sync;const ps=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;const ok=regenPlan({sync:on?syncObj(ps,pl):null});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();duoPublish();render();toast(on?'Entraînements synchronisés avec '+(S.prof.partner||'ton binôme')+' 🤝':'Synchronisation désactivée : ton plan reprend ses propres séances')},
   vmasave(t){const d=Math.max(600,Math.min(2600,+$('vma-d').value||0));const vma=d/100;const pl=S.plan;const old=S.prof.vdot;const V2=vdotFromVMA(vma);const dv=V2-old;
