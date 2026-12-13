@@ -1409,7 +1409,9 @@ function scrRun(id){const r=S.runs.find(x=>x.id===id);if(!r){S.view=null;return 
    ========================================================= */
 // Recrée le plan à partir d'aujourd'hui avec d'autres réglages (les séances passées de la semaine sont gardées)
 function planInput(pl,extra){const p=S.prof;return{goal:pl.goal,fg:pl.fg,tkm:pl.tkm,tdp:pl.tdp,name:pl.name,race:pl.race,target:pl.target,goalMode:pl.goalMode,days:pl.days,longDay:pl.longDay,ramp:(pl.sync?pl.soloRamp:pl.ramp)||null,km:p.km,level:pl.level,mode:pl.mode,vdot:p.vdot,wu:15,cd:10,hour:7,renfo:true,renfoMode:pl.renfoMode,injuries:[],injured:false,noTest:!!p.vma||pl.sessions.some(x=>x.type==='test'&&x.status==='completed'),sync:pl.sync,...(extra||{})}}
-function regenPlan(extra){const old=S.plan;const np=genPlan(planInput(old,extra));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
+function replanPost(extra){const pl=S.plan;extra=extra||{};if('sync' in extra)pl.sync=extra.sync;if(extra.days)pl.days=extra.days;if(extra.longDay)pl.longDay=extra.longDay;if(extra.mode)pl.mode=extra.mode;
+  const t=+sod(new Date());pl.sessions=pl.sessions.filter(s=>!(s.p==='recovery'&&s.status==='planned'&&s.date>=t));pl.postWeeks=null;addPost(pl);S.week=null;return true}
+function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replanPost(extra);const old=S.plan;const np=genPlan(planInput(old,extra));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
   const keep=old.sessions.filter(x=>x.date<today&&x.date>=w0).map(x=>({...x,w:0}));np.sessions=keep.filter(x=>!x.xr).concat(np.sessions).sort((a,b)=>a.date-b.date);S.plan=addPost(np);nightRuns(S.plan);S.week=null;applyRaces();return true}
 // Plan du binôme (dans l'aperçu, il est simulé avec les mêmes réglages communs)
 /* =========================================================
@@ -1694,7 +1696,7 @@ function syncPromptCard(){const pl=S.plan;const P=DUO.partner;if(!pl||!P||pl.syn
 function shEditPlan(){const pl=S.plan;const sy=!!pl.sync;const days=sy?pl.sync.days:pl.days,L=sy?pl.sync.longDay:pl.longDay;
   const curFrom=(pl.ramp&&rampNow(pl,Date.now()))||days.length;const pn=esc((DUO.partner||{}).first||'ton binôme');
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Modifier mon plan" style="max-height:90vh;overflow:auto"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">⚙️ Modifier mon plan</b>
-   <span class="muted small" style="margin-top:-6px">Le plan est recalculé à partir d'aujourd'hui. Tes séances déjà faites ne bougent pas.</span>
+   <span class="muted small" style="margin-top:-6px">${Date.now()>=+sod(pl.race)?`Ton objectif est passé : seules tes séances de récupération sont recalculées. Pour la suite, crée ton prochain plan.`:`Le plan est recalculé à partir d'aujourd'hui. Tes séances déjà faites ne bougent pas.`}</span>
    <span class="flabel">Jours de course</span>${sy?`<span class="small">Vos jours sont communs avec ${pn} : ${days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')}.</span><button class="btn s" data-act="syncdays">Changer nos jours ensemble</button>`
    :`<div class="wdpick" id="ep-days">${WD.map(([d,n])=>`<button class="${days.includes(d)?'on':''}" data-act="epday" data-v="${d}"><b>${n}</b></button>`).join('')}</div>
    <span class="flabel">Sortie longue le</span><div class="wdpick sm" id="sd-long">${WD.map(([d,n])=>`<button class="${d===L?'on':''}" data-act="sdlong" data-v="${d}" ${days.includes(d)?'':'disabled'}><b>${n}</b></button>`).join('')}</div>`}
@@ -2038,14 +2040,16 @@ function postSpan(pl){const G=goalOf(pl);if(G.free)return null;const km=pl.tkm||
 function addPost(pl){if(!pl||pl.postWeeks!=null)return pl;const P=postSpan(pl);pl.postWeeks=0;if(!P)return pl;
   const v=(S.prof&&S.prof.vdot)||40;const R=rngOf(v,360);const race=+sod(pl.race);
   const ref=pl.sessions.filter(s=>s.type!=='renfo'&&s.type!=='race'&&+sod(s.date)<race).slice(-12);
-  const runDays=[...new Set(ref.map(s=>new Date(s.date).getDay()))];const longDay=(ref.filter(s=>s.type==='long').pop()||{}).date;const LD=longDay!=null?new Date(longDay).getDay():0;
+  const PD=(pl.sync&&pl.sync.days)||pl.days,PL=(pl.sync&&pl.sync.longDay)||pl.longDay;const longDay=(ref.filter(s=>s.type==='long').pop()||{}).date;
+  const runDays=PD&&PD.length?PD.map(d=>d-1):[...new Set(ref.map(s=>new Date(s.date).getDay()))];const LD=PL?PL-1:longDay!=null?new Date(longDay).getDay():0;
+  const minDay=+sod(new Date())+(new Date().getHours()>=17?DAY:0);
   const hour=ref.length?new Date(ref[ref.length-1].date).getHours():9;
   const mk=(d,type,min,title,pu,strides)=>{const dt=new Date(d);dt.setHours(hour,0,0,0);const steps=[{kind:'steady',goal:{t:min*60},z:'E',pace:R.E,note:'Très facile, en aisance respiratoire'}];
     if(strides)steps.push({kind:'work',goal:{t:20},z:'R',pace:R.R||R.I,note:'Accélération relâchée, sans forcer'},{kind:'rest',goal:{t:60},z:'E',pace:R.E,note:'Trot'});
     return{id:'po'+d.toString(36)+Math.random().toString(36).slice(2,5),date:+dt,type,title,purpose:pu,s:{b:[{n:1,steps:steps.slice(0,1)}].concat(strides?[{n:4,steps:steps.slice(1)}]:[])},w:0,p:'recovery',status:'planned'}};
   const perWeek={};const add=s=>{const wk=+mon(new Date(s.date));perWeek[wk]=(perWeek[wk]||0)+1;pl.sessions.push(s)};
   const cap=(d,n)=>(perWeek[+mon(new Date(d))]||0)<n;
-  for(let i=1;i<=P.days;i++){const d=race+i*DAY;const wd=new Date(d).getDay();if(!runDays.includes(wd)||i<=P.rest)continue;const fr=i/P.days;
+  for(let i=1;i<=P.days;i++){const d=race+i*DAY;const wd=new Date(d).getDay();if(!runDays.includes(wd)||i<=P.rest||d<minDay)continue;const fr=i/P.days;
     if(fr<=.45){if(cap(d,2))add(mk(d,'recovery',i<=P.rest+3?20:30,`Récupération ${i<=P.rest+3?20:30} min`,`Récupération après ta course : très doux, juste pour faire circuler le sang. Si les jambes sont encore lourdes, remplace par 30 min de marche ou de vélo tranquille.`))}
     else if(fr<=.75){if(cap(d,3))add(mk(d,'easy',wd===LD?50:40,`Footing ${wd===LD?50:40} min`,`Reprise progressive après ta course : toujours en aisance, tu dois pouvoir parler.`))}
     else{if(cap(d,4)){const st=!pl.sessions.some(x=>x.p==='recovery'&&+mon(new Date(x.date))===+mon(new Date(d))&&x.s.b.length>1);add(mk(d,'easy',wd===LD?60:45,wd===LD?'Sortie tranquille 1 h':st?'Footing 45 min + 4 accélérations':'Footing 45 min',`Dernière étape de la récupération : retour à un rythme normal, sans séance dure.`,wd!==LD&&st))}}}
