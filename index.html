@@ -144,6 +144,9 @@ h2.t{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800
 .ba{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}.ba .up{color:var(--good);font-size:11px}.ba .down{color:var(--bad);font-size:11px}
 .hrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.seg+.hrow{border-top:0}.hd{width:46px;flex:none;display:flex;flex-direction:column;align-items:center}.hd b{font-family:var(--display);font-style:italic;font-size:20px}
 .hstats{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-soft);margin-top:4px}.hstats b{color:var(--ink)}
+.wdpick{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.wdpick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.wdpick button b{font-size:12.5px}.wdpick button span{display:flex;gap:3px;height:7px}.wdpick button.on{background:var(--violet);border-color:var(--violet);color:#fff}.wdpick button[disabled]{opacity:.3;cursor:default}.wdpick.sm button{padding:7px 0}
+.wdpick i,i.dot{width:7px;height:7px;border-radius:50%;display:inline-block}.wdpick i.me,i.dot.me{background:#12AFC2}.wdpick i.th,i.dot.th{background:#FF5FA2}
 .chip.ok{background:rgba(22,163,74,.14);color:#0f7a3a}.chip.warn{background:rgba(255,159,28,.18);color:#a85d00}
 /* logo */
 .logo{display:flex;align-items:center;gap:10px}
@@ -667,7 +670,7 @@ function genPlan(inp){
     const before=x=>hard.some(h=>(pos(h)-pos(x)+7)%7===1);renfoDay=free.find(x=>!before(x))??free[0]??null};
   setDays(days0);
   const dt=(ws,wd,h)=>{const d=new Date(+ws+pos(wd)*DAY);d.setHours(h??inp.hour,0,0,0);return d};
-  const lastQ=[null,null];const sessions=[];const add=(date,type,title,purpose,s,w,p,extra)=>{if(sod(date)>=today||inp.pastWeeks)sessions.push({id:Math.random().toString(36).slice(2,10),date:+date,type,title,purpose,s,w,p,status:'planned',...(extra||{})})};
+  const lastQ=[null,null];const sessions=[];const lateNow=new Date().getHours()>=17;const add=(date,type,title,purpose,s,w,p,extra)=>{if((+sod(date)>+today||(+sod(date)===+today&&!lateNow))||inp.pastWeeks)sessions.push({id:Math.random().toString(36).slice(2,10),date:+date,type,title,purpose,s,w,p,status:'planned',...(extra||{})})};
   for(let w=0;w<n;w++){
     const ws=new Date(+first+w*7*DAY),p=ph(w),vol=vols[w];
     if(RS){const k=kAt(+ws);if(k!==days||w===0){days=k;setDays(order.slice(0,k))}}
@@ -1181,7 +1184,7 @@ function scrHome(){const p=S.prof,pl=S.plan;
   <div><h1 class="t">Salut ${esc(p.first)}.</h1><p class="muted" style="margin:6px 0 0">${cap(fr(Date.now(),{weekday:'long',day:'numeric',month:'long'}))}${run?' · une séance t\'attend':pl?' · journée sans course':''}</p></div>`;
   {const rs=pl&&pl.ramp&&pl.ramp.starts.filter(s=>Date.now()>=s.t&&Date.now()-s.t<21*DAY&&!(pl.rampSeen||[]).includes(s.k)).pop();
    if(rs)h+=`<div class="card h" style="gap:12px;background:linear-gradient(135deg,#FFE5F1,#F1E8FF);border-color:transparent">${badge('flame','#7226FF',40)}<div style="flex:1"><b>Nouveau palier : ${rs.k} sorties par semaine</b><div class="small muted">Bravo pour ta régularité ! Nouveau jour de course : le ${WDN(pl.ramp.order[rs.k-1])}. Il commence par un footing facile.</div></div><button class="circle" data-act="rampok" data-k="${rs.k}" aria-label="Fermer">✕</button></div>`}
-  h+=postCard()+painCardHome()+newRecCard()+monthCard()+shoeHomeCard()+shoeRaceCard();
+  h+=syncPromptCard()+postCard()+painCardHome()+newRecCard()+monthCard()+shoeHomeCard()+shoeRaceCard();
   const pending=pl?pl.sessions.filter(s=>s.status==='missed'&&!s.resolved).slice(-2).reverse():[];
   pending.forEach(s=>{h+=`<div class="card v" style="gap:12px;border-color:rgba(229,138,0,.45)"><div class="h" style="gap:12px"><span class="thumb" style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none">${thumbOf(s)}</span><div style="flex:1;min-width:0"><span class="chip w">À valider · ${fr(s.date,{weekday:'long',day:'numeric'})}</span><div style="font-weight:700;margin-top:4px">${esc(s.title)}</div></div></div><div class="pair"><button class="btn sm yes" style="width:100%" data-act="didit" data-id="${s.id}">${sm(ic('check'),16)} Je l'ai faite</button><button class="btn sm no2" style="width:100%" data-notdone="${s.id}">✕ Pas faite</button></div></div>`});
   if(!pl)h+=`<div class="today"><div class="photo" style="height:220px"><img src="${RO[17]}" alt="Coureuse pendant un marathon en ville"><div class="in"><span class="tag glass">Ton objectif</span><div class="ttl">Crée ton plan d'entraînement</div></div></div><div class="body"><span class="muted">Choisis ta course, ton objectif et tes jours : RunForMe construit ton programme jusqu'au jour J.</span><button class="btn" data-act="newplan">Créer mon plan</button></div></div>`;
@@ -1236,7 +1239,7 @@ function scrPlan(){const pl=S.plan;
   const w=S.week??curWeek();const ss=sessionsWeek(w);const G=goalOf(pl);const ph=(ss.find(s=>s.type!=='renfo')||{}).p||'base';
   const km=ss.filter(s=>s.type!=='renfo').reduce((a,s)=>a+sEst(s).d,0);
   return`<div class="h" style="align-items:flex-start"><div style="flex:1"><span class="eyebrow">${G.free?`Programme ${pl.weeks} semaines · fin le ${fr(pl.race,{day:'numeric',month:'long'})}`:`${G.L} · J-${Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY))}`}</span><h1 class="t">${esc(pl.name||(G.free?G.L:'Objectif '+G.L))}</h1></div><button class="circle" data-act="planmenu" aria-label="Options du plan" aria-expanded="false">•••</button></div>
-  <div id="pmenu" hidden class="card v" style="gap:8px"><button class="btn s" data-act="sendweek">${S.prof.watch==='garmin'?'Envoyer la prochaine séance à la Garmin':COPYW(S.prof.watch)?'Voir la prochaine séance à recopier':'Envoyer les 7 prochains jours à la montre'}</button><button class="btn s" data-act="ics">📅 Ajouter mes séances à mon calendrier</button><button class="btn s" data-act="review">📈 Ma progression (avant / après)</button><button class="btn s" data-act="ease">Alléger la semaine (fatigue, maladie)</button><button class="btn s" data-act="newplan">Nouveau plan</button><button class="btn s" data-act="delplan" style="color:var(--bad)">Supprimer le plan</button></div>
+  <div id="pmenu" hidden class="card v" style="gap:8px"><button class="btn s" data-act="sendweek">${S.prof.watch==='garmin'?'Envoyer la prochaine séance à la Garmin':COPYW(S.prof.watch)?'Voir la prochaine séance à recopier':'Envoyer les 7 prochains jours à la montre'}</button><button class="btn s" data-act="editplan">⚙️ Modifier mon plan (jours, paliers, intensité)</button>${DUO.partner?`<button class="btn s" data-act="syncdays">🤝 Nos jours ensemble</button>`:''}<button class="btn s" data-act="ics">📅 Ajouter mes séances à mon calendrier</button><button class="btn s" data-act="review">📈 Ma progression (avant / après)</button><button class="btn s" data-act="ease">Alléger la semaine (fatigue, maladie)</button><button class="btn s" data-act="newplan">Nouveau plan</button><button class="btn s" data-act="delplan" style="color:var(--bad)">Supprimer le plan</button></div>
   <div class="card v" style="gap:12px"><div class="h" style="flex-wrap:wrap;gap:6px"><span class="chip f">${PH[(sessionsWeek(curWeek()).find(s=>s.type!=='renfo')||{}).p||'base']}</span><span class="chip">${{cautious:'Prudent',standard:'Standard',ambitious:'Ambitieux'}[pl.mode]}</span><span class="chip">${rampNow(pl)} courses${pl.sessions.some(s=>s.type==='renfo')?' + 1 renfo':''} / sem.</span></div>
    <div class="metrics"><div class="m"><div class="l">${curWeek()>=pl.weeks?'Récup':'Semaine'}</div><div class="x">${curWeek()>=pl.weeks?(curWeek()-pl.weeks+1)+'<small> / '+pl.postWeeks+'</small>':(curWeek()+1)+'<small> / '+pl.weeks+'</small>'}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${G.free?{forme:'Forme',vitesse:'Vitesse',endurance:'Endurance',reprise:'Reprise'}[G.fg]:pl.goalMode==='finish'?'Finir':fdur(pl.goalPace*G.m/1000)}</div></div><div class="m"><div class="l">Aujourd'hui</div><div class="x" style="font-size:16px">${fdur(predict(G.m,S.prof.vdot))}</div></div></div>
    <div class="progress"><i style="width:${prog()*100}%"></i></div><span class="muted small">${Math.round(prog()*100)} % des séances réalisées</span></div>
@@ -1647,7 +1650,7 @@ function shareOf(){const p=S.prof,pl=S.plan;const w0=+mon(new Date()),w2=w0+14*D
   return{first:p.first,sex:p.sex,goal:pl?goalOf(pl).L:'',
     done:pl?pl.sessions.filter(x=>x.status==='completed'&&x.type!=='renfo'&&x.date>Date.now()-21*DAY).sort((a,b)=>b.date-a.date).slice(0,20).map(x=>({id:x.id,date:x.date,type:x.type,title:x.title})):[],
     week:pl?(()=>{const w0=+mon(new Date()),w1=w0+7*DAY;const ss=pl.sessions.filter(x=>x.date>=w0&&x.date<w1&&x.type!=='renfo'&&x.status!=='skipped');return{done:ss.filter(x=>x.status==='completed').length,total:ss.length}})():{done:0,total:0},
-    sync:pl&&pl.sync?{days:pl.sync.days,longDay:pl.sync.longDay,ramp:pl.sync.ramp||null}:null,days:pl?pl.days:[],longDay:pl?pl.longDay:null,
+    sync:pl&&pl.sync?{days:pl.sync.days,longDay:pl.sync.longDay,ramp:pl.sync.ramp||null,at:pl.sync.at||0}:null,races:(S.races||[]).map(r=>({name:r.name,date:r.date,km:+r.km,dp:+r.dp||0,surface:r.surface})),days:pl?pl.days:[],longDay:pl?pl.longDay:null,
     sessions:pl?pl.sessions.filter(x=>x.date>=w0&&x.date<w2).map(x=>({date:x.date,type:x.type,title:x.title,status:x.status})):[]}}
 async function duoPublish(){if(!cloudOk()||!S.prof)return;try{await CLOUD.sb.from('runforme_profiles').upsert({user_id:CLOUD.user.id,first:S.prof.first,share:shareOf(),updated_at:new Date().toISOString()})}catch(e){}}
 async function duoRefresh(quiet){if(!cloudOk()||DUO.busy)return;DUO.busy=true;const uid=CLOUD.user.id;
@@ -1657,7 +1660,7 @@ async function duoRefresh(quiet){if(!cloudOk()||DUO.busy)return;DUO.busy=true;co
       const{data:ch}=await CLOUD.sb.from('runforme_cheers').select('from_id,run_id').or(`from_id.eq.${uid},to_id.eq.${uid}`).limit(500);
       DUO.sent={};DUO.recv={};let tot=0;(ch||[]).forEach(c=>{if(c.from_id===uid)DUO.sent[c.run_id]=1;else{DUO.recv[c.run_id]=(DUO.recv[c.run_id]||0)+1;tot++}});
       if(DUO.recvTotal>=0&&tot>DUO.recvTotal)toast(`${esc(DUO.partner.first)} t'a envoyé un bravo 👏`);DUO.recvTotal=tot;
-      if(S.prof.partner!==DUO.partner.first){S.prof.partner=DUO.partner.first;save()}DUO.code=null}
+      if(S.prof.partner!==DUO.partner.first){S.prof.partner=DUO.partner.first;save()}DUO.code=null;setTimeout(duoAutoSync,0)}
     else{DUO.partner=null;const{data:inv}=await CLOUD.sb.from('runforme_invites').select('code').eq('owner',uid).maybeSingle();DUO.code=inv&&inv.code||null}
     DUO.loaded=true}catch(e){DUO.loaded=true;DUO.err=true}
   DUO.busy=false;if(!quiet&&S.route==='app'&&(S.tab==='duo'||S.tab==='home')&&!S.view&&!document.querySelector('.sheet')&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))render()}
@@ -1665,6 +1668,44 @@ setInterval(()=>{if(document.visibilityState==='visible'&&cloudOk()&&S.route==='
 function duoErr(e){const m=(e&&e.message||'').toLowerCase();if(m.includes('invalid_code'))return'Ce code n\'existe pas ou a déjà servi. Vérifie-le avec ton binôme.';if(m.includes('self'))return'C\'est ton propre code : envoie-le à ton binôme.';if(m.includes('already'))return'L\'un de vous deux est déjà en Duo avec quelqu\'un.';return cloudErr(e)}
 /* S'entraîner ensemble : mêmes jours de course, même famille de séance, et mêmes paliers de sorties */
 function rampSolo(pl){return pl?(pl.sync?pl.soloRamp:pl.ramp)||null:null}
+/* Duo : choisir ensemble ses jours, suivre automatiquement le rythme du binôme, s'adapter à ses récups */
+function shSyncDays(){const pl=S.plan;const ps=DUO.partner&&DUO.partner.share||{};const pn=esc((DUO.partner||{}).first||'Ton binôme');
+  const mine=pl.days||[],theirs=ps.days||[];const inter=mine.filter(d=>theirs.includes(d));const pre=(pl.sync&&pl.sync.days)||(inter.length>=2?inter:mine);
+  const L=(pl.sync&&pl.sync.longDay)||(pre.includes(pl.longDay)?pl.longDay:pre.includes(ps.longDay)?ps.longDay:pre[pre.length-1]);
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Nos jours ensemble"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">🤝 Vos jours de course ensemble</b>
+   <span class="muted small" style="margin-top:-6px">Choisis les jours où vous courez tous les deux. ${pn} recevra les mêmes jours automatiquement, avec le même type de séance chaque jour, chacun à ses allures.</span>
+   <div class="wdpick" id="sd-days">${WD.map(([d,n])=>`<button class="${pre.includes(d)?'on':''}" data-act="sdday" data-v="${d}"><b>${n}</b><span>${mine.includes(d)?'<i class="me"></i>':''}${theirs.includes(d)?'<i class="th"></i>':''}</span></button>`).join('')}</div>
+   <div class="h" style="gap:12px;font-size:11.5px;color:var(--ink-soft)"><span class="h" style="gap:4px"><i class="dot me"></i>Tes jours actuels</span><span class="h" style="gap:4px"><i class="dot th"></i>Jours de ${pn}</span></div>
+   <span class="flabel">Jour de la sortie longue</span><div class="wdpick sm" id="sd-long">${WD.map(([d,n])=>`<button class="${d===L?'on':''}" data-act="sdlong" data-v="${d}" ${pre.includes(d)?'':'disabled'}><b>${n}</b></button>`).join('')}</div>
+   <button class="btn" data-act="sdsave">Courir ensemble ces jours-là</button>
+   <span class="muted small">Ton plan est recalculé à partir d'aujourd'hui. Les jours de récup après une course (la tienne ou celle de ${pn}) sont adaptés pour que vous puissiez courir ensemble.</span></div></div>`}
+function sdRefreshLong(){const sel=[...document.querySelectorAll('#sd-days .on,#ep-days .on')].map(b=>+b.dataset.v);document.querySelectorAll('#sd-long button').forEach(b=>{const ok=sel.includes(+b.dataset.v);b.disabled=!ok;if(!ok)b.classList.remove('on')});
+  if(!document.querySelector('#sd-long .on')&&sel.length){const last=[...document.querySelectorAll('#sd-long button')].filter(b=>!b.disabled).pop();if(last)last.classList.add('on')}}
+// suit le rythme choisi par le binôme (le choix le plus récent gagne) et recalcule les récups communes
+function duoAutoSync(){const pl=S.plan;const P=DUO.partner;if(!pl||!P||!P.share||S.route!=='app')return;const ps=P.share;let changed=false;
+  if(ps.sync&&ps.sync.at&&!S.syncOff&&(ps.sync.at>((pl.sync&&pl.sync.at)||0))&&rampKey(ps.sync.ramp)+ps.sync.days.join()+ps.sync.longDay!==(pl.sync?rampKey(pl.sync.ramp)+pl.sync.days.join()+pl.sync.longDay:'')){
+    const so=syncObj(ps.sync,pl);so.at=ps.sync.at;if(regenPlan({sync:so})){changed=true;setTimeout(()=>toast(`Ton plan suit maintenant vos jours communs avec ${esc(P.first||'ton binôme')} 🤝`),300)}}
+  const rk=JSON.stringify((ps.races||[]).map(r=>[r.date,r.km,r.dp]));if(pl.sync&&rk!==S.partnerRacesKey){S.partnerRacesKey=rk;applyRaces();changed=true}
+  if(changed){save();duoPublish();render()}}
+function syncPromptCard(){const pl=S.plan;const P=DUO.partner;if(!pl||!P||pl.sync||S.syncOff||S.syncPromptHide)return'';const ps=P.share||{};const common=(pl.days||[]).filter(d=>(ps.days||[]).includes(d)).length;
+  return`<div class="card v" style="gap:10px;background:linear-gradient(135deg,#FFE5F1,#F1E8FF);border-color:transparent"><b>🤝 Courir avec ${esc(P.first||'ton binôme')} ?</b><span class="small">Vous n'avez ${common?`que ${common} jour${common>1?'s':''} de course en commun`:'aucun jour de course en commun'}. Choisissez vos jours ensemble : mêmes jours, même type de séance, chacun à ses allures.</span><div class="pair"><button class="btn" data-act="syncdays">Choisir nos jours</button><button class="btn s" data-act="syncpromptno">Plus tard</button></div></div>`}
+
+/* Modifier le plan en cours : jours, sortie longue, sorties actuelles (paliers), intensité */
+function shEditPlan(){const pl=S.plan;const sy=!!pl.sync;const days=sy?pl.sync.days:pl.days,L=sy?pl.sync.longDay:pl.longDay;
+  const curFrom=(pl.ramp&&rampNow(pl,Date.now()))||days.length;const pn=esc((DUO.partner||{}).first||'ton binôme');
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Modifier mon plan" style="max-height:90vh;overflow:auto"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">⚙️ Modifier mon plan</b>
+   <span class="muted small" style="margin-top:-6px">Le plan est recalculé à partir d'aujourd'hui. Tes séances déjà faites ne bougent pas.</span>
+   <span class="flabel">Jours de course</span>${sy?`<span class="small">Vos jours sont communs avec ${pn} : ${days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')}.</span><button class="btn s" data-act="syncdays">Changer nos jours ensemble</button>`
+   :`<div class="wdpick" id="ep-days">${WD.map(([d,n])=>`<button class="${days.includes(d)?'on':''}" data-act="epday" data-v="${d}"><b>${n}</b></button>`).join('')}</div>
+   <span class="flabel">Sortie longue le</span><div class="wdpick sm" id="sd-long">${WD.map(([d,n])=>`<button class="${d===L?'on':''}" data-act="sdlong" data-v="${d}" ${days.includes(d)?'':'disabled'}><b>${n}</b></button>`).join('')}</div>`}
+   <span class="flabel">Montée progressive</span>
+   <div class="row2"><span class="small"><b>Aujourd'hui, je cours</b></span><span class="stepper"><button data-act="epfrom" data-d="-1" aria-label="Moins">−</button><b id="ep-from" style="min-width:110px" data-v="${curFrom}">${curFrom} fois / sem.</b><button data-act="epfrom" data-d="1" aria-label="Plus">+</button></span></div>
+   <span class="muted small" id="ep-ramp">${curFrom<days.length?`L'app ajoute un jour à la fois jusqu'à ${days.length} sorties par semaine.`:`Tu cours déjà tous tes jours : pas de paliers.`}</span>
+   <span class="flabel">Intensité du plan</span><div class="seg" id="ep-mode">${[['cautious','Prudent'],['standard','Standard'],['ambitious','Ambitieux']].map(x=>`<button class="${(pl.mode||'standard')===x[0]?'on':''}" data-act="rcseg" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+   <button class="btn" data-act="epsave">Recalculer mon plan</button></div></div>`}
+function epNDays(){const el=document.querySelectorAll('#ep-days .on');return el.length?el.length:(S.plan.sync?S.plan.sync.days.length:S.plan.days.length)}
+function epRampTxt(){const n=epNDays(),f=+$('ep-from').dataset.v;$('ep-ramp').textContent=f<n?`L'app ajoute un jour à la fois jusqu'à ${n} sorties par semaine.`:`Tu cours déjà tous tes jours : pas de paliers.`}
+
 function syncObj(ps,pl){// ps = sync partagé par le binôme (ou null) ; pl = mon plan
   if(ps){const r=ps.ramp||rampSolo(pl);return{days:ps.days.slice(),longDay:ps.longDay,ramp:r?{from:r.from,order:r.order.slice(),starts:r.starts?r.starts.map(x=>({...x})):undefined}:null}}
   const r=rampSolo(pl);return{days:pl.days.slice(),longDay:pl.longDay,ramp:r?{from:r.from,order:r.order.slice(),starts:r.starts.map(x=>({...x}))}:null}}
@@ -2147,6 +2188,10 @@ function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod
     if(r.status!=='inscrit')pu=`⚠️ Tu n'es pas encore inscrit·e : pense à t'inscrire avant qu'il n'y ait plus de dossards. `+pu;
     const dt=new Date(d);dt.setHours(9,0,0,0);
     pl.sessions.push({id:'xr'+r.id,xr:r.id,date:+dt,type:'race',title:`${r.name} 🏁`,purpose:pu,s:{wu:!trail&&km<=21.1?{kind:'warmup',goal:{t:900},z:'E',pace:R.E}:undefined,b:[{n:1,steps:[step]}]},w:ref.w,p:ref.p,status:'planned'})});
+  // récup du binôme après SES courses : séances de qualité → footing à faire ensemble
+  const P=typeof DUO!=='undefined'&&DUO.partner;if(pl.sync&&P&&P.share&&P.share.races){const pn=P.first||'ton binôme';
+    P.share.races.forEach(r=>{const d=+sod(r.date);const E=(+r.km||0)+(+r.dp||0)/100;if(E<15||d<today-30*DAY||d>=raceDay)return;const span=E<=25?6:E<=50?10:21,rest=E>50?3:E>25?2:1;
+      for(let i=rest+1;i<=Math.round(span*.7);i++)runsOn(d+i*DAY).forEach(s=>{if(QUAL.includes(s.type)&&s.type!=='race')conv(s,'easy',45,'Footing ensemble 45 min + 4 accélérations',`${pn} récupère de sa course (${r.name}) : vous courez ensemble en footing facile, puis tu ajoutes 4 accélérations de 20 s seul.`)})})}
   // préparer les courses longues : la sortie longue monte dans les 8 semaines d'avant, pic 3 semaines avant, puis on allège
   racesList().forEach(r=>{const d=+sod(r.date);if(d<today||d>=raceDay)return;const E=(+r.km||0)+(+r.dp||0)/100;if(E<18)return;
     const target=Math.min(40,E<=25?E*.8:Math.max(E*.5,Math.min(E*.7,30)));const w0=+mon(new Date(d));
@@ -2465,7 +2510,24 @@ const ACT={
     w.step++;render({top:true})},
   wizcreate(){const pl=genPlan(wizInput());if(!pl)return;if(S.plan&&S.plan!==pl){const old=S.plan;const doneN=old.sessions.filter(x=>x.status==='completed').length;if(Date.now()>=+sod(old.race)||doneN>=6)archivePlan(old,true)}S.plan=addPost(pl);nightRuns(S.plan);applyRaces();S.prof.vdot=Math.round(wizV(S.wiz)*10)/10;if(S.wiz.ref==='vma'&&!S.wiz.adj){S.prof.vma=S.wiz.vmaK;S.prof.vmaHist=(S.prof.vmaHist||[]).concat([{d:Date.now(),v:S.wiz.vmaK}])}S.week=null;S.weekly={};S.route='app';S.tab='plan';S.view=null;render({top:true});toast(`Plan créé : ${pl.weeks} semaines, ${pl.sessions.length} séances 🎉`)},
   popen(){S.popen=!S.popen;render()},
-  synctog(){const pl=S.plan;if(!pl)return;const on=!pl.sync;const ps=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;const ok=regenPlan({sync:on?syncObj(ps,pl):null});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();duoPublish();render();toast(on?'Entraînements synchronisés avec '+(S.prof.partner||'ton binôme')+' 🤝':'Synchronisation désactivée : ton plan reprend ses propres séances')},
+  syncdays(){if(S.plan)sheet(shSyncDays())},
+  editplan(){if(S.plan)sheet(shEditPlan())},
+  epday(t){t.classList.toggle('on');sdRefreshLong();const f=$('ep-from');const n=epNDays();if(+f.dataset.v>n){f.dataset.v=n;f.textContent=n+' fois / sem.'}epRampTxt()},
+  epfrom(t){const f=$('ep-from');const n=epNDays();const v=Math.max(1,Math.min(n,+f.dataset.v+ +t.dataset.d));f.dataset.v=v;f.textContent=v+' fois / sem.';epRampTxt()},
+  epsave(){const pl=S.plan;const sy=!!pl.sync;const days=sy?pl.sync.days:[...document.querySelectorAll('#ep-days .on')].map(b=>+b.dataset.v);
+    const L=sy?pl.sync.longDay:+((document.querySelector('#sd-long .on')||{}).dataset||{}).v;if(days.length<2){toast('Choisis au moins 2 jours','bad');return}if(!days.includes(L)){toast('Choisis le jour de la sortie longue','bad');return}
+    const from=+$('ep-from').dataset.v;const mode=((document.querySelector('#ep-mode .on')||{}).dataset||{}).v||pl.mode;
+    const ramp=from<days.length?{from:Math.max(2,from),order:[L,...days.filter(d=>d!==L).sort((a,b)=>pos(a)-pos(b))]}:null;
+    const extra=sy?{mode,sync:{...pl.sync,ramp,at:Date.now()}}:{mode,days,longDay:L,ramp};
+    if(!regenPlan(extra)){toast('Impossible de recalculer le plan','bad');return}S.prof.freq=from;save();duoPublish();closeSheet();render();toast(S.plan.ramp?`Plan recalculé : ${rampTxt(S.plan)}`:'Plan recalculé ✓')},
+  syncpromptno(){S.syncPromptHide=true;save();render()},
+  sdday(t){t.classList.toggle('on');sdRefreshLong()},
+  sdlong(t){if(t.disabled)return;document.querySelectorAll('#sd-long button').forEach(b=>b.classList.toggle('on',b===t))},
+  sdsave(){const days=[...document.querySelectorAll('#sd-days .on')].map(b=>+b.dataset.v);const L=+((document.querySelector('#sd-long .on')||{}).dataset||{}).v;
+    if(days.length<2){toast('Choisis au moins 2 jours','bad');return}if(!days.includes(L)){toast('Choisis le jour de la sortie longue','bad');return}
+    const so=syncObj({days,longDay:L,ramp:null},S.plan);so.at=Date.now();S.syncOff=false;if(!regenPlan({sync:so})){toast('Impossible de recalculer le plan','bad');return}
+    save();duoPublish();closeSheet();render();toast(`C'est parti : vous courez ensemble le ${days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')} 🤝`)},
+  synctog(){const pl=S.plan;if(!pl)return;const ps0=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;if(!pl.sync&&!ps0){S.syncOff=false;sheet(shSyncDays());return}const on=!pl.sync;S.syncOff=!on;const ps=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;const so=on?syncObj(ps,pl):null;if(so)so.at=(ps&&ps.at)||Date.now();const ok=regenPlan({sync:so});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();duoPublish();render();toast(on?'Entraînements synchronisés avec '+(S.prof.partner||'ton binôme')+' 🤝':'Synchronisation désactivée : ton plan reprend ses propres séances')},
   vmasave(t){const d=Math.max(600,Math.min(2600,+$('vma-d').value||0));const vma=d/100;const pl=S.plan;const old=S.prof.vdot;const V2=vdotFromVMA(vma);const dv=V2-old;
     const prev=S.prof.vma;S.prof.vma=vma;S.prof.vmaHist=(S.prof.vmaHist||[]).concat([{d:Date.now(),v:vma}]);S.prof.vdot=Math.round(V2*10)/10;
     if(pl&&pl.goalMode==='improve'){const G=goalOf(pl);pl.finalV+=dv;pl.goalPace=predict(G.m,pl.finalV)/G.m*1000}if(pl)recal();S.vmaD=null;closeSheet();save();render();
