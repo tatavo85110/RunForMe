@@ -2169,6 +2169,11 @@ function postCard(){const pl=S.plan;if(!pl||!pl.postEnd||goalOf(pl).free)return'
    Chacune s'ajoute au plan à sa date, et les séances autour s'adaptent.
    ========================================================= */
 const RACE_TAG='xr';
+// une nouvelle grosse course plus tôt : les paliers sont avancés pour que tous tes jours soient en place 6 semaines avant
+function raceRampCheck(){const pl=S.plan;if(!pl||!pl.ramp||!pl.ramp.starts||!pl.ramp.starts.length||Date.now()>=+sod(pl.race))return false;
+  const big=racesList().filter(e=>e.date>Date.now()&&e.date<pl.race&&(+e.km||0)+(+e.dp||0)/100>=15)[0];if(!big)return false;
+  const full=Math.max(...pl.ramp.starts.map(x=>x.t));if(full<=+big.date-6*7*DAY)return false;
+  const k=rampNow(pl);try{return regenPlan({ramp:{from:k,order:pl.ramp.order.slice()}})&&!!S.plan.ramp}catch(e){return false}}
 function racesList(){return(S.races||[]).slice().sort((a,b)=>a.date-b.date)}
 function unRaces(pl){if(!pl)return;pl.sessions=pl.sessions.filter(x=>!x.xr);
   if(pl.xstash&&pl.xstash.length){pl.sessions=pl.sessions.concat(pl.xstash)}pl.xstash=[];
@@ -2507,7 +2512,7 @@ const ACT={
     if(!name){toast('Donne un nom à la course','bad');return}if(!ds){toast('Choisis la date de la course','bad');return}if(!(km>0)){toast('Indique la distance en km','bad');return}
     const date=+sod(new Date(ds+'T12:00'));S.races=S.races||[];let r=S.races.find(x=>x.id===t.dataset.id);
     if(!r){r={id:Math.random().toString(36).slice(2,9)};S.races.push(r)}Object.assign(r,{name,date,km,dp,surface:sf?sf.v:'trail',status:st?st.v:'envie'});
-    applyRaces();save();closeSheet();render();const inPlan=S.plan&&date>=+sod(new Date())&&date<+sod(S.plan.race);toast(inPlan?`${name} ajoutée à ton plan le ${fr(date,{day:'numeric',month:'long'})} 🏁`:`${name} enregistrée`)},
+    const rp=raceRampCheck();if(!rp)applyRaces();save();closeSheet();render();if(rp)setTimeout(()=>toast(`Paliers avancés pour être prêt·e : ${rampTxt(S.plan)}`),2600);const inPlan=S.plan&&date>=+sod(new Date())&&date<+sod(S.plan.race);toast(inPlan?`${name} ajoutée à ton plan le ${fr(date,{day:'numeric',month:'long'})} 🏁`:`${name} enregistrée`)},
   racedel(t){S.races=(S.races||[]).filter(x=>x.id!==t.dataset.id);applyRaces();save();closeSheet();render();toast('Course supprimée')},
 
   tosignup(){stash();S.ob={first:'',email:'',age:25,sex:'f',weight:60,height:168,since:'6-24',freq:2,km:15,injuries:[],injuryWhen:null,terrain:'mix',watch:'apple'};S.account=null;go('signup')},
