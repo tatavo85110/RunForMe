@@ -1222,7 +1222,7 @@ function shDebrief(runId,sid,adapt){const r=runId&&S.runs.find(x=>x.id===runId);
    <div class="h" style="gap:10px">${COACH(48)}<div><b style="font-family:var(--display);font-size:19px">Coach Trail</b><div class="muted small"><span class="cb-dot"></span> Débrief de ta séance</div></div></div>
    <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${COACH(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
     <div class="cb-typing" id="cb-typing"><span class="cb-av">${COACH(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
-   <button class="btn cb-btn" id="cb-btn" data-close>Merci coach 🙌</button></div></div>`}
+   <div class="cb-btn" id="cb-btn" style="display:flex;flex-direction:column;gap:8px"><button class="btn" data-act="share" data-run="${rr?rr.id:''}" data-sid="${s?s.id:''}">📸 Image pour Strava</button><button class="btn s" data-close>Merci coach 🙌</button></div></div></div>`}
 // le coach « écrit » ses messages un par un
 let CBT=null;function cbPlay(){clearTimeout(CBT);const rows=[...document.querySelectorAll('#cb-chat .cb-row')],ty=$('cb-typing'),bt=$('cb-btn');if(!rows.length)return;
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red){cbSkip();return}let i=0;
@@ -1369,7 +1369,7 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
   if(s.status!=='completed'){h+=`<div class="v" style="gap:10px">`;
     if(s.type!=='renfo')h+=`<button class="btn" data-copyw="${s.id}">${sm(ic('watch','#fff'))} Créer la séance sur ma montre</button><span class="muted small" style="text-align:center;margin-top:-4px">Le site ne peut pas l'envoyer directement sur la montre : on te montre comment la recréer, étape par étape.</span>`;
     h+=`<div class="pair"><button class="btn yes" data-check="${s.id}">${sm(ic('check','#fff'))} Je l'ai faite</button><button class="btn no2" data-notdone="${s.id}">✕ Pas faite</button></div><div class="pair">${s.xr?`<button class="btn s" data-tab="profile">${sm(ic('flag'),17)} Mes courses</button>`:`<button class="btn s" data-move="${s.id}">${sm(ic('move'),17)} Décaler</button>`}<button class="btn s" data-skip="${s.id}">Passer</button></div>${QUAL.includes(s.type)&&s.type!=='race'?`<button class="btn s" data-easy="${s.id}">${sm(ic('leaf'),17)} Transformer en footing facile</button>`:''}${['easy','recovery','long','tempo','intervals','fartlek','hills'].includes(s.type)?`<button class="btn s" data-cross="${s.id}">${sm(ic('wave'),17)} Remplacer par vélo ou rameur</button>`:''}</div>`}
-  else h+=`${s.rpe||S.runs.some(x=>x.sid===s.id&&x.rpe)?`<button class="btn" data-act="debrief" data-sid="${s.id}">🧠 Débrief du coach</button>`:''}<button class="btn s" data-check="${s.id}">Annuler « faite »</button>`;
+  else h+=`${s.rpe||S.runs.some(x=>x.sid===s.id&&x.rpe)?`<button class="btn" data-act="debrief" data-sid="${s.id}">🧠 Débrief du coach</button>`:''}<button class="btn s" data-act="share" data-sid="${s.id}">📸 Partager ma séance</button><button class="btn s" data-check="${s.id}">Annuler « faite »</button>`;
   return h}
 
 /* =========================================================
@@ -1498,6 +1498,7 @@ function scrRun(id){const r=S.runs.find(x=>x.id===id);if(!r){S.view=null;return 
   <div class="card v" style="gap:14px"><div class="row2" style="margin-bottom:-6px"><b>Résumé</b>${edBtn(r.id,'stats',r.avg==null||r.elev==null?'Compléter':'')}</div><div class="metrics"><div class="m"><div class="l">Distance</div><div class="x">${v(r.dist?fkm(r.dist,2):null,'km')}</div></div><div class="m"><div class="l">Temps</div><div class="x">${r.dur?fdur(r.dur):'<span class="muted">–</span>'}</div></div><div class="m"><div class="l">Allure</div><div class="x">${v(pace?fp(pace):null,'/km')}</div></div></div><div class="metrics"><div class="m"><div class="l">FC moy.</div><div class="x">${v(r.avg,'bpm')}</div></div><div class="m"><div class="l">FC max</div><div class="x">${v(r.max,'bpm')}</div></div><div class="m"><div class="l">Dénivelé +</div><div class="x">${v(r.elev,'m')}</div></div></div></div>
   ${s&&s.type!=='renfo'&&r.dist?`<div class="card v" style="gap:8px"><div class="h"><b style="flex:1">Par rapport au plan</b><span class="chip g">${Math.round(r.dist/sEst(s).d*100)} % du volume</span></div><span class="muted small">${esc(s.title)}</span></div>`:''}
   <div class="card h" style="gap:12px">${badge('smile','#FF9F1C',40)}<div style="flex:1"><b>${r.rpe?`Ressenti : ${r.rpe}/10`:"Comment c'était ?"}</b><div class="muted small">${r.rpe?(r.pain?'Douleur signalée':(r.note?esc(r.note):'Merci pour ton retour')):'Ton ressenti adapte le plan'}</div></div><button class="btn sm s" data-fb="${r.id}">${r.rpe?'Modifier':'Noter'}</button></div>
+  <button class="btn" data-act="share" data-run="${r.id}">📸 Partager ma séance (Strava, Instagram)</button>
   ${r.rpe?`<button class="card h" data-act="debrief" data-run="${r.id}" style="gap:12px;width:100%;text-align:left;cursor:pointer"><span style="font-size:26px">🧠</span><div style="flex:1"><b>Débrief du coach</b><div class="muted small">Points positifs et axes d'amélioration</div></div>${ic('chevr')}</button>`:''}
   ${shoeRunCard(r)}
   ${segCard(r)||(r.sid&&segsOf(S.plan&&S.plan.sessions.find(x=>x.id===r.sid)).length>1?noData('Ta séance, segment par segment',r.id,'segs'):'')}
@@ -2036,6 +2037,86 @@ function shMonth(y,m){const M=monthStats(y,m);const c=(l,v)=>`<div class="rec"><
    <div class="recs">${c('Distance',f1(M.km)+' km')}${c('Temps',fdur(M.time))}${c('Dénivelé',Math.round(M.elev)+' m D+')}${c('Sorties',M.n)}${c('Séances du plan',M.planned?M.done+' / '+M.planned:'—')}${c('Plus longue',f1(M.longest)+' km')}</div>
    ${M.vma?`<span class="small">VMA : ${M.vma.from?f1(M.vma.from)+' → ':''}<b>${f1(M.vma.to)} km/h</b></span>`:''}
    <button class="btn" data-act="monthshare" data-y="${y}" data-m="${m}">📸 Partager en story</button></div></div>`}
+/* =========================================================
+   Image de séance à partager (Strava, Instagram)
+   ========================================================= */
+let SHR=null;
+const svgImg=(svg)=>new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});
+function shareData(runId,sid){const r=runId?S.runs.find(x=>x.id===runId):null;const s=sid?S.plan&&S.plan.sessions.find(x=>x.id===sid):r&&r.sid&&S.plan?S.plan.sessions.find(x=>x.id===r.sid):null;
+  const rr=r||(s?S.runs.find(x=>x.sid===s.id):null);return{r:rr,s}}
+async function sessImage(runId,sid,fmt){const {r,s}=shareData(runId,sid);const story=fmt==='story';const W=1080,H=story?1920:1350;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  try{await Promise.all(['800 italic 80px Jost','700 40px Jost','600 30px "DM Sans"','700 30px "DM Sans"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const J=(w,sz,it)=>`${it?'italic ':''}${w} ${sz}px Jost, "Avenir Next", system-ui, sans-serif`,D=(w,sz)=>`${w} ${sz}px "DM Sans", system-ui, sans-serif`;
+  const ls=v=>{try{g.letterSpacing=v+'px'}catch(e){}};
+  // fond : nuit violette, halos et courbes de niveau
+  const bg=g.createLinearGradient(0,0,W*.4,H);bg.addColorStop(0,'#1B0B5E');bg.addColorStop(.55,'#160078');bg.addColorStop(1,'#0B0340');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const glow=(x,y,rad,col)=>{const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)};
+  glow(W*.95,H*.08,W*.75,'rgba(240,66,255,.38)');glow(W*.02,H*.78,W*.8,'rgba(18,175,194,.30)');
+  let seed=0;String((r&&r.id)||(s&&s.id)||'x').split('').forEach(ch=>seed=(seed*31+ch.charCodeAt(0))%9973);
+  g.lineWidth=2;for(let k=0;k<16;k++){g.strokeStyle=`rgba(255,255,255,${.035+(k%4===0?.03:0)})`;g.beginPath();const y0=H*.05+k*H/15;
+    for(let x=-20;x<=W+20;x+=20){const y=y0+Math.sin(x/170+seed+k*.7)*26+Math.sin(x/63+k*1.9+seed*.3)*9;x<0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+  // données
+  const typ=s?s.type:(r&&r.kind)||'easy';const tl=(TYPES[typ]||['Sortie'])[0];const dist=r?r.dist:(s&&s.type!=='renfo'?sEst(s).d:0);const dur=r?r.dur:s?sEst(s).t:0;const planned=!r;
+  const pace=dist>500&&dur?dur/dist*1000:null;const when=r?r.start:s.date;
+  const title=s?s.title:runTitle(r);const P=24;
+  // en-tête
+  let y=story?190:120;g.textBaseline='alphabetic';
+  g.fillStyle='#87F5F5';g.font=D(700,story?32:28);ls(4);g.fillText((cap(fr(when,{weekday:'long',day:'numeric',month:'long'}))+' · '+tl).toUpperCase(),90,y);ls(0);
+  g.fillStyle='#fff';let fs=story?84:72,lines;const wrap=()=>{const words=title.split(' ');let line='';lines=[];words.forEach(w=>{const t=line?line+' '+w:w;if(g.measureText(t).width>W-180&&line){lines.push(line);line=w}else line=t});lines.push(line)};
+  do{g.font=J(800,fs,true);wrap();if(lines.length<=2)break;fs-=6}while(fs>44);if(lines.length>2){lines=lines.slice(0,2);lines[1]=lines[1].replace(/[ ,]*\S*$/,'')+'…'}
+  const lhT=Math.round(fs*1.18);lines.forEach((l,i)=>g.fillText(l,90,y+lhT*(i+1)));y+=lhT*lines.length;
+  // tracé, ou découpage au km, ou montagnes
+  // mise en page calculée depuis le bas : logo, objectif, bulle du coach, chiffres, puis le tracé prend la place restante
+  const hasCd=!!(S.plan&&+sod(S.plan.race)>Date.now()&&S.plan.name);const bxh=story?150:124;const logoY=H-(story?110:70);const cdY=logoY-(story?120:88);
+  const coachTop=(hasCd?cdY-(story?70:52):logoY-(story?130:96))-bxh;const heroH=story?270:212,restH=story?140:112;const statsTop=coachTop-(story?70:40)-restH-heroH;
+  const top=y+(story?70:40),bh=Math.max(180,statsTop-(story?100:56)-top),bx=90,bw=W-180;
+  const pts=r&&(r.poly||r.pts)?(Array.isArray(r.poly||r.pts)?(r.poly||r.pts):polyDecode(r.poly)):[];
+  if(pts.length>2){const lat0=pts.reduce((a,x)=>a+x[0],0)/pts.length,k=Math.cos(lat0*Math.PI/180);const xs=pts.map(p=>p[1]*k),ys=pts.map(p=>-p[0]);const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+    const sc=Math.min(bw/((mxx-mnx)||1e-9),bh/((mxy-mny)||1e-9))*.92;const ox=bx+(bw-(mxx-mnx)*sc)/2,oy=top+(bh-(mxy-mny)*sc)/2;const X=i=>ox+(xs[i]-mnx)*sc,Y=i=>oy+(ys[i]-mny)*sc;
+    const lg=g.createLinearGradient(bx,top,bx+bw,top+bh);lg.addColorStop(0,'#F042FF');lg.addColorStop(1,'#87F5F5');
+    g.lineJoin='round';g.lineCap='round';g.shadowColor='rgba(240,66,255,.7)';g.shadowBlur=30;g.strokeStyle=lg;g.lineWidth=story?14:11;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(i),Y(i)):g.moveTo(X(i),Y(i)));g.stroke();g.shadowBlur=0;
+    const dot=(i,col)=>{g.fillStyle=col;g.beginPath();g.arc(X(i),Y(i),story?18:14,0,7);g.fill();g.strokeStyle='#160078';g.lineWidth=6;g.stroke()};dot(0,'#fff');dot(pts.length-1,'#F042FF')}
+  else if(r&&r.splits&&r.splits.filter(x=>x.d>=500).length>=3){const sp=r.splits.filter(x=>x.d>=500).slice(0,20).map(x=>x.t/x.d*1000);const mn=Math.min(...sp)*.92,mx=Math.max(...sp);const n=sp.length,gw=bw/n;
+    g.fillStyle='rgba(255,255,255,.55)';g.font=D(700,26);ls(3);g.fillText('ALLURE PAR KILOMÈTRE',bx,top+10);ls(0);
+    sp.forEach((v,i)=>{const h=(1-(v-mn)/(mx-mn||1)*.75)*(bh-80);const lg=g.createLinearGradient(0,top+bh-h,0,top+bh);lg.addColorStop(0,'#F042FF');lg.addColorStop(1,'#7226FF');g.fillStyle=lg;
+      const x=bx+i*gw+gw*.14,w=gw*.72,yy=top+bh-h,rad=Math.min(14,w/2);g.beginPath();g.moveTo(x,top+bh);g.lineTo(x,yy+rad);g.arcTo(x,yy,x+rad,yy,rad);g.arcTo(x+w,yy,x+w,yy+rad,rad);g.lineTo(x+w,top+bh);g.fill();
+      if(n<=12){g.fillStyle='rgba(255,255,255,.7)';g.font=D(600,22);g.textAlign='center';g.fillText(fp(v),x+w/2,yy-12);g.textAlign='left'}})}
+  else{const m=(base,amp,col,o)=>{g.fillStyle=col;g.beginPath();g.moveTo(bx-90,top+bh);for(let x=0;x<=bw+180;x+=30){const t=x/(bw+180);g.lineTo(bx-90+x,top+bh-base-amp*Math.abs(Math.sin(t*Math.PI*(2.2+o)+seed*.1))*(.6+.4*Math.sin(t*9+o)))}g.lineTo(bx+bw+90,top+bh);g.fill()};
+    m(bh*.25,bh*.6,'rgba(114,38,255,.45)',0);m(bh*.1,bh*.5,'rgba(240,66,255,.35)',1.3);m(0,bh*.35,'rgba(18,175,194,.35)',2.1)}
+  y=statsTop;
+  // chiffres
+  const stats=[];if(dist)stats.push(['Distance',fkm(dist,2),'km']);if(dur)stats.push(['Temps',fdur(dur),'']);if(pace&&typ!=='renfo')stats.push(['Allure',fp(pace),'/km']);
+  if(r&&r.elev)stats.push(['Dénivelé',String(r.elev),'m D+']);if(r&&r.avg)stats.push(['Cardio',String(r.avg),'bpm']);if(typ==='renfo'&&s&&s.renfo)stats.push(['Exercices',String(s.renfo.ids.length),'']);
+  const hero=stats[0];const rest=stats.slice(1,4);
+  if(hero){g.fillStyle='rgba(255,255,255,.6)';g.font=D(700,story?30:26);ls(4);g.fillText(hero[0].toUpperCase()+(planned?' · PRÉVU':''),90,y);ls(0);
+    g.fillStyle='#fff';g.font=J(800,story?200:160,true);g.fillText(hero[1],84,y+(story?190:150));const hw=g.measureText(hero[1]).width;g.fillStyle='#F042FF';g.font=J(700,story?64:54,true);g.fillText(hero[2],84+hw+20,y+(story?190:150));
+    y+=heroH}
+  if(rest.length){const cw=(W-180)/rest.length;rest.forEach((x,i)=>{const cx=90+i*cw;g.fillStyle='rgba(255,255,255,.6)';g.font=D(700,story?26:23);ls(3);g.fillText(x[0].toUpperCase(),cx,y);ls(0);
+    let vf=story?66:56;g.font=J(800,vf,true);while(g.measureText(x[1]).width>cw-(x[2]?110:50)&&vf>36){vf-=2;g.font=J(800,vf,true)}g.fillStyle='#fff';g.fillText(x[1],cx,y+(story?72:62));const w=g.measureText(x[1]).width;if(x[2]){g.fillStyle='rgba(255,255,255,.65)';g.font=D(600,story?26:23);g.fillText(x[2],cx+w+10,y+(story?72:62))}
+    if(i){g.fillStyle='rgba(255,255,255,.15)';g.fillRect(cx-28,y-30,2,story?110:96)}});y+=story?140:118}
+  // bulle de Coach Trail + compte à rebours
+  const d=debrief(r,s);const head=d.head.replace(/\s*[👏🔥💪🩹]+$/u,'');const said=head.startsWith('Très')?'Très bonne séance 🔥':head.startsWith('Bonne')?'Bonne séance, on continue 💪':head.startsWith('Séance faite')?'Séance faite, on reste prudent 🩹':'Séance dure, mais faite 💪';
+  try{const av=await svgImg(COACH(120));const by=coachTop;const ax=90;
+    g.fillStyle='rgba(255,255,255,.10)';g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;const rx=ax+bxh+20,rw=W-90-rx,rr=36;g.beginPath();g.moveTo(rx+rr,by);g.arcTo(rx+rw,by,rx+rw,by+bxh,rr);g.arcTo(rx+rw,by+bxh,rx,by+bxh,rr);g.arcTo(rx,by+bxh,rx,by,10);g.arcTo(rx,by,rx+rw,by,rr);g.fill();g.stroke();
+    g.drawImage(av,ax,by,bxh,bxh);g.fillStyle='#87F5F5';g.font=D(700,story?26:22);ls(3);g.fillText('COACH TRAIL',rx+34,by+(story?55:48));ls(0);g.fillStyle='#fff';g.font=J(700,story?44:38);g.fillText(said,rx+34,by+(story?110:94));y=by+bxh}catch(e){}
+  if(hasCd){const j=Math.round((+sod(S.plan.race)-+sod(new Date()))/DAY);g.fillStyle='rgba(255,255,255,.8)';g.font=D(600,story?30:26);g.textAlign='center';g.fillText(`🎯 ${S.plan.name} · J-${j}`,W/2,cdY);g.textAlign='left';
+    g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W/2-60,cdY+(story?44:32),120,2)}
+  // logo RunForMe
+  try{const mk=await svgImg(MARK.replace('fill="currentColor"','fill="#ffffff"'));const lh=story?62:54,lw=lh*590/430;g.font=J(800,story?66:58,true);const t1='Run',t2='For',t3='Me';const tw=g.measureText(t1+t2+t3).width;const tot=lw+18+tw;let lx=(W-tot)/2;const ly=logoY;
+    g.drawImage(mk,lx,ly-lh*.86,lw,lh);lx+=lw+18;g.fillStyle='#fff';g.fillText(t1,lx,ly);lx+=g.measureText(t1).width;g.fillStyle='#F042FF';g.fillText(t2,lx,ly);lx+=g.measureText(t2).width;g.fillStyle='#fff';g.fillText(t3,lx,ly)}catch(e){}
+  return new Promise(res=>c.toBlob(res,'image/png'))}
+function shShare(runId,sid){SHR={runId,sid,fmt:'post',blob:null};
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Partager ma séance"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">📸 Partager ma séance</b>
+   <div class="seg" id="sh-fmt"><button class="on" data-act="shfmt" data-v="post">Post Strava (4:5)</button><button data-act="shfmt" data-v="story">Story (9:16)</button></div>
+   <div id="sh-prev" style="display:flex;justify-content:center;background:#0B0340;border-radius:18px;padding:10px;min-height:240px;align-items:center"><span class="muted small" style="color:#fff">Création de l'image…</span></div>
+   <button class="btn" data-act="shgo">Enregistrer ou partager</button><span class="muted small" style="text-align:center">Sur Strava : ouvre ton activité, « Ajouter des photos » et choisis l'image.</span></div></div>`}
+async function shareRender(){if(!SHR)return;const k=SHR.fmt;const b=await sessImage(SHR.runId,SHR.sid,k);if(!SHR||SHR.fmt!==k)return;SHR.blob=b;const el=$('sh-prev');if(!el)return;if(SHR.url)URL.revokeObjectURL(SHR.url);SHR.url=URL.createObjectURL(b);
+  el.innerHTML=`<img src="${SHR.url}" alt="Aperçu de l'image" style="max-width:100%;max-height:52vh;border-radius:12px;display:block">`}
+async function shareGo(){if(!SHR)return;const b=SHR.blob||await sessImage(SHR.runId,SHR.sid,SHR.fmt);const file=new File([b],`RunForMe-seance-${new Date().toISOString().slice(0,10)}.png`,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Image enregistrée')}
+
 async function monthImage(y,m){const M=monthStats(y,m);const W=1080,H=1920;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#FFE5F1');gr.addColorStop(.55,'#F1E8FF');gr.addColorStop(1,'#E3F6F2');g.fillStyle=gr;g.fillRect(0,0,W,H);
   try{await document.fonts.ready}catch(e){}const F=(w,s)=>`${w} ${s}px ${getComputedStyle(document.body).fontFamily}`;
@@ -2645,6 +2726,9 @@ const ACT={
   popen(){S.popen=!S.popen;render()},
   syncdays(){if(S.plan)sheet(shSyncDays())},
   editplan(){if(S.plan)sheet(shEditPlan())},
+  share(t){sheet(shShare(t.dataset.run||null,t.dataset.sid||null));setTimeout(shareRender,60)},
+  shfmt(t){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));SHR.fmt=t.dataset.v;SHR.blob=null;$('sh-prev').innerHTML='<span class="small" style="color:#fff">Création de l\'image…</span>';shareRender()},
+  shgo(){shareGo()},
   debrief(t){sheet(shDebrief(t.dataset.run||null,t.dataset.sid||null));setTimeout(cbPlay,60)},
   cbskip(){cbSkip()},
   poles(t){const v=t.dataset.v==='1';if(!!S.prof.poles===v)return;S.prof.poles=v;if(S.plan&&Date.now()<+sod(S.plan.race))regenPlan();save();render();toast(v?'Bâtons ajoutés : tes séances de côte se feront avec 🥢':'Sans bâtons : tes séances sont adaptées en marche active 🙌')},
