@@ -1520,7 +1520,19 @@ function planInput(pl,extra){const p=S.prof;const ex=extra||{};const sy='sync' i
 function replanPost(extra){const pl=S.plan;extra=extra||{};if('sync' in extra)pl.sync=extra.sync;if(extra.days)pl.days=extra.days;if(extra.longDay)pl.longDay=extra.longDay;if(extra.mode)pl.mode=extra.mode;
   const t=+sod(new Date());pl.sessions=pl.sessions.filter(s=>!(s.p==='recovery'&&s.status==='planned'&&s.date>=t));pl.postWeeks=null;addPost(pl);S.week=null;return true}
 function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replanPost(extra);const old=S.plan;const np=genPlan(planInput(old,extra));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
-  const keep=old.sessions.filter(x=>x.date<today&&x.date>=w0).map(x=>({...x,w:0}));np.sessions=keep.filter(x=>!x.xr).concat(np.sessions).sort((a,b)=>a.date-b.date);S.plan=addPost(np);nightRuns(S.plan);S.week=null;applyRaces();return true}
+  // on garde la semaine en cours jusqu'à hier, et AUJOURD'HUI : les séances déjà faites (ou passées), et le soir les séances prévues du jour
+  const late=new Date().getHours()>=17,tmr=today+DAY;const grp=x=>x.type==='renfo'?'r':'c';
+  const keepT=old.sessions.filter(x=>!x.xr&&x.date>=today&&x.date<tmr&&(x.status!=='planned'||late));const kg=new Set(keepT.map(grp));
+  const keep=old.sessions.filter(x=>x.date<today&&x.date>=w0).concat(keepT).map(x=>({...x,w:0}));
+  np.sessions=keep.filter(x=>!x.xr).concat(np.sessions.filter(x=>!(x.date>=today&&x.date<tmr&&kg.has(grp(x))))).sort((a,b)=>a.date-b.date);S.plan=addPost(np);nightRuns(S.plan);S.week=null;applyRaces();relinkRuns();return true}
+// une sortie importée dont la séance a disparu du plan : on la raccroche (ou on recrée la séance faite)
+function relinkRuns(){const pl=S.plan;if(!pl)return 0;const first=Math.min(...pl.sessions.map(x=>x.date));let n=0;
+  (S.runs||[]).forEach(r=>{if(!r.sid||pl.sessions.some(x=>x.id===r.sid)||r.start<Math.min(+mon(new Date(first)),Date.now()-14*DAY))return;const d0=+sod(new Date(r.start)),d1=d0+DAY;
+    const same=pl.sessions.find(x=>x.date>=d0&&x.date<d1&&x.type!=='renfo'&&!x.xr&&!(S.runs||[]).some(y=>y!==r&&y.sid===x.id));
+    if(same){r.sid=same.id;same.status='completed';same.resolved=true;if(r.rpe&&!same.rpe){same.rpe=r.rpe;same.pain=r.pain;same.note=r.note}n++;return}
+    const ref=pl.sessions.filter(x=>x.date<d1).sort((a,b)=>b.date-a.date)[0]||pl.sessions[0];const E=paces(S.prof.vdot).E;
+    pl.sessions.push({id:r.sid,date:d0+12*3600000,type:r.kind&&TYPES[r.kind]?r.kind:'easy',title:r.title||`Sortie de ${fkm(r.dist,1)} km`,purpose:'Séance retrouvée à partir de ta sortie enregistrée.',s:{b:[{n:1,steps:[{kind:'steady',goal:{d:r.dist},z:'E',pace:E,note:''}]}]},w:ref?ref.w:0,p:ref?ref.p:'base',status:'completed',resolved:true,rpe:r.rpe||0,pain:!!r.pain,note:r.note||''});n++});
+  if(n)pl.sessions.sort((a,b)=>a.date-b.date);return n}
 // Plan du binôme (dans l'aperçu, il est simulé avec les mêmes réglages communs)
 /* =========================================================
    Strava : les vraies sorties de la montre arrivent toutes seules
@@ -2550,7 +2562,8 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
    ========================================================= */
 function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
-function autoRamp(){const pe=S.plan;
+function autoRamp(){try{if(S.plan&&S.route==='app'&&relinkRuns()){save();setTimeout(()=>toast('Ta sortie a été remise dans ton plan ✓'),600)}}catch(e){}
+const pe=S.plan;
   // plans créés avant la prise en compte des courses : paliers recalculés (6 semaines max, et prêts avant la 1re grosse course)
   if(pe&&pe.ramp&&!pe.rampEv&&S.route==='app'&&Date.now()<+sod(pe.race)){pe.rampEv=true;try{const k=rampNow(pe);const all=pe.sync?pe.sync.days.length+(pe.soloDays||[]).length:pe.days.length;
     if(k<all&&regenPlan({ramp:{from:k,order:pe.ramp.order.slice()}})){S.plan.rampEv=true;save();setTimeout(()=>toast(S.plan.ramp?`Paliers ajustés à tes courses : ${rampTxt(S.plan)}`:'Plan ajusté à tes courses ✓'),400)}else if(S.plan)S.plan.rampEv=true}catch(e){if(S.plan)S.plan.rampEv=true}}
