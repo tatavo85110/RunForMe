@@ -433,6 +433,18 @@ i.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
   .welcome .photo::after{background:linear-gradient(90deg,rgba(22,0,120,0) 60%,rgba(22,0,120,.25) 100%)}
 }
 @media (min-width:900px) and (hover:hover){.scroll{scrollbar-width:auto}}
+.cb-chat{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow-y:auto;padding:2px 0 4px}
+.cb-row{display:none;gap:8px;align-items:flex-end}.cb-row.on{display:flex;animation:cbin .35s ease both}
+.cb-av{flex:0 0 30px;height:30px}.cb-av svg{display:block}
+.cb-bub{background:#F3EEFF;color:var(--ink,#160078);border-radius:18px 18px 18px 6px;padding:10px 13px;font-size:14.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px;max-width:86%}
+.cb-bub b{font-weight:800}.cb-good{color:#0FA57A}.cb-warn{color:#c2410c}.cb-sub{font-size:12.5px;opacity:.65}
+.cb-li{padding-left:12px;position:relative}.cb-li:before{content:'';position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.4}
+.cb-typing{display:none;gap:8px;align-items:flex-end}.cb-typing .cb-bub{flex-direction:row;gap:4px;padding:13px 14px}
+.cb-typing i{width:7px;height:7px;border-radius:50%;background:#7226FF;opacity:.5;animation:cbdot 1s infinite}.cb-typing i:nth-child(2){animation-delay:.15s}.cb-typing i:nth-child(3){animation-delay:.3s}
+.cb-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#0FA57A;margin-right:4px;vertical-align:1px}
+.cb-btn{visibility:hidden}.cb-btn.on{visibility:visible;animation:cbin .35s ease both}
+@keyframes cbin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes cbdot{50%{opacity:1;transform:translateY(-3px)}}@keyframes cbtype{0%{visibility:visible}100%{visibility:hidden;display:none}}
+@media (prefers-reduced-motion:reduce){.cb-row.on,.cb-btn.on{animation:none}}
 </style>
 
 <div class="stage">
@@ -1183,14 +1195,35 @@ function debrief(r,s,adapt){const P=S.prof,pos=[],imp=[];const t=s?s.type:'easy'
   const sc=pos.length-imp.length;const head=pain?'Séance faite, mais prudence':sc>=2?'Très bonne séance 👏':sc>=0?'Bonne séance, avec un point à travailler':'Séance compliquée, on en tire des leçons';
   const nx=S.plan&&S.plan.sessions.find(x=>x.status==='planned'&&x.date>Date.now());
   return{head,pos:pos.slice(0,3),imp:imp.slice(0,3),adapt,next:nx?`${cap(fr(nx.date,{weekday:'long',day:'numeric'}))} : ${nx.title}`:null}}
+// le petit traileur coach (dessin original)
+const COACH=(sz=44)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8FBFC"/><stop offset="1" stop-color="#D9CCFF"/></linearGradient><clipPath id="ccl"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#ccl)">
+  <circle cx="32" cy="32" r="32" fill="url(#cbg)"/><path d="M0 50 L16 34 L26 42 L40 26 L64 48 V64 H0Z" fill="#7226FF" opacity=".25"/><path d="M36 30 l4-4 4 4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <path d="M18 64 C18 50 24 45 32 45 C40 45 46 50 46 64Z" fill="#12AFC2"/><path d="M27 45 L32 52 L37 45" fill="#0E8FA0"/>
+  <circle cx="32" cy="32" r="13" fill="#F7C9A0"/><path d="M19 29 C19 19 45 19 45 29 C45 26 19 26 19 29Z" fill="#7a4a2a"/>
+  <rect x="19" y="25.5" width="26" height="4.5" rx="2.2" fill="#FF6FB5"/><path d="M45 27 l6 -3 l-1 5z" fill="#FF6FB5"/>
+  <circle cx="27.5" cy="33" r="1.8" fill="#160078"/><circle cx="36.5" cy="33" r="1.8" fill="#160078"/><circle cx="24.5" cy="37" r="2" fill="#FF9F9F" opacity=".6"/><circle cx="39.5" cy="37" r="2" fill="#FF9F9F" opacity=".6"/>
+  <path d="M28 38 Q32 41.5 36 38" fill="none" stroke="#160078" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
 function shDebrief(runId,sid,adapt){const r=runId&&S.runs.find(x=>x.id===runId);const s=sid?S.plan&&S.plan.sessions.find(x=>x.id===sid):r&&r.sid&&S.plan?S.plan.sessions.find(x=>x.id===r.sid):null;
-  const rr=r||(s?S.runs.find(x=>x.sid===s.id):null);const d=debrief(rr,s,adapt);const li=(a,c)=>a.map(x=>`<li style="display:flex;gap:8px"><span style="color:${c};font-weight:800">${c===('var(--good)')?'✓':'→'}</span><span>${x}</span></li>`).join('');
-  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Débrief"><span class="grab"></span><span class="eyebrow">🧠 Débrief du coach</span><b style="font-family:var(--display);font-size:22px">${d.head}</b>${s?`<span class="muted small" style="margin-top:-6px">${esc(s.title)}</span>`:''}
-   <div class="card v" style="gap:8px"><b style="color:var(--good)">Points positifs</b><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4">${li(d.pos,'var(--good)')}</ul></div>
-   <div class="card v" style="gap:8px"><b style="color:#d97706">Axes d'amélioration</b><ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.4">${li(d.imp,'#d97706')}</ul></div>
-   ${d.adapt?`<div class="explain" style="margin:0"><b>Pour ton plan :</b> ${d.adapt}</div>`:''}${d.next?`<span class="muted small">Prochaine séance · ${esc(d.next)}</span>`:''}
-   ${!rr&&s&&s.type!=='renfo'?'<span class="muted small">Ajoute tes données (Strava, capture ou fichier) pour un débrief plus précis : allure, cardio, régularité.</span>':''}
-   <button class="btn" data-close>Compris</button></div></div>`}
+  const rr=r||(s?S.runs.find(x=>x.sid===s.id):null);const d=debrief(rr,s,adapt);const nm=esc((S.prof&&S.prof.first)||'');
+  const hi=d.head.startsWith('Très')?`Bravo ${nm} ! Très bonne séance 🔥`:d.head.startsWith('Bonne')?`Salut ${nm} ! ${d.head}.`:d.head.startsWith('Séance faite')?`Hey ${nm}, ${d.head.toLowerCase()} 🩹`:`Salut ${nm}. ${d.head} 💪`;
+  const msgs=[hi+(s?`<span class="cb-sub">${esc(s.title)}</span>`:''),
+    `<b class="cb-good">👍 Ce qui était top</b>`+d.pos.map(x=>`<span class="cb-li">${x}</span>`).join(''),
+    `<b class="cb-warn">🎯 À travailler</b>`+d.imp.map(x=>`<span class="cb-li">${x}</span>`).join('')];
+  if(d.adapt&&!/dans les clous/.test(d.adapt))msgs.push(`<b>🗓️ Pour ton plan</b><span class="cb-li">${d.adapt}</span>`);
+  if(!rr&&s&&s.type!=='renfo')msgs.push('Astuce : ajoute tes données (Strava, capture ou fichier) et je pourrai te parler de ton allure et de ton cardio 😉');
+  msgs.push(d.next?`<span>Prochain rendez-vous : <b>${esc(d.next)}</b>. On lâche rien, à très vite sur les sentiers 🏔️</span>`:'On lâche rien, à très vite sur les sentiers 🏔️');
+  const step=.9;
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Débrief du coach"><span class="grab"></span>
+   <div class="h" style="gap:10px">${COACH(48)}<div><b style="font-family:var(--display);font-size:19px">Coach Trail</b><div class="muted small"><span class="cb-dot"></span> Débrief de ta séance</div></div></div>
+   <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${COACH(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
+    <div class="cb-typing" id="cb-typing"><span class="cb-av">${COACH(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
+   <button class="btn cb-btn" id="cb-btn" data-close>Merci coach 🙌</button></div></div>`}
+// le coach « écrit » ses messages un par un
+let CBT=null;function cbPlay(){clearTimeout(CBT);const rows=[...document.querySelectorAll('#cb-chat .cb-row')],ty=$('cb-typing'),bt=$('cb-btn');if(!rows.length)return;
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red){cbSkip();return}let i=0;
+  const next=()=>{if(!document.contains(rows[0]))return;ty.style.display='flex';ty.parentNode.appendChild(ty);ty.scrollIntoView({block:'nearest'});
+    CBT=setTimeout(()=>{ty.style.display='none';rows[i].classList.add('on');rows[i].scrollIntoView({block:'nearest',behavior:'smooth'});i++;if(i<rows.length)CBT=setTimeout(next,350);else bt.classList.add('on')},i===0?600:Math.min(1400,500+rows[i].textContent.length*6))};next()}
+function cbSkip(){clearTimeout(CBT);document.querySelectorAll('#cb-chat .cb-row').forEach(r=>r.classList.add('on'));const ty=$('cb-typing');if(ty)ty.style.display='none';const b=$('cb-btn');if(b)b.classList.add('on')}
 function gearCard(){const on=!!S.prof.poles;return`<div class="card v" style="gap:10px"><div class="row2"><div><b>Bâtons de trail</b><div class="muted small">${on?'Les séances de côte et certaines sorties longues se font avec tes bâtons.':'Pas de bâtons : ces séances se font en marche active, mains sur les cuisses.'}</div></div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="opt ${on?'on':''}" data-act="poles" data-v="1" aria-pressed="${on}">🥢 J'en ai</button><button class="opt ${on?'':'on'}" data-act="poles" data-v="0" aria-pressed="${!on}">🙌 Pas de bâtons</button></div></div>`}
 function polesTip(s){if(!/bâtons|marche active/i.test(s.title+' '+(s.purpose||'')))return'';const on=!!S.prof.poles;
@@ -2605,7 +2638,8 @@ const ACT={
   popen(){S.popen=!S.popen;render()},
   syncdays(){if(S.plan)sheet(shSyncDays())},
   editplan(){if(S.plan)sheet(shEditPlan())},
-  debrief(t){sheet(shDebrief(t.dataset.run||null,t.dataset.sid||null))},
+  debrief(t){sheet(shDebrief(t.dataset.run||null,t.dataset.sid||null));setTimeout(cbPlay,60)},
+  cbskip(){cbSkip()},
   poles(t){const v=t.dataset.v==='1';if(!!S.prof.poles===v)return;S.prof.poles=v;if(S.plan&&Date.now()<+sod(S.plan.race))regenPlan();save();render();toast(v?'Bâtons ajoutés : tes séances de côte se feront avec 🥢':'Sans bâtons : tes séances sont adaptées en marche active 🙌')},
   renfomode(t){const s=S.plan&&S.plan.sessions.find(x=>x.id===t.dataset.id);if(!s||!s.renfo||s.renfo.mode===t.dataset.v)return;const p=S.prof||{};
     const r=renfoFor(s.w||0,p.injuryWhen?p.injuries:[],s.p,t.dataset.v);const after=/après ton footing/.test(s.purpose||'');
@@ -2662,7 +2696,7 @@ const ACT={
     else if(s&&['easy','recovery','long'].includes(s.type)&&rpe>=8){msg='Un footing ne devrait pas être aussi dur : pense à ralentir. Les 2 prochains jours sont allégés.';const lim=Date.now()+2*DAY;S.plan.sessions.forEach(x=>{if(x.status==='planned'&&x.date<lim&&x.type!=='race'&&x.type!=='renfo'){scale(x,.85);x.adj='Allégée : footing ressenti comme difficile.'}})}
     else if(s&&QUAL.includes(s.type)&&rpe<=5){S.prof.vdot+=.5;recal();msg='Tu as de la marge 💪 Tes allures sont légèrement relevées.'}
     else if(s&&rpe>=9){S.prof.vdot=Math.max(20,S.prof.vdot-.5);recal();msg='Séance très exigeante : allures ajustées à ta forme du moment.'}
-    render();if(t.dataset.nodeb){toast(msg);return}setTimeout(()=>sheet(shDebrief(r?r.id:null,s?s.id:null,msg)),120)},
+    render();if(t.dataset.nodeb){toast(msg);return}setTimeout(()=>{sheet(shDebrief(r?r.id:null,s?s.id:null,msg));setTimeout(cbPlay,60)},120)},
   movedate(t){const v=$('mv-date').value;if(!v){toast('Choisis une date.','warn');return}doMove(t.dataset.id,+new Date(v+'T12:00'))},
   finishsim(){closeSheet()},
   closesim(){closeSheet()},
