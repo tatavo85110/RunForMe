@@ -1184,6 +1184,8 @@ function debrief(r,s,adapt){const P=S.prof,pos=[],imp=[];const t=s?s.type:'easy'
     if(pb<=pa*1.01)pos.push('Fin aussi rapide ou plus rapide que le début : allure bien gérée du début à la fin.');else if(pb>pa*1.06)imp.push(`Tu as ralenti de ${Math.round((pb/pa-1)*100)} % en deuxième moitié : pars un peu plus doucement, tu finiras plus fort.`)}
   // cardio sur les séances faciles
   const H=(r&&r.hr)||[];if(H.length>20&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8);const hi=H.filter(([,b])=>b>=z3).length/H.length;if(hi>.25)imp.push(`${Math.round(hi*100)} % du temps au-dessus de ${z3} bpm : pour une séance facile, garde le cardio plus bas (quitte à marcher en côte).`);else if(hi<.1)pos.push('Cardio bien maîtrisé : presque tout le temps en zone facile.')}
+  else if(r&&r.avg&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8),z2=Math.round(P.rest+(P.maxHR-P.rest)*.7);
+    if(r.avg>=z3)imp.push(`Cardio moyen de ${r.avg} bpm : c'est haut pour une séance facile (vise plutôt moins de ${z2} bpm). Ralentis ou marche dans les côtes.`);else if(r.avg<=z2)pos.push(`Cardio moyen de ${r.avg} bpm : bien en zone facile, c'est là que l'endurance se construit.`)}
   // dénivelé
   if(r&&r.elev>=300)pos.push(`${r.elev} m de dénivelé positif : excellent pour préparer le trail.`);
   // douleur
@@ -1224,6 +1226,8 @@ let CBT=null;function cbPlay(){clearTimeout(CBT);const rows=[...document.querySe
   const next=()=>{if(!document.contains(rows[0]))return;ty.style.display='flex';ty.parentNode.appendChild(ty);ty.scrollIntoView({block:'nearest'});
     CBT=setTimeout(()=>{ty.style.display='none';rows[i].classList.add('on');rows[i].scrollIntoView({block:'nearest',behavior:'smooth'});i++;if(i<rows.length)CBT=setTimeout(next,350);else bt.classList.add('on')},i===0?600:Math.min(1400,500+rows[i].textContent.length*6))};next()}
 function cbSkip(){clearTimeout(CBT);document.querySelectorAll('#cb-chat .cb-row').forEach(r=>r.classList.add('on'));const ty=$('cb-typing');if(ty)ty.style.display='none';const b=$('cb-btn');if(b)b.classList.add('on')}
+// une FC max mesurée plus haute que celle du profil : on la retient (tes zones cardio sont recalculées)
+function hrMaxCheck(r){const m=+r.max||0,P=S.prof;if(!P||m<150||m>225||m<=(P.maxHR||0))return;P.maxHR=m;setTimeout(()=>toast(`Nouvelle FC max : ${m} bpm. Tes zones cardio sont mises à jour.`),1800)}
 function gearCard(){const on=!!S.prof.poles;return`<div class="card v" style="gap:10px"><div class="row2"><div><b>Bâtons de trail</b><div class="muted small">${on?'Les séances de côte et certaines sorties longues se font avec tes bâtons.':'Pas de bâtons : ces séances se font en marche active, mains sur les cuisses.'}</div></div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="opt ${on?'on':''}" data-act="poles" data-v="1" aria-pressed="${on}">🥢 J'en ai</button><button class="opt ${on?'':'on'}" data-act="poles" data-v="0" aria-pressed="${!on}">🙌 Pas de bâtons</button></div></div>`}
 function polesTip(s){if(!/bâtons|marche active/i.test(s.title+' '+(s.purpose||'')))return'';const on=!!S.prof.poles;
@@ -1536,7 +1540,7 @@ function linkRun(r,sid){if(!S.plan)return null;const day=+sod(new Date(r.start))
 /* Range une sortie Strava : la relie à la séance du même jour et la coche */
 function stravaMerge(list){let added=0,linked=0;const known=new Map(S.runs.map(r=>[r.id,r]));
   list.forEach(n=>{const old=known.get(n.id);if(old){['title','dist','dur','elev','avg','max','poly','trail'].forEach(k=>old[k]=n[k]);if(n.hr)old.hr=n.hr;if(n.splits)old.splits=n.splits;return}
-    const r={...n,rpe:0,kind:'easy',sid:null};S.runs.push(r);added++;
+    const r={...n,rpe:0,kind:'easy',sid:null};S.runs.push(r);hrMaxCheck(r);added++;
     if(S.plan){const day=+sod(new Date(r.start));const cands=S.plan.sessions.filter(x=>x.type!=='renfo'&&x.type!=='test'&&+sod(new Date(x.date))===day&&!S.runs.some(y=>y!==r&&y.sid===x.id));
       const s=cands.find(x=>x.status!=='skipped')||null;if(s){r.sid=s.id;r.kind=s.type;if(s.status!=='completed'){s.status='completed';s.resolved=true;s.doneAt=Date.now();recordRace(s)}if(s.rpe&&!r.rpe){r.rpe=s.rpe;r.pain=s.pain;r.note=s.note}linked++}
       else{const t=S.plan.sessions.find(x=>x.type==='test'&&+sod(new Date(x.date))===day);if(t){r.sid=t.id;r.kind='test'}}}});
@@ -2742,7 +2746,7 @@ const ACT={
     if(ADD.editId){const o=S.runs.find(x=>x.id===ADD.editId);if(o){const keep={id:o.id,src:o.src,sid:o.sid,kind:o.kind,rpe:o.rpe,pain:o.pain,note:o.note,title:o.title,stravaId:o.stravaId,poly:ADD.pts?null:(ADD.poly||o.poly||null)};Object.assign(o,r,keep);o.pts=ADD.pts||null;o.hr=ADD.hr||null;o.splits=ADD.splits||null;
       if(ADD.img&&ADD.img.url)try{URL.revokeObjectURL(ADD.img.url)}catch(e){}const ns=ADD.sid||null;if(ns!==o.sid){o.sid=null;linkRun(o,ns)}ADD=null;closeSheet();save();render();toast('Sortie complétée ✓');return}}
     if(ADD.img&&ADD.img.url)try{URL.revokeObjectURL(ADD.img.url)}catch(e){}
-    S.runs.push(r);S.runs.sort((a,b)=>a.start-b.start);const s=linkRun(r,ADD.sid||null);ADD=null;closeSheet();save();
+    S.runs.push(r);hrMaxCheck(r);S.runs.sort((a,b)=>a.start-b.start);const s=linkRun(r,ADD.sid||null);ADD=null;closeSheet();save();
     if(s&&s.type==='test'&&s.status!=='completed'){S.vmaD=Math.round((r.dur>=330?r.dist*360/r.dur:r.dist)/10)*10;render();sheet(shVma(s.id));return}
     S.view={k:'run',id:r.id,from:S.view};render({top:true});toast(s?`Sortie enregistrée · « ${esc(s.title)} » cochée ✓`:'Sortie enregistrée ✓')},
   savefbadd(t){const sid=t.dataset.sid;t.dataset.nodeb='1';ACT.savefb(t);setTimeout(()=>{ADD={sid};sheet(shAdd(sid))},50)},
