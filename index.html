@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="rfm-v" content="20261220223606">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -910,6 +911,12 @@ async function cloudRefresh(force){if(!CLOUD.on||!CLOUD.user||!S||!S.account||S.
   try{const data=await cloudRemote();CLOUD.lastOk=Date.now();if(data&&adoptRemote(data)===true)cloudPush();const changed=data&&(Date.parse(data.updated_at)||0)===CLOUD.base;
     if(changed&&!document.querySelector('.sheet input:focus,.sheet textarea:focus'))render();return true}catch(e){return false}finally{CLOUD.refreshing=false;syncDot()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudRefresh()});
+// mise à jour automatique : si une nouvelle version est en ligne, l'app se recharge toute seule (sans attendre le cache du téléphone)
+const APPV=+((document.querySelector('meta[name=rfm-v]')||{}).content||0);
+async function checkUpdate(){try{if(location.protocol==='file:')return;const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/name="rfm-v" content="(\d+)"/);const nv=m?+m[1]:0;
+  if(nv>APPV){let last='';try{last=sessionStorage.getItem('rfm-upd')||''}catch(e){}if(last===String(nv))return;try{sessionStorage.setItem('rfm-upd',String(nv))}catch(e){}
+    if(typeof cloudPush==='function'&&(CLOUD.timer||CLOUD.pending))await cloudPush();save();location.replace(location.pathname+'?v='+nv+location.hash)}}catch(e){}}
+setTimeout(checkUpdate,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setInterval(checkUpdate,5*60*1000);
 window.addEventListener('focus',()=>cloudRefresh());
 setInterval(()=>{if(document.visibilityState==='visible')cloudRefresh()},60000);
 
