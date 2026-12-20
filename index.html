@@ -445,6 +445,7 @@ i.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
 .cb-btn{visibility:hidden}.cb-btn.on{visibility:visible;animation:cbin .35s ease both}
 @keyframes cbin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes cbdot{50%{opacity:1;transform:translateY(-3px)}}@keyframes cbtype{0%{visibility:visible}100%{visibility:hidden;display:none}}
 @media (prefers-reduced-motion:reduce){.cb-row.on,.cb-btn.on{animation:none}}
+.hrtag{white-space:nowrap;color:#c2185b;font-weight:700}
 </style>
 
 <div class="stage">
@@ -1151,12 +1152,14 @@ function volChartMini(pl){const W=320,H=116,n=pl.vols.length,mx=Math.max(...pl.v
    ========================================================= */
 // Allures cibles par zone, y compris côtes, lignes droites, marche active et test VMA
 function rngOf(v,goalPace){const P=paces(v),VV=3600/vmaFromVdot(v);return{E:[P.E[0],P.E[1]],M:[P.M*.985,P.M*1.015],T:[P.T*.975,P.T*1.025],I:[P.I*.97,P.I*1.03],K:[P.T10*.98,P.T10*1.02],G:[goalPace*.985,goalPace*1.015],R:[P.I*.92,P.I*.97],H:[P.I*1.1,P.I*1.2],HT:[P.T*1.15,P.T*1.28],HS:[P.I*1.04,P.I*1.12],HW:[Math.max(540,P.E[1]*1.45),Math.max(720,P.E[1]*1.9)],DH:[P.T*.94,P.T*1.0],V:[VV*.98,VV*1.03]}}
-function stepsHTML(s,compact){
+// plage cardio de l'endurance fondamentale (60 à 72 % de ta réserve cardiaque)
+function hrEF(){const P=S.prof;if(!P||!P.maxHR||!P.rest||P.maxHR<=P.rest)return null;const f=k=>Math.round(P.rest+(P.maxHR-P.rest)*k);return[f(.6),f(.72)]}
+function stepsHTML(s,compact){const he=hrEF();const hrTag=x=>x.z==='E'&&he&&x.pace?` <span class="hrtag">ou ${he[0]}–${he[1]} bpm</span>`:'';
   const row=x=>{const k=KIND[x.kind];const g=x.goal.d?(x.goal.d<1000?x.goal.d+' m':fkm(x.goal.d,x.goal.d%1000?1:0)+' km'):x.goal.t<60?x.goal.t+' s':x.goal.t%60?`${Math.floor(x.goal.t/60)} min ${x.goal.t%60}`:x.goal.t/60+' min';
     const pc=x.pace?(Math.abs(x.pace[1]-x.pace[0])<4?fp((x.pace[0]+x.pace[1])/2)+' /km':`${fp(x.pace[0])} – ${fp(x.pace[1])} /km`):'Au ressenti';
     if(x.kind==='work'&&x.pace){const m=(x.pace[0]+x.pace[1])/2;const ex=x.goal.d?`soit ${fp(x.goal.d/1000*m)} par ${g}`:`soit ≈ ${Math.round(x.goal.t/m*100)*10} m`;
-      return`<div class="step"><span class="bar" style="background:${k[1]}"></span><div class="b"><div class="r1"><span>${k[0]}</span><span>${g}</span></div><div class="tgt"><span class="lb">${x.z==='HW'?'Allure de marche à tenir':x.z==='DH'?'Allure à tenir en descente':/^H/.test(x.z||'')?'Allure à tenir en côte (pente 6 à 8 %)':'Allure à tenir'}</span><b>${pc}</b><span class="ex">${ex}</span></div>${!compact&&x.note?`<div class="r2" style="opacity:.75">${x.note}</div>`:''}</div></div>`}
-    return`<div class="step"><span class="bar" style="background:${k[1]};height:${compact?30:38}px"></span><div class="b"><div class="r1"><span>${k[0]}</span><span>${g}</span></div><div class="r2">${x.kind==='work'&&!x.pace?(x.note||'Effort soutenu'):pc+(!compact&&x.note?` · <span style="opacity:.75">${x.note}</span>`:'')}</div></div></div>`};
+      return`<div class="step"><span class="bar" style="background:${k[1]}"></span><div class="b"><div class="r1"><span>${k[0]}</span><span>${g}</span></div><div class="tgt"><span class="lb">${x.z==='HW'?'Allure de marche à tenir':x.z==='DH'?'Allure à tenir en descente':/^H/.test(x.z||'')?'Allure à tenir en côte (pente 6 à 8 %)':'Allure à tenir'}</span><b>${pc}</b>${hrTag(x)}<span class="ex">${ex}</span></div>${!compact&&x.note?`<div class="r2" style="opacity:.75">${x.note}</div>`:''}</div></div>`}
+    return`<div class="step"><span class="bar" style="background:${k[1]};height:${compact?30:38}px"></span><div class="b"><div class="r1"><span>${k[0]}</span><span>${g}</span></div><div class="r2">${x.kind==='work'&&!x.pace?(x.note||'Effort soutenu'):pc+hrTag(x)+(!compact&&x.note?` · <span style="opacity:.75">${x.note}</span>`:'')}</div></div></div>`};
   let h='';if(s.wu)h+=row(s.wu);s.b.forEach(b=>{h+=b.n>1?`<div class="rep"><span class="rl">↻ ${b.n} fois</span>${b.steps.map(row).join('')}</div>`:b.steps.map(row).join('')});if(s.cd)h+=row(s.cd);return`<div class="steps">${h}</div>`}
 // Choisir pour CETTE séance : avec ou sans poids (ex. pas chez toi ce jour-là)
 const heavyMode=()=>{const m=S.plan&&S.plan.renfoMode;return m==='mixte'?'mixte':'salle'};
@@ -1184,7 +1187,7 @@ function debrief(r,s,adapt){const P=S.prof,pos=[],imp=[];const t=s?s.type:'easy'
     if(pb<=pa*1.01)pos.push('Fin aussi rapide ou plus rapide que le début : allure bien gérée du début à la fin.');else if(pb>pa*1.06)imp.push(`Tu as ralenti de ${Math.round((pb/pa-1)*100)} % en deuxième moitié : pars un peu plus doucement, tu finiras plus fort.`)}
   // cardio sur les séances faciles
   const H=(r&&r.hr)||[];if(H.length>20&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8);const hi=H.filter(([,b])=>b>=z3).length/H.length;if(hi>.25)imp.push(`${Math.round(hi*100)} % du temps au-dessus de ${z3} bpm : pour une séance facile, garde le cardio plus bas (quitte à marcher en côte).`);else if(hi<.1)pos.push('Cardio bien maîtrisé : presque tout le temps en zone facile.')}
-  else if(r&&r.avg&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8),z2=Math.round(P.rest+(P.maxHR-P.rest)*.7);
+  else if(r&&r.avg&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8),z2=Math.round(P.rest+(P.maxHR-P.rest)*.72);
     if(r.avg>=z3)imp.push(`Cardio moyen de ${r.avg} bpm : c'est haut pour une séance facile (vise plutôt moins de ${z2} bpm). Ralentis ou marche dans les côtes.`);else if(r.avg<=z2)pos.push(`Cardio moyen de ${r.avg} bpm : bien en zone facile, c'est là que l'endurance se construit.`)}
   // dénivelé
   if(r&&r.elev>=300)pos.push(`${r.elev} m de dénivelé positif : excellent pour préparer le trail.`);
