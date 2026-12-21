@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261221185204">
+<meta name="rfm-v" content="20261221190233">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1230,6 +1230,30 @@ function shDebrief(runId,sid,adapt){const r=runId&&S.runs.find(x=>x.id===runId);
    <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${COACH(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
     <div class="cb-typing" id="cb-typing"><span class="cb-av">${COACH(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
    <div class="cb-btn" id="cb-btn" style="display:flex;flex-direction:column;gap:8px"><button class="btn" data-act="share" data-run="${rr?rr.id:''}" data-sid="${s?s.id:''}">📸 Image pour Strava</button><button class="btn s" data-close>Merci coach 🙌</button></div></div></div>`}
+// Coach Trail quand une séance n'est pas faite : ce que ça implique et ce qui change
+function shMissDebrief(id,adapt){const pl=S.plan,s=pl.sessions.find(x=>x.id===id);if(!s)return'';const nm=esc((S.prof&&S.prof.first)||'');const t=s.type;
+  const since=Date.now()-14*DAY;const due=pl.sessions.filter(x=>x.date>=since&&x.date<=Date.now()+DAY&&x.type!=='race'&&x.status!=='planned');const off=due.filter(x=>['skipped','missed'].includes(x.status)).length;
+  const isR=t==='renfo';const rfOff=isR?pl.sessions.filter(x=>x.type==='renfo'&&x.date>=Date.now()-21*DAY&&x.date<=Date.now()+DAY&&['skipped','missed'].includes(x.status)).length:0;
+  const nextOf=f=>pl.sessions.find(x=>x.status==='planned'&&x.date>=+sod(new Date())&&x.id!==id&&f(x));const nx=nextOf(()=>true);const nl=nextOf(x=>x.type==='long');
+  const nr=racesList().find(r=>r.date>Date.now()&&r.date<Date.now()+21*DAY);const G=pl.name||'ton objectif';
+  const msgs=[];msgs.push(off>=3?`Salut ${nm}. Séance pas faite, noté. Ça fait ${off} séances non faites ces 2 dernières semaines : on en parle juste après 👇`:`Pas de souci ${nm}, une séance manquée, ça arrive à tout le monde 🙂<span class="cb-sub">${esc(s.title)}</span>`);
+  let why;
+  if(t==='long')why=`La sortie longue est la séance la plus importante pour ${esc(G)} : c'est elle qui apprend à ton corps à durer. Mais une seule de manquée ne change quasiment rien à ta forme : ce qui compte, c'est la régularité sur plusieurs semaines.`;
+  else if(QUAL.includes(t))why=`Cette séance sert à travailler ta vitesse et ton seuil. Une seule de manquée n'a pas d'effet mesurable : ta forme ne baisse pas en quelques jours.`;
+  else if(isR)why=rfOff>=2?`Le renfo protège tes tendons et tes articulations. Une semaine sans, ce n'est pas grave, mais ça fait ${rfOff} séances de renfo manquées en 3 semaines : le bénéfice commence à baisser.`:`Le renfo protège tes tendons et tes articulations. Une semaine sans, ce n'est pas grave : le bénéfice se construit sur des mois.`;
+  else why=`Les footings servent à accumuler du volume tranquillement. En manquer un a un impact quasi nul.`;
+  msgs.push(`<b>🤔 Ce que ça implique</b><span class="cb-li">${why}</span>`);
+  msgs.push(`<b>🗓️ Ce qui change dans ton plan</b><span class="cb-li">${adapt?esc(adapt):isR?'Rien : la prochaine séance de renfo reste prévue normalement.':'Rien : la suite reste exactement la même. Tu reprends simplement à la prochaine séance.'}</span>`);
+  const tips=[];tips.push(t==='long'?'Ne cherche pas à rattraper en faisant la prochaine sortie longue plus longue : c\'est comme ça qu\'on se blesse.':isR?'Si tu as 10 minutes ce soir ou demain : 3 tours de gainage, squats et fentes, sans matériel. C\'est mieux que rien !':'Ne la rattrape pas en la collant à la séance suivante : deux séances dures d\'affilée, ça fatigue plus que ça ne fait progresser.');
+  if(off>=3)tips.push('Si ton emploi du temps est chargé en ce moment, enlève un jour dans « Modifier mon plan » : mieux vaut 3 séances faites que 4 prévues et 2 faites.');
+  if(t==='long'&&nr)tips.push(`Ta course « ${esc(nr.name)} » arrive dans ${Math.round((nr.date-Date.now())/DAY)} jours : la sortie longue suivante ${nl?`(${cap(fr(nl.date,{weekday:'long',day:'numeric'}))})`:''} compte vraiment, essaie de ne pas la manquer.`);
+  msgs.push(`<b>💡 Mon conseil</b>${tips.map(x=>`<span class="cb-li">${x}</span>`).join('')}`);
+  msgs.push(nx?`<span>Prochain rendez-vous : <b>${esc(cap(fr(nx.date,{weekday:'long',day:'numeric'})))} : ${esc(nx.title)}</b>. On repart de là, sans culpabiliser 💪</span>`:'On repart de là, sans culpabiliser 💪');
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Coach Trail"><span class="grab"></span>
+   <div class="h" style="gap:10px">${COACH(48)}<div><b style="font-family:var(--display);font-size:19px">Coach Trail</b><div class="muted small"><span class="cb-dot"></span> Séance pas faite</div></div></div>
+   <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${COACH(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
+    <div class="cb-typing" id="cb-typing"><span class="cb-av">${COACH(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
+   <div class="cb-btn" id="cb-btn"><button class="btn" data-close>Compris coach 👍</button></div></div></div>`}
 // le coach « écrit » ses messages un par un
 let CBT=null;function cbPlay(){clearTimeout(CBT);const rows=[...document.querySelectorAll('#cb-chat .cb-row')],ty=$('cb-typing'),bt=$('cb-btn');if(!rows.length)return;
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red){cbSkip();return}let i=0;
@@ -2817,7 +2841,7 @@ const ACT={
   closesim(){closeSheet()},
   rebalance(t){const id=t.dataset.id;const m=S.plan.sessions.find(x=>x.id===id);const res=applyShift(id,rebalancePreview(id),`Décalée : non faite le ${fr(m.date,{weekday:'long',day:'numeric'})}.`);closeSheet();S.view=null;S.week=null;render();toast(shiftMsg(res))},
   togcasc(t){S.mvCasc=S.mvCasc===false;const id=document.querySelector('[data-act=movedate]').dataset.id;sheet(shMove(id))},
-  skiponly(t){const s=S.plan.sessions.find(x=>x.id===t.dataset.id);s.status='skipped';s.resolved=true;const m=adaptAfterSkip(s);closeSheet();S.view=null;render();toast(m||'Séance passée. Continue les suivantes comme prévu.')},
+  skiponly(t){const s=S.plan.sessions.find(x=>x.id===t.dataset.id);s.status='skipped';s.resolved=true;const m=adaptAfterSkip(s);save();closeSheet();S.view=null;render();setTimeout(()=>{sheet(shMissDebrief(s.id,m));setTimeout(cbPlay,60)},150)},
   didit(t){const s=S.plan.sessions.find(x=>x.id===t.dataset.id);closeSheet();s.resolved=true;completeSession(s)},
   duocode(t){busy(t,true);CLOUD.sb.rpc('rfm_create_invite').then(({data,error})=>{busy(t,false);if(error){toast(duoErr(error),'bad');return}DUO.code=data;render()})},
   duoshare(){const txt=`Rejoins-moi sur RunForMe ! Mon code Duo : ${DUO.code}\n${location.origin+location.pathname}`;if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt);toast('Code copié')}catch(e){toast('Ton code : '+DUO.code)}}},
@@ -2914,7 +2938,7 @@ document.addEventListener('click',e=>{
   if(d.move){sheet(shMove(d.move));return}
   if(d.notdone){sheet(shMissed(d.notdone));return}
   if(d.moveto){const[id,ts]=d.moveto.split(':');doMove(id,+ts);return}
-  if(d.skip){const s=S.plan.sessions.find(x=>x.id===d.skip);s.status='skipped';s.resolved=true;const m=adaptAfterSkip(s);S.view=null;render({top:true});toast(m||'Séance passée. Une séance manquée ne change rien à ta progression.');return}
+  if(d.skip){const s=S.plan.sessions.find(x=>x.id===d.skip);s.status='skipped';s.resolved=true;const m=adaptAfterSkip(s);save();S.view=null;render({top:true});setTimeout(()=>{sheet(shMissDebrief(s.id,m));setTimeout(cbPlay,60)},150);return}
   if(d.cross){toCross(S.plan.sessions.find(x=>x.id===d.cross));render();toast('Séance remplacée par du vélo ou du rameur');return}
   if(d.easy){toEasy(S.plan.sessions.find(x=>x.id===d.easy),'Transformée en footing à ta demande.');render();toast('Séance transformée en footing facile');return}
   if(d.re){const[i,sec]=d.re.split(':');editRun(i,sec);return}
