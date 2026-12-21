@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261220223606">
+<meta name="rfm-v" content="20261221172321">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1531,7 +1531,11 @@ function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replan
   const late=new Date().getHours()>=17,tmr=today+DAY;const grp=x=>x.type==='renfo'?'r':'c';
   const keepT=old.sessions.filter(x=>!x.xr&&x.date>=today&&x.date<tmr&&(x.status!=='planned'||late));const kg=new Set(keepT.map(grp));
   const keep=old.sessions.filter(x=>x.date<today&&x.date>=w0).concat(keepT).map(x=>({...x,w:0}));
-  np.sessions=keep.filter(x=>!x.xr).concat(np.sessions.filter(x=>!(x.date>=today&&x.date<tmr&&kg.has(grp(x))))).sort((a,b)=>a.date-b.date);S.plan=addPost(np);nightRuns(S.plan);S.week=null;applyRaces();relinkRuns();return true}
+  np.sessions=keep.filter(x=>!x.xr).concat(np.sessions.filter(x=>!(x.date>=today&&x.date<tmr&&kg.has(grp(x))))).sort((a,b)=>a.date-b.date);keepMoves(old,np);S.plan=addPost(np);nightRuns(S.plan);S.week=null;applyRaces();relinkRuns();return true}
+// les séances que tu as décalées à la main restent à leur nouveau jour après un recalcul
+function keepMoves(old,np){const t0=+sod(new Date());old.sessions.filter(x=>x.moved&&x.status==='planned'&&x.date>=t0&&!x.xr).forEach(m=>{const w0=+mon(new Date(m.date)),w1=w0+7*DAY;const cat=x=>x.type==='renfo'?'r':'c';
+  const c=np.sessions.filter(x=>x.status==='planned'&&!x.moved&&cat(x)===cat(m)&&x.date>=w0&&x.date<w1).sort((a,b)=>(a.type===m.type?0:1)-(b.type===m.type?0:1)||Math.abs(a.date-m.date)-Math.abs(b.date-m.date))[0];
+  if(!c||np.sessions.some(x=>x!==c&&cat(x)===cat(m)&&+sod(x.date)===+sod(m.date)))return;const nd=new Date(m.date);nd.setHours(new Date(c.date).getHours(),0,0,0);c.date=+nd;c.moved=true;c.adj=m.adj});np.sessions.sort((a,b)=>a.date-b.date)}
 // une sortie importée dont la séance a disparu du plan : on la raccroche (ou on recrée la séance faite)
 function relinkRuns(){const pl=S.plan;if(!pl)return 0;const first=Math.min(...pl.sessions.map(x=>x.date));let n=0;
   (S.runs||[]).forEach(r=>{if(!r.sid||pl.sessions.some(x=>x.id===r.sid)||r.start<Math.min(+mon(new Date(first)),Date.now()-14*DAY))return;const d0=+sod(new Date(r.start)),d1=d0+DAY;
