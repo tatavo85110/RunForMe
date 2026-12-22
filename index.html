@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261222110047">
+<meta name="rfm-v" content="20261222115849">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1237,7 +1237,8 @@ function shMissDebrief(id,adapt){const pl=S.plan,s=pl.sessions.find(x=>x.id===id
   const isR=t==='renfo';const rfOff=isR?pl.sessions.filter(x=>x.type==='renfo'&&x.date>=Date.now()-21*DAY&&x.date<=Date.now()+DAY&&['skipped','missed'].includes(x.status)).length:0;
   const nextOf=f=>pl.sessions.find(x=>x.status==='planned'&&x.date>=+sod(new Date())&&x.id!==id&&f(x));const nx=nextOf(()=>true);const nl=nextOf(x=>x.type==='long');
   const nr=racesList().find(r=>r.date>Date.now()&&r.date<Date.now()+21*DAY);const G=pl.name||'ton objectif';
-  const msgs=[];msgs.push(off>=3?`Salut ${nm}. Séance pas faite, noté. Ça fait ${off} séances non faites ces 2 dernières semaines : on en parle juste après 👇`:`Pas de souci ${nm}, une séance manquée, ça arrive à tout le monde 🙂<span class="cb-sub">${esc(s.title)}</span>`);
+  const W=s.why;const WT={fatigue:`Tu étais épuisé(e) : tu as bien fait de ne pas forcer 👍 S'entraîner complètement vidé, c'est plus de risque de blessure que de bénéfice.`,malade:`Repos, c'est la bonne décision 🤒 Courir malade retarde la guérison et peut être dangereux avec de la fièvre.`,douleur:`Bien vu de t'écouter 🩹 Une douleur ignorée, c'est souvent une blessure qui dure des semaines.`,temps:`Pas le temps, ça arrive : la vie passe avant l'entraînement 🙂`,meteo:`La météo n'était pas avec toi aujourd'hui 🌧️`,motiv:`Pas motivé(e) ? C'est normal d'avoir des jours sans, ça arrive à tous les coureurs 🙂`};
+  const msgs=[];if(W&&WT[W])msgs.push(`${nm?nm+', '+WT[W].charAt(0).toLowerCase()+WT[W].slice(1):WT[W]}<span class="cb-sub">${esc(s.title)}</span>`);else msgs.push(off>=3?`Salut ${nm}. Séance pas faite, noté. Ça fait ${off} séances non faites ces 2 dernières semaines : on en parle juste après 👇`:`Pas de souci ${nm}, une séance manquée, ça arrive à tout le monde 🙂<span class="cb-sub">${esc(s.title)}</span>`);
   let why;
   if(t==='long')why=`La sortie longue est la séance la plus importante pour ${esc(G)} : c'est elle qui apprend à ton corps à durer. Mais une seule de manquée ne change quasiment rien à ta forme : ce qui compte, c'est la régularité sur plusieurs semaines.`;
   else if(QUAL.includes(t))why=`Cette séance sert à travailler ta vitesse et ton seuil. Une seule de manquée n'a pas d'effet mesurable : ta forme ne baisse pas en quelques jours.`;
@@ -1245,7 +1246,8 @@ function shMissDebrief(id,adapt){const pl=S.plan,s=pl.sessions.find(x=>x.id===id
   else why=`Les footings servent à accumuler du volume tranquillement. En manquer un a un impact quasi nul.`;
   msgs.push(`<b>🤔 Ce que ça implique</b><span class="cb-li">${why}</span>`);
   msgs.push(`<b>🗓️ Ce qui change dans ton plan</b><span class="cb-li">${adapt?esc(adapt):isR?'Rien : la prochaine séance de renfo reste prévue normalement.':'Rien : la suite reste exactement la même. Tu reprends simplement à la prochaine séance.'}</span>`);
-  const tips=[];tips.push(t==='long'?'Ne cherche pas à rattraper en faisant la prochaine sortie longue plus longue : c\'est comme ça qu\'on se blesse.':isR?'Si tu as 10 minutes ce soir ou demain : 3 tours de gainage, squats et fentes, sans matériel. C\'est mieux que rien !':'Ne la rattrape pas en la collant à la séance suivante : deux séances dures d\'affilée, ça fatigue plus que ça ne fait progresser.');
+  const tips=[];const WTIP={fatigue:'Ce soir : dîner complet, écran coupé tôt, au lit avant 23 h. Le sommeil est ton meilleur entraînement de récupération.',malade:'Reprends seulement quand tu n\'as plus de fièvre depuis 24 h, avec un footing court et facile. Si ce n\'est qu\'un petit rhume sans fièvre, une marche ou un footing très doux est possible.',douleur:'Note-la dans « Mes douleurs » pour suivre son évolution. Si elle dure plus de 3-4 jours ou te fait boiter, consulte.',temps:isR?'Le renfo peut se caser en 10-15 min : 3 tours de squats, fentes, gainage, n\'importe quand dans la journée.':'Les jours chargés, une version courte (20-30 min) vaut mieux que rien : tu peux la raccourcir toi-même.',meteo:'Sous la pluie, une tenue légère et un coupe-vent suffisent souvent. En cas d\'orage ou de verglas, tu as bien fait de ne pas y aller.',motiv:'Astuce : prévois ta tenue la veille, cours avec Luna, ou dis-toi « juste 10 minutes » : une fois lancé, on finit presque toujours la séance.'};
+  if(W&&WTIP[W])tips.push(WTIP[W]);else tips.push(t==='long'?'Ne cherche pas à rattraper en faisant la prochaine sortie longue plus longue : c\'est comme ça qu\'on se blesse.':isR?'Si tu as 10 minutes ce soir ou demain : 3 tours de gainage, squats et fentes, sans matériel. C\'est mieux que rien !':'Ne la rattrape pas en la collant à la séance suivante : deux séances dures d\'affilée, ça fatigue plus que ça ne fait progresser.');
   if(off>=3)tips.push('Si ton emploi du temps est chargé en ce moment, enlève un jour dans « Modifier mon plan » : mieux vaut 3 séances faites que 4 prévues et 2 faites.');
   if(t==='long'&&nr)tips.push(`Ta course « ${esc(nr.name)} » arrive dans ${Math.round((nr.date-Date.now())/DAY)} jours : la sortie longue suivante ${nl?`(${cap(fr(nl.date,{weekday:'long',day:'numeric'}))})`:''} compte vraiment, essaie de ne pas la manquer.`);
   msgs.push(`<b>💡 Mon conseil</b>${tips.map(x=>`<span class="cb-li">${x}</span>`).join('')}`);
@@ -2551,9 +2553,11 @@ function changesHTML(r,m){const dayL=d=>cap(fr(d,{weekday:'short',day:'numeric',
    ${r.moves.length>5?`<div class="chg">${badge('cal','#B79BFF',30)}<span style="flex:1"><b>+ ${r.moves.length-5} autres séances décalées</b><br><span class="muted small">jusqu'au ${fr(r.moves[r.moves.length-1].to,{weekday:'long',day:'numeric',month:'long'})}</span></span></div>`:''}
    ${r.dropped.filter(x=>x!==m).map(x=>`<div class="chg">${badge('leaf','#B9B2E0',30)}<span style="flex:1"><b><s>${esc(x.title)}</s></b><br><span class="muted small">${dayL(x.date)} · footing retiré pour rattraper le décalage</span></span></div>`).join('')}
    <div class="chg">${badge('flag','#160078',30)}<span style="flex:1"><b>Affûtage et course inchangés</b><br><span class="muted small">${fr(S.plan.race,{weekday:'long',day:'numeric',month:'long'})}</span></span></div></div>`}
+const WHY=[['fatigue','😴 Trop fatigué'],['malade','🤒 Malade'],['douleur','🩹 Douleur'],['temps','⏰ Pas le temps'],['meteo','🌧️ Météo'],['motiv','😶 Pas motivé'],['autre','Autre']];
 function shMissed(id){const s=S.plan.sessions.find(x=>x.id===id);
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Séance non faite"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Pas de souci</b>
-   <span class="muted small" style="margin-top:-8px">« ${esc(s.title)} » n'a pas été faite. Le mieux est de la passer et de continuer les séances suivantes comme prévu. Si tu en passes plusieurs, RunForMe allège automatiquement la suite.</span>
+   <span class="muted small" style="margin-top:-8px">« ${esc(s.title)} » n'a pas été faite. Dis-moi pourquoi : Coach Trail adapte la suite en fonction.</span>
+   <div class="chips" id="why" style="display:flex;flex-wrap:wrap;gap:8px">${WHY.map(([k,l])=>`<button class="opt ${s.why===k?'on':''}" style="padding:8px 12px;flex:0 0 auto;width:auto" data-act="whypick" data-v="${k}" aria-pressed="${s.why===k}">${l}</button>`).join('')}</div>
    <button class="btn" data-act="skiponly" data-id="${id}">La passer et continuer</button>
    ${s.date>=+sod(new Date())-DAY?`<button class="btn s" data-move="${id}">${sm(ic('move'),17)} La décaler à un autre jour</button>`:''}
    <button class="link" data-act="didit" data-id="${id}" style="align-self:center;padding:6px">En fait, je l'ai faite</button></div></div>`}
@@ -2680,6 +2684,12 @@ function adaptAfterSkip(s){const pl=S.plan;if(!pl||!RUNT(s))return null;const w=
     nw.forEach(x=>{if(QUAL.includes(x.type))softenQ(x);else scaleSess(x,.85);x.adj=`Allégée car tu as passé ${off.length} séances la semaine précédente.`});
     pl.adapt[w+1]='light';msgs.push('La semaine prochaine est allégée d\'environ 15 %.')}
   return msgs.length?msgs.join(' '):null}
+function adaptWhy(s){const pl=S.plan,w=s.why;if(!w||s.whyDone===w)return null;s.whyDone=w;const t0=Date.now();const soon=d=>pl.sessions.filter(x=>x.status==='planned'&&x.date>t0&&x.date<t0+d*DAY&&x.type!=='race'&&!x.xr);
+  if(w==='fatigue'){const q=soon(2).filter(x=>QUAL.includes(x.type));q.forEach(x=>toEasy(x,'Tu étais épuisé(e) : séance dure remplacée par un footing facile.'));
+    const n=pl.sessions.filter(x=>x.why==='fatigue'&&x.date>t0-10*DAY).length;return (q.length?'Ta prochaine séance dure devient un footing facile pour te laisser récupérer.':'')+(n>=2?' C\'est la 2ᵉ fois en 10 jours : la semaine prochaine sera allégée.':'')+(n>=2&&!pl.adapt?.[s.w+1]?((pl.adapt=pl.adapt||{})[s.w+1]='light',pl.sessions.filter(x=>x.w===s.w+1&&x.status==='planned'&&RUNT(x)).forEach(x=>{if(QUAL.includes(x.type))softenQ(x);else scaleSess(x,.85);x.adj='Allégée : fatigue signalée plusieurs fois.'}),''):'')||null}
+  if(w==='malade'){const q=soon(3).filter(x=>QUAL.includes(x.type)||x.type==='long');q.forEach(x=>{if(x.type==='long'){scaleSess(x,.7);x.adj='Raccourcie : tu reviens de maladie.'}else toEasy(x,'Reprise après maladie : footing facile.')});return q.length?'Les 3 prochains jours sont en mode reprise : pas de séance dure, sortie longue raccourcie.':null}
+  if(w==='douleur'){s.pain=true;const q=soon(3).filter(x=>QUAL.includes(x.type));q.forEach(x=>toEasy(x,'Douleur signalée : footing facile à la place.'));return q.length?'Par précaution, les séances dures des 3 prochains jours deviennent des footings faciles.':null}
+  return null}
 function markMissed(){if(!S.plan)return;const t=+sod(new Date());S.plan.sessions.forEach(s=>{if(s.status==='planned'&&s.date<t)s.status='missed'})}
 function doMove(id,ts){const pl=S.plan;const s=pl.sessions.find(x=>x.id===id);const nd=new Date(ts);nd.setHours(new Date(s.date).getHours(),0,0,0);
   if(s.p==='recovery'){if(+sod(nd)<=+sod(pl.race)){toast('Choisis une date après la course.','bad');return}}
@@ -2865,7 +2875,8 @@ const ACT={
   closesim(){closeSheet()},
   rebalance(t){const id=t.dataset.id;const m=S.plan.sessions.find(x=>x.id===id);const res=applyShift(id,rebalancePreview(id),`Décalée : non faite le ${fr(m.date,{weekday:'long',day:'numeric'})}.`);closeSheet();S.view=null;S.week=null;render();toast(shiftMsg(res))},
   togcasc(t){S.mvCasc=S.mvCasc===false;const id=document.querySelector('[data-act=movedate]').dataset.id;sheet(shMove(id))},
-  skiponly(t){const s=S.plan.sessions.find(x=>x.id===t.dataset.id);s.status='skipped';s.resolved=true;const m=adaptAfterSkip(s);save();closeSheet();S.view=null;render();setTimeout(()=>{sheet(shMissDebrief(s.id,m));setTimeout(cbPlay,60)},150)},
+  whypick(t){t.parentNode.querySelectorAll('button').forEach(b=>{const on=b===t&&b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)})},
+  skiponly(t){const s=S.plan.sessions.find(x=>x.id===t.dataset.id);const w=document.querySelector('#why [aria-pressed="true"]');s.why=w?w.dataset.v:(s.why||null);const was=s.status==='skipped';s.status='skipped';s.resolved=true;let m=was?null:adaptAfterSkip(s);const m2=adaptWhy(s);if(m2)m=(m?m+' ':'')+m2;save();closeSheet();S.view=null;render();setTimeout(()=>{sheet(shMissDebrief(s.id,m));setTimeout(cbPlay,60)},150)},
   didit(t){const s=S.plan.sessions.find(x=>x.id===t.dataset.id);closeSheet();s.resolved=true;completeSession(s)},
   duocode(t){busy(t,true);CLOUD.sb.rpc('rfm_create_invite').then(({data,error})=>{busy(t,false);if(error){toast(duoErr(error),'bad');return}DUO.code=data;render()})},
   duoshare(){const txt=`Rejoins-moi sur RunForMe ! Mon code Duo : ${DUO.code}\n${location.origin+location.pathname}`;if(navigator.share){navigator.share({text:txt}).catch(()=>{})}else{try{navigator.clipboard.writeText(txt);toast('Code copié')}catch(e){toast('Ton code : '+DUO.code)}}},
