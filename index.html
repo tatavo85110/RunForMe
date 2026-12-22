@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261222130919">
+<meta name="rfm-v" content="20261222131454">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1193,11 +1193,15 @@ function debrief(r,s,adapt){const P=S.prof,pos=[],imp=[];const t=s?s.type:'easy'
   const SP=(r&&r.splits||[]).filter(x=>x.d>=500);if(SP.length>=4&&!qual){const h=Math.floor(SP.length/2);const a=SP.slice(0,h),b=SP.slice(-h);const pa=a.reduce((x,y)=>x+y.t,0)/a.reduce((x,y)=>x+y.d,0),pb=b.reduce((x,y)=>x+y.t,0)/b.reduce((x,y)=>x+y.d,0);
     if(pb<=pa*1.01)pos.push('Fin aussi rapide ou plus rapide que le début : allure bien gérée du début à la fin.');else if(pb>pa*1.06)imp.push(`Tu as ralenti de ${Math.round((pb/pa-1)*100)} % en deuxième moitié : pars un peu plus doucement, tu finiras plus fort.`)}
   // cardio sur les séances faciles
-  const H=(r&&r.hr)||[];if(H.length>20&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8);const hi=H.filter(([,b])=>b>=z3).length/H.length;if(hi>.25)imp.push(`${Math.round(hi*100)} % du temps au-dessus de ${z3} bpm : pour une séance facile, garde le cardio plus bas (quitte à marcher en côte).`);else if(hi<.1)pos.push('Cardio bien maîtrisé : presque tout le temps en zone facile.')}
+  const H=(r&&r.hr)||[];if(H.length>20&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8);const hi=H.filter(([,b])=>b>=z3).length/H.length;if(hi>.25)imp.push(`${Math.round(hi*100)} % du temps au-dessus de ${z3} bpm : pour une séance facile, garde le cardio plus bas (${road?'quitte à ralentir franchement':'quitte à marcher en côte'}).`);else if(hi<.1)pos.push('Cardio bien maîtrisé : presque tout le temps en zone facile.')}
   else if(r&&r.avg&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8),z2=Math.round(P.rest+(P.maxHR-P.rest)*.72);
-    if(r.avg>=z3)imp.push(`Cardio moyen de ${r.avg} bpm : c'est haut pour une séance facile (vise plutôt moins de ${z2} bpm). Ralentis ou marche dans les côtes.`);else if(r.avg<=z2)pos.push(`Cardio moyen de ${r.avg} bpm : bien en zone facile, c'est là que l'endurance se construit.`)}
+    if(r.avg>=z3)imp.push(`Cardio moyen de ${r.avg} bpm : c'est haut pour une séance facile (vise plutôt moins de ${z2} bpm). ${road?'Ralentis, tu dois pouvoir parler sans être essoufflé.':'Ralentis ou marche dans les côtes.'}`);else if(r.avg<=z2)pos.push(`Cardio moyen de ${r.avg} bpm : bien en zone facile, c'est là que l'endurance se construit.`)}
   // dénivelé
-  if(r&&r.elev>=300)pos.push(`${r.elev} m de dénivelé positif : excellent pour préparer le trail.`);
+  if(r&&r.elev>=300)pos.push(`${r.elev} m de dénivelé positif : ${coachOf(s).k==='trail'?'excellent pour préparer le trail':'un vrai renforcement pour tes jambes, utile aussi sur route'}.`);
+  const road=coachOf(s).k==='route';
+  // route : tenir une allure régulière et l'allure de course
+  if(road&&pace&&s&&s.type==='race'&&S.plan&&!s.xr&&S.plan.goalPace&&S.plan.goalMode!=='finish'){if(pace<=S.plan.goalPace*1.005)pos.unshift(`Objectif tenu : ${fp(pace)} /km pour ${fp(S.plan.goalPace)} visés. Quelle course !`);else imp.unshift(`${fp(pace)} /km pour ${fp(S.plan.goalPace)} visés : tu connais maintenant l'écart à combler, on construit la suite là-dessus.`)}
+  if(road&&easy&&SP.length>=4){const v=SP.map(x=>x.t/x.d*1000),m=v.reduce((a,b)=>a+b,0)/v.length,cv=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/m*100;if(cv<3)pos.unshift('Allure régulière comme un métronome : sur route, c\'est ta meilleure arme.');else if(cv>7)imp.push('Allure en dents de scie : sur du plat, vise le même rythme à chaque kilomètre, sans regarder ta montre toutes les 30 secondes.')}
   // douleur
   if(pain)imp.push('Tu as signalé une douleur : les séances intenses des prochains jours sont adoucies. Note-la dans « Mes douleurs » si elle revient, et consulte si elle dure plus de quelques jours.');
   // renfo
@@ -1215,23 +1219,36 @@ const COACH=(sz=44)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria
   <rect x="19" y="25.5" width="26" height="4.5" rx="2.2" fill="#FF6FB5"/><path d="M45 27 l6 -3 l-1 5z" fill="#FF6FB5"/>
   <circle cx="27.5" cy="33" r="1.8" fill="#160078"/><circle cx="36.5" cy="33" r="1.8" fill="#160078"/><circle cx="24.5" cy="37" r="2" fill="#FF9F9F" opacity=".6"/><circle cx="39.5" cy="37" r="2" fill="#FF9F9F" opacity=".6"/>
   <path d="M28 38 Q32 41.5 36 38" fill="none" stroke="#160078" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
+// sa collègue de la route (dessin original) : queue de cheval, casquette, ville et bitume derrière elle
+const COACHR=(sz=44)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="crbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9F6"/><stop offset="1" stop-color="#C9D4FF"/></linearGradient><clipPath id="crcl"><circle cx="32" cy="32" r="32"/></clipPath></defs><g clip-path="url(#crcl)">
+  <circle cx="32" cy="32" r="32" fill="url(#crbg)"/><path d="M0 50V31h7v-6h7v10h5V22h8v28zM40 50V20h8v9h6v-6h6v10h4v17z" fill="#4C6FFF" opacity=".28"/><path d="M0 49h64v15H0z" fill="#3B2F7A" opacity=".55"/><path d="M4 56h8M52 56h8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+  <path d="M43 25c8-3 13 2 12 9 0 5-3 7-2 11-6-1-8-6-7-10 0-3-1-5-4-6z" fill="#3A2118"/>
+  <path d="M18 64c0-14 6-19 14-19s14 5 14 19z" fill="#F042FF"/><path d="M27 45l5 6 5-6" fill="#C21FD0"/><path d="M22 57h20" stroke="#fff" stroke-width="2.4" opacity=".75"/>
+  <circle cx="32" cy="32" r="13" fill="#D99A6C"/><path d="M19 32c-1-6 1-9 3-10h20c2 1 4 4 3 10-1-3-2-5-3-6H22c-1 1-2 3-3 6z" fill="#3A2118"/>
+  <path d="M19 27c0-12 26-12 26 0z" fill="#fff"/><path d="M17 26.2h22c2 0 2 3.4 0 3.4H17c-5 0-7-1.200-7-1.900s3-1.500 7-1.500z" fill="#7226FF"/><path d="M29 18.200h6" stroke="#7226FF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="27.500" cy="34" r="1.800" fill="#160078"/><circle cx="36.500" cy="34" r="1.800" fill="#160078"/><path d="M26.200 34.200q-1.300.1-2.200-.8M37.800 34.200q1.300.1 2.200-.8" stroke="#160078" stroke-width="1.200" stroke-linecap="round"/><circle cx="24.500" cy="37.800" r="2" fill="#FF7E8E" opacity=".6"/><circle cx="39.500" cy="37.800" r="2" fill="#FF7E8E" opacity=".6"/>
+  <path d="M28 38.600q4 3.800 8 0" fill="none" stroke="#160078" stroke-width="1.800" stroke-linecap="round"/></g></svg>`;
+/* Quel coach ? Objectif trail → Coach Trail. Objectif route (ou sans course) → Coach Route.
+   Une course sur route placée dans un plan trail est débriefée par Coach Route, et inversement. */
+const COACHES={trail:{k:'trail',n:'Coach Trail',av:COACH,bye:'On lâche rien, à très vite sur les sentiers 🏔️'},route:{k:'route',n:'Coach Route',av:COACHR,bye:'Garde le rythme, à très vite sur le bitume 🏙️'}};
+function coachOf(s){if(s&&s.xr)return COACHES[surfOf(s)]||COACHES.trail;return COACHES[S.plan&&S.plan.goal==='trail'?'trail':'route']}
 function shDebrief(runId,sid,adapt){const r=runId&&S.runs.find(x=>x.id===runId);const s=sid?S.plan&&S.plan.sessions.find(x=>x.id===sid):r&&r.sid&&S.plan?S.plan.sessions.find(x=>x.id===r.sid):null;
-  const rr=r||(s?S.runs.find(x=>x.sid===s.id):null);const d=debrief(rr,s,adapt);const nm=esc((S.prof&&S.prof.first)||'');
+  const rr=r||(s?S.runs.find(x=>x.sid===s.id):null);const d=debrief(rr,s,adapt);const nm=esc((S.prof&&S.prof.first)||'');const C=coachOf(s);
   const hi=d.head.startsWith('Très')?`Bravo ${nm} ! Très bonne séance 🔥`:d.head.startsWith('Bonne')?`Salut ${nm} ! ${d.head}.`:d.head.startsWith('Séance faite')?`Hey ${nm}, ${d.head.toLowerCase()} 🩹`:`Salut ${nm}. ${d.head} 💪`;
   const msgs=[hi+(s?`<span class="cb-sub">${esc(s.title)}</span>`:''),
     `<b class="cb-good">👍 Ce qui était top</b>`+d.pos.map(x=>`<span class="cb-li">${x}</span>`).join(''),
     `<b class="cb-warn">🎯 À travailler</b>`+d.imp.map(x=>`<span class="cb-li">${x}</span>`).join('')];
   if(d.adapt&&!/dans les clous/.test(d.adapt))msgs.push(`<b>🗓️ Pour ton plan</b><span class="cb-li">${d.adapt}</span>`);
   if(!rr&&s&&s.type!=='renfo')msgs.push('Astuce : ajoute tes données (Strava, capture ou fichier) et je pourrai te parler de ton allure et de ton cardio 😉');
-  msgs.push(d.next?`<span>Prochain rendez-vous : <b>${esc(d.next)}</b>. On lâche rien, à très vite sur les sentiers 🏔️</span>`:'On lâche rien, à très vite sur les sentiers 🏔️');
+  msgs.push(d.next?`<span>Prochain rendez-vous : <b>${esc(d.next)}</b>. ${C.bye}</span>`:C.bye);
   const step=.9;
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Débrief du coach"><span class="grab"></span>
-   <div class="h" style="gap:10px">${COACH(48)}<div><b style="font-family:var(--display);font-size:19px">Coach Trail</b><div class="muted small"><span class="cb-dot"></span> Débrief de ta séance</div></div></div>
-   <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${COACH(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
-    <div class="cb-typing" id="cb-typing"><span class="cb-av">${COACH(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
+   <div class="h" style="gap:10px">${C.av(48)}<div><b style="font-family:var(--display);font-size:19px">${C.n}</b><div class="muted small"><span class="cb-dot"></span> Débrief de ta séance</div></div></div>
+   <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${C.av(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
+    <div class="cb-typing" id="cb-typing"><span class="cb-av">${C.av(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
    <div class="cb-btn" id="cb-btn" style="display:flex;flex-direction:column;gap:8px"><button class="btn" data-act="share" data-run="${rr?rr.id:''}" data-sid="${s?s.id:''}">📸 Image pour Strava</button><button class="btn s" data-close>Merci coach 🙌</button></div></div></div>`}
 // Coach Trail quand une séance n'est pas faite : ce que ça implique et ce qui change
-function shMissDebrief(id,adapt){const pl=S.plan,s=pl.sessions.find(x=>x.id===id);if(!s)return'';const nm=esc((S.prof&&S.prof.first)||'');const t=s.type;
+function shMissDebrief(id,adapt){const pl=S.plan,s=pl.sessions.find(x=>x.id===id);if(!s)return'';const nm=esc((S.prof&&S.prof.first)||'');const t=s.type;const C=coachOf(s);
   const since=Date.now()-14*DAY;const due=pl.sessions.filter(x=>x.date>=since&&x.date<=Date.now()+DAY&&x.type!=='race'&&x.status!=='planned');const off=due.filter(x=>['skipped','missed'].includes(x.status)).length;
   const isR=t==='renfo';const rfOff=isR?pl.sessions.filter(x=>x.type==='renfo'&&x.date>=Date.now()-21*DAY&&x.date<=Date.now()+DAY&&['skipped','missed'].includes(x.status)).length:0;
   const nextOf=f=>pl.sessions.find(x=>x.status==='planned'&&x.date>=+sod(new Date())&&x.id!==id&&f(x));const nx=nextOf(()=>true);const nl=nextOf(x=>x.type==='long');
@@ -1251,10 +1268,10 @@ function shMissDebrief(id,adapt){const pl=S.plan,s=pl.sessions.find(x=>x.id===id
   if(t==='long'&&nr)tips.push(`Ta course « ${esc(nr.name)} » arrive dans ${Math.round((nr.date-Date.now())/DAY)} jours : la sortie longue suivante ${nl?`(${cap(fr(nl.date,{weekday:'long',day:'numeric'}))})`:''} compte vraiment, essaie de ne pas la manquer.`);
   msgs.push(`<b>💡 Mon conseil</b>${tips.map(x=>`<span class="cb-li">${x}</span>`).join('')}`);
   msgs.push(nx?`<span>Prochain rendez-vous : <b>${esc(cap(fr(nx.date,{weekday:'long',day:'numeric'})))} : ${esc(nx.title)}</b>. On repart de là, sans culpabiliser 💪</span>`:'On repart de là, sans culpabiliser 💪');
-  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Coach Trail"><span class="grab"></span>
-   <div class="h" style="gap:10px">${COACH(48)}<div><b style="font-family:var(--display);font-size:19px">Coach Trail</b><div class="muted small"><span class="cb-dot"></span> Séance pas faite</div></div></div>
-   <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${COACH(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
-    <div class="cb-typing" id="cb-typing"><span class="cb-av">${COACH(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="${C.n}"><span class="grab"></span>
+   <div class="h" style="gap:10px">${C.av(48)}<div><b style="font-family:var(--display);font-size:19px">${C.n}</b><div class="muted small"><span class="cb-dot"></span> Séance pas faite</div></div></div>
+   <div class="cb-chat" id="cb-chat" data-act="cbskip">${msgs.map(m=>`<div class="cb-row"><span class="cb-av">${C.av(30)}</span><div class="cb-bub">${m}</div></div>`).join('')}
+    <div class="cb-typing" id="cb-typing"><span class="cb-av">${C.av(30)}</span><div class="cb-bub"><i></i><i></i><i></i></div></div></div>
    <div class="cb-btn" id="cb-btn"><button class="btn" data-close>Compris coach 👍</button></div></div></div>`}
 // le coach « écrit » ses messages un par un
 let CBT=null;function cbPlay(){clearTimeout(CBT);const rows=[...document.querySelectorAll('#cb-chat .cb-row')],ty=$('cb-typing'),bt=$('cb-btn');if(!rows.length)return;
@@ -2244,11 +2261,11 @@ async function sessImage(runId,sid,fmt){const {r,s}=shareData(runId,sid);const s
   if(rest.length){const cw=(W-180)/rest.length;rest.forEach((x,i)=>{const cx=90+i*cw;g.fillStyle='rgba(255,255,255,.6)';g.font=D(700,story?26:23);ls(3);g.fillText(x[0].toUpperCase(),cx,y);ls(0);
     let vf=story?66:56;g.font=J(800,vf,true);while(g.measureText(x[1]).width>cw-(x[2]?110:50)&&vf>36){vf-=2;g.font=J(800,vf,true)}g.fillStyle='#fff';g.fillText(x[1],cx,y+(story?72:62));const w=g.measureText(x[1]).width;if(x[2]){g.fillStyle='rgba(255,255,255,.65)';g.font=D(600,story?26:23);g.fillText(x[2],cx+w+10,y+(story?72:62))}
     if(i){g.fillStyle='rgba(255,255,255,.15)';g.fillRect(cx-28,y-30,2,story?110:96)}});y+=story?140:118}
-  // bulle de Coach Trail + compte à rebours
+  // bulle du coach + compte à rebours
   const d=debrief(r,s);const head=d.head.replace(/\s*[👏🔥💪🩹]+$/u,'');const said=head.startsWith('Très')?'Très bonne séance 🔥':head.startsWith('Bonne')?'Bonne séance, on continue 💪':head.startsWith('Séance faite')?'Séance faite, on reste prudent 🩹':'Séance dure, mais faite 💪';
-  try{const av=await svgImg(COACH(120));const by=coachTop;const ax=90;
+  try{const av=await svgImg(coachOf(s).av(120));const by=coachTop;const ax=90;
     g.fillStyle='rgba(255,255,255,.10)';g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;const rx=ax+bxh+20,rw=W-90-rx,rr=36;g.beginPath();g.moveTo(rx+rr,by);g.arcTo(rx+rw,by,rx+rw,by+bxh,rr);g.arcTo(rx+rw,by+bxh,rx,by+bxh,rr);g.arcTo(rx,by+bxh,rx,by,10);g.arcTo(rx,by,rx+rw,by,rr);g.fill();g.stroke();
-    g.drawImage(av,ax,by,bxh,bxh);g.fillStyle='#87F5F5';g.font=D(700,story?26:22);ls(3);g.fillText('COACH TRAIL',rx+34,by+(story?55:48));ls(0);g.fillStyle='#fff';g.font=J(700,story?44:38);g.fillText(said,rx+34,by+(story?110:94));y=by+bxh}catch(e){}
+    g.drawImage(av,ax,by,bxh,bxh);g.fillStyle='#87F5F5';g.font=D(700,story?26:22);ls(3);g.fillText(coachOf(s).n.toUpperCase(),rx+34,by+(story?55:48));ls(0);g.fillStyle='#fff';g.font=J(700,story?44:38);g.fillText(said,rx+34,by+(story?110:94));y=by+bxh}catch(e){}
   if(hasCd){const j=Math.round((+sod(S.plan.race)-+sod(new Date()))/DAY);g.fillStyle='rgba(255,255,255,.8)';g.font=D(600,story?30:26);g.textAlign='center';g.fillText(`🎯 ${S.plan.name} · J-${j}`,W/2,cdY);g.textAlign='left';
     g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W/2-60,cdY+(story?44:32),120,2)}
   // logo RunForMe
@@ -2633,7 +2650,7 @@ function changesHTML(r,m){const dayL=d=>cap(fr(d,{weekday:'short',day:'numeric',
 const WHY=[['fatigue','😴 Trop fatigué'],['malade','🤒 Malade'],['douleur','🩹 Douleur'],['temps','⏰ Pas le temps'],['meteo','🌧️ Météo'],['motiv','😶 Pas motivé'],['autre','Autre']];
 function shMissed(id){const s=S.plan.sessions.find(x=>x.id===id);
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Séance non faite"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Pas de souci</b>
-   <span class="muted small" style="margin-top:-8px">« ${esc(s.title)} » n'a pas été faite. Dis-moi pourquoi : Coach Trail adapte la suite en fonction.</span>
+   <span class="muted small" style="margin-top:-8px">« ${esc(s.title)} » n'a pas été faite. Dis-moi pourquoi : ${coachOf(s).n} adapte la suite en fonction.</span>
    <div class="chips" id="why" style="display:flex;flex-wrap:wrap;gap:8px">${WHY.map(([k,l])=>`<button class="opt ${s.why===k?'on':''}" style="padding:8px 12px;flex:0 0 auto;width:auto" data-act="whypick" data-v="${k}" aria-pressed="${s.why===k}">${l}</button>`).join('')}</div>
    <button class="btn" data-act="skiponly" data-id="${id}">La passer et continuer</button>
    ${s.date>=+sod(new Date())-DAY?`<button class="btn s" data-move="${id}">${sm(ic('move'),17)} La décaler à un autre jour</button>`:''}
