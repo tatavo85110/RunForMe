@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261222115849">
+<meta name="rfm-v" content="20261222123257">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1399,7 +1399,7 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
   else h+=nutriSessionCard(s);
   h+=mobilityCard(s);
   if(run)h+=`<div class="sec"><h2>Réalisé</h2></div>${runRow(run)}`;
-  else if(s.status==='completed'&&s.type!=='renfo')h+=`<div class="sec"><h2>Réalisé</h2></div><div class="card v" style="gap:8px"><b>Séance faite ✓</b><span class="muted small">Aucune information disponible pour l'instant (distance, allure, cardio, tracé). Ajoute-les avec une capture d'écran du résumé de ta montre, un fichier ou à la main.</span>${addBtn(s.id)}${S.strava&&S.strava.on?`<button class="btn s" data-act="stsync">Synchroniser Strava</button>`:''}</div>`;
+  else if(s.status==='completed'&&s.type!=='renfo')h+=`<div class="sec"><h2>Réalisé</h2></div><div class="card v" style="gap:8px"><b>Séance faite ✓</b><span class="muted small">Aucune information disponible pour l'instant (distance, allure, cardio, tracé). Ajoute-les avec une capture d'écran du résumé de ta montre, un fichier ou à la main.</span>${addBtn(s.id)}${S.strava&&S.strava.on?`<button class="btn s" data-act="stsync" data-id="${s.id}">Synchroniser Strava</button>`:''}</div>`;
   if(s.status!=='completed'){h+=`<div class="v" style="gap:10px">`;
     if(s.type!=='renfo')h+=`<button class="btn" data-copyw="${s.id}">${sm(ic('watch','#fff'))} Créer la séance sur ma montre</button><span class="muted small" style="text-align:center;margin-top:-4px">Le site ne peut pas l'envoyer directement sur la montre : on te montre comment la recréer, étape par étape.</span>`;
     h+=`<div class="pair"><button class="btn yes" data-check="${s.id}">${sm(ic('check','#fff'))} Je l'ai faite</button><button class="btn no2" data-notdone="${s.id}">✕ Pas faite</button></div><div class="pair">${s.xr?`<button class="btn s" data-tab="profile">${sm(ic('flag'),17)} Mes courses</button>`:`<button class="btn s" data-move="${s.id}">${sm(ic('move'),17)} Décaler</button>`}<button class="btn s" data-skip="${s.id}">Passer</button></div>${QUAL.includes(s.type)&&s.type!=='race'?`<button class="btn s" data-easy="${s.id}">${sm(ic('leaf'),17)} Transformer en footing facile</button>`:''}${['easy','recovery','long','tempo','intervals','fartlek','hills'].includes(s.type)?`<button class="btn s" data-cross="${s.id}">${sm(ic('wave'),17)} Remplacer par vélo ou rameur</button>`:''}</div>`}
@@ -1587,6 +1587,9 @@ function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replan
 function keepMoves(old,np){const t0=+sod(new Date());old.sessions.filter(x=>x.moved&&x.status==='planned'&&x.date>=t0&&!x.xr).forEach(m=>{const w0=+mon(new Date(m.date)),w1=w0+7*DAY;const cat=x=>x.type==='renfo'?'r':'c';
   const c=np.sessions.filter(x=>x.status==='planned'&&!x.moved&&cat(x)===cat(m)&&x.date>=w0&&x.date<w1).sort((a,b)=>(a.type===m.type?0:1)-(b.type===m.type?0:1)||Math.abs(a.date-m.date)-Math.abs(b.date-m.date))[0];
   if(!c||np.sessions.some(x=>x!==c&&cat(x)===cat(m)&&+sod(x.date)===+sod(m.date)))return;const nd=new Date(m.date);nd.setHours(new Date(c.date).getHours(),0,0,0);c.date=+nd;c.moved=true;c.adj=m.adj});np.sessions.sort((a,b)=>a.date-b.date)}
+// une sortie gardée mais détachée de sa séance (séance remise à faire puis recochée) : on la remet sur la séance du même jour
+function orphanRun(s){if(!s||s.type==='renfo'||S.runs.some(r=>r.sid===s.id))return null;const d=+sod(new Date(s.date));return S.runs.filter(r=>!r.sid&&+sod(new Date(r.start))===d).sort((a,b)=>b.dist-a.dist)[0]||null}
+function reattachDone(){let n=0;S.plan.sessions.forEach(s=>{if(s.status!=='completed')return;const r=orphanRun(s);if(r){linkRun(r,s.id);n++}});return n}
 // une sortie importée dont la séance a disparu du plan : on la raccroche (ou on recrée la séance faite)
 function relinkRuns(){const pl=S.plan;if(!pl)return 0;const first=Math.min(...pl.sessions.map(x=>x.date));let n=0;
   (S.runs||[]).forEach(r=>{if(!r.sid||pl.sessions.some(x=>x.id===r.sid)||r.start<Math.min(+mon(new Date(first)),Date.now()-14*DAY))return;const d0=+sod(new Date(r.start)),d1=d0+DAY;
@@ -1594,7 +1597,7 @@ function relinkRuns(){const pl=S.plan;if(!pl)return 0;const first=Math.min(...pl
     if(same){r.sid=same.id;same.status='completed';same.resolved=true;if(r.rpe&&!same.rpe){same.rpe=r.rpe;same.pain=r.pain;same.note=r.note}n++;return}
     const ref=pl.sessions.filter(x=>x.date<d1).sort((a,b)=>b.date-a.date)[0]||pl.sessions[0];const E=paces(S.prof.vdot).E;
     pl.sessions.push({id:r.sid,date:d0+12*3600000,type:r.kind&&TYPES[r.kind]?r.kind:'easy',title:r.title||`Sortie de ${fkm(r.dist,1)} km`,purpose:'Séance retrouvée à partir de ta sortie enregistrée.',s:{b:[{n:1,steps:[{kind:'steady',goal:{d:r.dist},z:'E',pace:E,note:''}]}]},w:ref?ref.w:0,p:ref?ref.p:'base',status:'completed',resolved:true,rpe:r.rpe||0,pain:!!r.pain,note:r.note||''});n++});
-  if(n)pl.sessions.sort((a,b)=>a.date-b.date);return n}
+  if(n)pl.sessions.sort((a,b)=>a.date-b.date);return n+reattachDone()}
 // Plan du binôme (dans l'aperçu, il est simulé avec les mêmes réglages communs)
 /* =========================================================
    Strava : les vraies sorties de la montre arrivent toutes seules
@@ -1623,12 +1626,13 @@ function stravaMerge(list){let added=0,linked=0;const known=new Map(S.runs.map(r
       const s=cands.find(x=>x.status!=='skipped')||null;if(s){r.sid=s.id;r.kind=s.type;if(s.status!=='completed'){s.status='completed';s.resolved=true;s.doneAt=Date.now();recordRace(s)}if(s.rpe&&!r.rpe){r.rpe=s.rpe;r.pain=s.pain;r.note=s.note}linked++}
       else{const t=S.plan.sessions.find(x=>x.type==='test'&&+sod(new Date(x.date))===day);if(t){r.sid=t.id;r.kind='test'}}}});
   S.runs.sort((a,b)=>a.start-b.start);return{added,linked}}
-async function stravaSync(quiet){if(!cloudOk()||!S.strava||!S.strava.on||S.strava.busy)return;S.strava.busy=true;
-  try{const pl=S.plan;const from=Math.max((pl?pl.start:Date.now())-7*DAY,Date.now()-60*DAY,(S.strava.last||0)-3*DAY);
-    const d=await stravaCall({action:'sync',after:from,known:S.runs.map(r=>r.id)});
+async function stravaSync(quiet,sid){if(!cloudOk()||!S.strava||!S.strava.on||S.strava.busy)return;S.strava.busy=true;
+  try{const pl=S.plan;const from=Math.max((pl?pl.start:Date.now())-7*DAY,Date.now()-60*DAY,(S.strava.last||0)-3*DAY);const tg=()=>sid&&S.plan&&S.plan.sessions.find(x=>x.id===sid);const s0=tg();
+    const d=await stravaCall({action:'sync',after:s0?Math.min(from,+sod(new Date(s0.date))-DAY):from,known:S.runs.map(r=>r.id)});
     if(d&&d.connected===false){S.strava={on:false};save();render();if(!quiet)toast('Strava n\'est plus connecté : reconnecte-le dans ton profil.','warn');return}
-    const res=stravaMerge(d.runs||[]);S.strava.last=Date.now();if(d.athlete)S.strava.athlete=d.athlete;delete S.strava.busy;save();render();
-    if(res.added)toast(`${res.added>1?res.added+' sorties importées':'1 sortie importée'} depuis Strava${res.linked?' · séance cochée ✓':''}`);else if(!quiet)toast('Strava est à jour : aucune nouvelle sortie.');
+    const res=stravaMerge(d.runs||[]);const s1=tg(),or=orphanRun(s1);if(or)linkRun(or,sid);const got=s1&&S.runs.some(r=>r.sid===sid);S.strava.last=Date.now();if(d.athlete)S.strava.athlete=d.athlete;delete S.strava.busy;save();render();
+    if(res.added)toast(`${res.added>1?res.added+' sorties importées':'1 sortie importée'} depuis Strava${res.linked?' · séance cochée ✓':''}`);else if(!quiet)toast(got?'Ta sortie est de nouveau sur ta séance ✓':s1?`Strava n'a pas de course à rattacher au ${fr(s1.date,{weekday:'long',day:'numeric',month:'long'})}.`:'Strava est à jour : aucune nouvelle sortie.',got||!s1?undefined:'warn');
+    if(got&&!quiet&&document.querySelector('.sheet'))closeSheet();
     const t=S.plan&&S.runs.find(r=>r.kind==='test'&&r.sid&&!S.plan.sessions.find(x=>x.id===r.sid&&x.status==='completed'));if(t&&res.added)setTimeout(()=>{S.vmaD=Math.round(t.dist/10)*10;sheet(shVma(t.sid))},400)}
   catch(e){if(!quiet)toast(stravaErr(e),'bad')}finally{if(S.strava)delete S.strava.busy}}
 /* Retour de la page d'autorisation Strava : ?code=…&state=rfm */
@@ -1652,7 +1656,7 @@ function addBtn(sid,label){return`<button class="btn s" data-addrun="${sid||''}"
 function shAdd(sid){const s=sid&&S.plan&&S.plan.sessions.find(x=>x.id===sid);const st=S.strava&&S.strava.on;
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Ajouter une sortie"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Ajouter une sortie</b>
    <span class="muted small" style="margin-top:-8px">${s?`Pour « ${esc(s.title)} », ${fr(s.date,{weekday:'long',day:'numeric'})}. `:''}${st?'Tes sorties Strava arrivent toutes seules avec tout le détail : tracé, cardio, cadence, puissance, km par km.':'Relie Strava dans ton profil pour que tes sorties arrivent toutes seules, avec tout le détail.'}</span>
-   ${st?`<button class="opt" style="text-align:left;padding:14px;display:flex;gap:12px;align-items:center" data-act="stsync">${badge('sync','#FC4C02',40)}<span><b>Récupérer depuis Strava</b><br><span class="muted small">Si ta sortie n'est pas encore arrivée. Le plus complet.</span></span></button>`:''}
+   ${st?`<button class="opt" style="text-align:left;padding:14px;display:flex;gap:12px;align-items:center" data-act="stsync" data-id="${sid||''}">${badge('sync','#FC4C02',40)}<span><b>Récupérer depuis Strava</b><br><span class="muted small">Si ta sortie n'est pas encore arrivée. Le plus complet.</span></span></button>`:''}
    <button class="opt" style="text-align:left;padding:14px;display:flex;gap:12px;align-items:center" data-act="addhand">${badge('check','#12AFC2',40)}<span><b>À la main</b><br><span class="muted small">Distance et temps, plus tout ce que ta montre affiche : cardio, dénivelé, cadence, puissance…</span></span></button>
    <button class="link" data-close style="align-self:center;padding:6px">Annuler</button></div></div>`}
 const hms=t=>{t=Math.round(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
@@ -2705,7 +2709,7 @@ function doMove(id,ts){const pl=S.plan;const s=pl.sessions.find(x=>x.id===id);co
 function shiftMsg(res){return res.n?`${res.n} séance${res.n>1?'s':''} décalée${res.n>1?'s':''}${res.last?` jusqu'au ${fr(res.last,{day:'numeric',month:'long'})}`:''}${res.dropped?`, ${res.dropped} footing${res.dropped>1?'s':''} retiré${res.dropped>1?'s':''}`:''}. La course ne bouge pas.${res.fixed?' Une séance intense devient un footing pour éviter deux jours durs d\'affilée.':''}`:'Séance retirée : plus de place avant l\'affûtage.'}
 function recordRace(s){if(s.type!=='race'||!S.plan)return;const pl=S.plan;const G=goalOf(pl);const r=S.runs.filter(x=>x.sid===s.id).pop();const met=pl.goalMode==='time'||pl.goalMode==='improve'?!!(r&&r.dur<=pl.goalPace*G.m/1000*1.005):true;
   S.achievements=(S.achievements||[]).filter(a=>a.id!==s.id).concat([{id:s.id,name:pl.name||G.L,date:s.date,met}])}
-function completeSession(s){if(s.type==='test'&&s.status!=='completed'){s.status='completed';s.resolved=true;render();sheet(shVma(s.id));return}s.status='completed';s.resolved=true;s.doneAt=Date.now();if(s.type!=='renfo')recordRace(s);render();sheet(shFeedback(null,s.id));if(s.type!=='renfo'&&cloudOk()&&S.strava&&S.strava.on)setTimeout(()=>stravaSync(true),1500)}
+function completeSession(s){if(s.type==='test'&&s.status!=='completed'){s.status='completed';s.resolved=true;render();sheet(shVma(s.id));return}s.status='completed';s.resolved=true;s.doneAt=Date.now();if(s.type!=='renfo')recordRace(s);render();{const r=S.runs.find(x=>x.sid===s.id);sheet(shFeedback(r?r.id:null,s.id))}if(s.type!=='renfo'&&cloudOk()&&S.strava&&S.strava.on)setTimeout(()=>stravaSync(true),1500)}
 // VMA (km/h) → forme (VDOT) : à la VMA, la consommation d'oxygène est proche de VO2max
 const vdotFromVMA=vma=>Math.min(80,Math.max(18,vo2(vma*1000/60)));
 const vmaFromVdot=V=>{let lo=6,hi=26;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(vo2(m*1000/60)<V)lo=m;else hi=m}return(lo+hi)/2};
@@ -2924,7 +2928,7 @@ const ACT={
   rundelok(t){S.runs=S.runs.filter(r=>r.id!==t.dataset.id);closeSheet();S.view=null;save();render({top:true});toast('Sortie supprimée')},
 
   stconnect(){const ru=location.origin+location.pathname;location.href=`https://www.strava.com/oauth/authorize?client_id=${encodeURIComponent(STRAVA_ID())}&response_type=code&redirect_uri=${encodeURIComponent(ru)}&approval_prompt=auto&scope=read,activity:read_all&state=rfm`},
-  stsync(t){busy(t,true);stravaSync(false).finally(()=>busy(t,false))},
+  stsync(t){busy(t,true);stravaSync(false,t.dataset.id||null).finally(()=>busy(t,false))},
   stoff(){sheet(`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Déconnecter Strava"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Déconnecter Strava ?</b><span class="muted small">Les sorties déjà importées restent dans RunForMe. Les prochaines n'arriveront plus toutes seules.</span><button class="btn" style="background:var(--bad)" data-act="stoffok">Déconnecter</button><button class="link" data-close style="align-self:center;padding:6px">Annuler</button></div></div>`)},
   stoffok(t){busy(t,true);stravaCall({action:'disconnect'}).catch(()=>{}).finally(()=>{closeSheet();S.strava={on:false};save();render();toast('Strava déconnecté')})},
   back(){S.view=S.view&&S.view.from||null;render({top:true})},
