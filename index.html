@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261222130815">
+<meta name="rfm-v" content="20261222130919">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1618,7 +1618,7 @@ function linkRun(r,sid){if(!S.plan)return null;const day=+sod(new Date(r.start))
   if(s.type!=='test'&&s.status!=='completed'){s.status='completed';s.resolved=true;s.doneAt=Date.now();recordRace(s)}return s}
 /* Range une sortie Strava : la relie à la séance du même jour et la coche */
 function stravaMerge(list){let added=0,linked=0;const known=new Map(S.runs.map(r=>[r.id,r]));
-  list.forEach(n=>{const old=known.get(n.id);if(old){['title','dist','dur','elev','avg','max','trail','cad','pow','kcal'].forEach(k=>{if(n[k]!=null)old[k]=n[k]});if(n.poly&&(!old.poly||n.poly.length>old.poly.length))old.poly=n.poly;if(n.hr)old.hr=n.hr;if(n.splits&&n.splits.length&&!old.splitsMan)old.splits=n.splits;return}
+  list.forEach(n=>{const old=known.get(n.id);if(old){['title','dist','dur','elev','avg','max','poly','trail','cad','pow','kcal'].forEach(k=>{if(n[k]!=null)old[k]=n[k]});if(n.hr)old.hr=n.hr;if(n.splits&&n.splits.length&&!old.splitsMan)old.splits=n.splits;return}
     const r={...n,rpe:0,kind:'easy',sid:null};S.runs.push(r);hrMaxCheck(r);added++;
     if(S.plan){const day=+sod(new Date(r.start));const cands=S.plan.sessions.filter(x=>x.type!=='renfo'&&x.type!=='test'&&+sod(new Date(x.date))===day&&!S.runs.some(y=>y!==r&&y.sid===x.id));
       const s=cands.find(x=>x.status!=='skipped')||null;if(s){r.sid=s.id;r.kind=s.type;if(s.status!=='completed'){s.status='completed';s.resolved=true;s.doneAt=Date.now();recordRace(s)}if(s.rpe&&!r.rpe){r.rpe=s.rpe;r.pain=s.pain;r.note=s.note}linked++}
