@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261222124621">
+<meta name="rfm-v" content="20261222125616">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1800,7 +1800,7 @@ function shCrop(){const d=ADD;const c=d.crop||{t:.3,b:.62};d.crop2={...c};
      <span data-h="b" style="position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);width:64px;height:30px;border-radius:15px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink)">↕</span></div></div>
    <button class="btn" data-act="mapok">Garder cette carte</button><button class="link" data-act="mapcancel" style="align-self:center;padding:6px">Annuler</button></div></div>`}
 function cropInit(){const box=$('crop'),img=$('crop-img');if(!box||!img)return;const d=ADD;
-  const draw=()=>{const H=img.getBoundingClientRect().height;const c=d.crop2;$('crop-box').style.top=c.t*H+'px';$('crop-box').style.height=(c.b-c.t)*H+'px';$('crop-shT').style.height=c.t*H+'px';$('crop-shB').style.height=(1-c.b)*H+'px'};
+  const draw=()=>{const H=img.getBoundingClientRect().height;const c=d.crop2;$('crop-box').style.top=c.t*H+'px';$('crop-box').style.height=(c.b-c.t)*H+'px';$('crop-shT').style.height=c.t*H+'px';$('crop-shB').style.bottom='auto';$('crop-shB').style.top=c.b*H+'px';$('crop-shB').style.height=(1-c.b)*H+'px'};
   const go=()=>{if(img.complete&&img.getBoundingClientRect().height)draw();else img.onload=draw};go();
   // si la capture est très haute, on fait défiler jusqu'au cadre
   setTimeout(()=>{const H=img.getBoundingClientRect().height;box.scrollTop=Math.max(0,d.crop2.t*H-60)},50);box.style.overflowY='auto';
@@ -1812,6 +1812,62 @@ function cropInit(){const box=$('crop'),img=$('crop-img');if(!box||!img)return;c
   const up=()=>{mode=null};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up)}
 async function mapCrop(){const d=ADD;if(!d||!d.img||!d.crop)return null;try{const im=await loadImg(d.img.url);const sy=Math.round(d.crop.t*im.height),sh=Math.round((d.crop.b-d.crop.t)*im.height);
   const W=Math.min(720,im.width),H=Math.round(sh*W/im.width);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,sy,im.width,sh,0,0,W,H);return c.toDataURL('image/jpeg',.72)}catch(e){return null}}
+/* Capture → tracé néon : on repère la ligne du parcours par sa couleur, on en garde l'axe central, puis on le redessine.
+   Rien n'est inventé : si aucune ligne nette n'est trouvée, on le dit. */
+const hsv=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4}return[h*60,mx?d/mx:0,mx/255]};
+function neonPix(im,crop){const sy=crop.t*im.naturalHeight,sh=(crop.b-crop.t)*im.naturalHeight,k=Math.min(1,640/im.naturalWidth,900/sh);const W=Math.round(im.naturalWidth*k),H=Math.max(20,Math.round(sh*k));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,sy,im.naturalWidth,sh,0,0,W,H);return{W,H,c,a:g.getImageData(0,0,W,H).data}}
+function neonMask(P,test){const{W,H,a}=P,N=W*H;let m=new Uint8Array(N);for(let i=0;i<N;i++)if(test(a[i*4],a[i*4+1],a[i*4+2]))m[i]=1;
+  // petits trous (flèches, bornes km) rebouchés : dilatation puis érosion
+  const R=3,pass=(src,v)=>{const t=new Uint8Array(N),o=new Uint8Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let hit=0;for(let d=-R;d<=R&&!hit;d++){const q=x+d;if(q>=0&&q<W&&src[y*W+q]===v)hit=1}t[y*W+x]=hit}
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){let hit=0;for(let d=-R;d<=R&&!hit;d++){const q=y+d;if(q>=0&&q<H&&t[q*W+x])hit=1}o[y*W+x]=hit?v:1-v}return o};
+  m=pass(pass(m,1),0);
+  const lab=new Int32Array(N),C=[],st=[];for(let i=0;i<N;i++){if(!m[i]||lab[i])continue;const id=C.length+1;let n=0,ed=0,x0=W,x1=0,y0=H,y1=0;st.push(i);lab[i]=id;
+    while(st.length){const q=st.pop(),x=q%W,y=(q-x)/W;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;let e=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(!m[j]){if(!dx||!dy)e=1}else if(!lab[j]){lab[j]=id;st.push(j)}}ed+=e}
+    C.push({id,n,diag:Math.hypot(x1-x0,y1-y0),w:2*n/Math.max(1,ed)})}
+  const D=Math.hypot(W,H),L=C.filter(c=>c.w<W*.045&&c.diag>D*.1&&c.n/c.w>c.diag*.8).sort((p,q)=>q.n/q.w-p.n/p.w);if(!L.length)return null;
+  const len=c=>c.n/c.w,keep=new Set(L.filter(c=>len(c)>len(L[0])*.12).map(c=>c.id));const o=new Uint8Array(N);for(let i=0;i<N;i++)if(keep.has(lab[i]))o[i]=1;
+  return{m:o,score:[...keep].reduce((t,id)=>t+len(C[id-1]),0),parts:keep.size}}
+// amincissement (Zhang-Suen) puis suivi des chemins
+function neonPaths(m,W,H){const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H?m[y*W+x]:0;const nb=(x,y)=>[at(x,y-1),at(x+1,y-1),at(x+1,y),at(x+1,y+1),at(x,y+1),at(x-1,y+1),at(x-1,y),at(x-1,y-1)];
+  let ch=true,it=0;while(ch&&it++<60){ch=false;for(let s=0;s<2;s++){const del=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!m[y*W+x])continue;const p=nb(x,y);let b=0,t=0;for(let i=0;i<8;i++){b+=p[i];if(!p[i]&&p[(i+1)%8])t++}
+      if(b<2||b>6||t!==1)continue;if(s?(p[0]&&p[2]&&p[6])||(p[0]&&p[4]&&p[6]):(p[0]&&p[2]&&p[4])||(p[2]&&p[4]&&p[6]))continue;del.push(y*W+x)}if(del.length){ch=true;del.forEach(i=>m[i]=0)}}}
+  // voisins : les diagonales qui doublent un voisin direct ne comptent pas
+  const N4=[[0,-1],[1,0],[0,1],[-1,0]],ng=i=>{const x=i%W,y=(i-x)/W,o=[];N4.forEach(([a,b])=>{if(at(x+a,y+b))o.push((y+b)*W+x+a)});[[1,-1],[1,1],[-1,1],[-1,-1]].forEach(([a,b])=>{if(at(x+a,y+b)&&!at(x+a,y)&&!at(x,y+b))o.push((y+b)*W+x+a)});return o};
+  const trace=()=>{const px=[];for(let i=0;i<m.length;i++)if(m[i])px.push(i);const deg=new Map(px.map(i=>[i,ng(i)]));const used=new Set(),K=(a,b)=>a<b?a+'_'+b:b+'_'+a,out=[];
+    const go=(a,b)=>{const c=[a,b];used.add(K(a,b));let p=a,q=b;while(deg.get(q).length===2){const n=deg.get(q).find(z=>z!==p);if(n==null||used.has(K(q,n)))break;used.add(K(q,n));c.push(n);p=q;q=n}return c};
+    px.forEach(i=>{if(deg.get(i).length!==2)deg.get(i).forEach(j=>{if(!used.has(K(i,j)))out.push(go(i,j))})});px.forEach(i=>{if(deg.get(i).length===2)deg.get(i).forEach(j=>{if(!used.has(K(i,j)))out.push(go(i,j))})});return{out,deg}};
+  // petites barbes retirées
+  for(let k=0;k<2;k++){const{out,deg}=trace();let n=0;out.forEach(c=>{const a=deg.get(c[0]).length,b=deg.get(c[c.length-1]).length;if(c.length<14&&(a===1)!==(b===1)){(a===1?c.slice(0,-1):c.slice(1)).forEach(i=>m[i]=0);n++}});if(!n)break}
+  return trace().out.filter(c=>c.length>1).map(c=>{let q=c.map(i=>[i%W,Math.floor(i/W)]);const cl=c.length>8&&c[0]===c[c.length-1];
+    for(let r=0;r<3;r++)q=q.map((z,i)=>{if(!cl&&(i===0||i===q.length-1))return z;let x=0,y=0,n=0;const R=cl?3:Math.min(3,i,q.length-1-i);for(let d=-R;d<=R;d++){let j=i+d;if(cl){const M=q.length-1;j=((j%M)+M)%M}x+=q[j][0];y+=q[j][1];n++}return[x/n,y/n]});
+    return q.filter((_,i)=>i%3===0||i===q.length-1).map(z=>[Math.round(z[0]*10)/10,Math.round(z[1]*10)/10])})}
+// un repère posé sur la ligne (borne km, départ) la coupe : on relie deux bouts très proches qui se prolongent
+function neonJoin(L,max){const dir=(q,e)=>{const n=Math.min(4,q.length-1),a=e?q[q.length-1]:q[0],b=e?q[q.length-1-n]:q[n],l=Math.hypot(a[0]-b[0],a[1]-b[1])||1;return[(a[0]-b[0])/l,(a[1]-b[1])/l]};
+  for(;;){let B=null;const E=[];L.forEach((q,k)=>[0,1].forEach(e=>E.push({k,e,p:e?q[q.length-1]:q[0],v:dir(q,e)})));
+    for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(a.k===b.k&&L[a.k].length<20)continue;const dx=b.p[0]-a.p[0],dy=b.p[1]-a.p[1],d=Math.hypot(dx,dy);if(d>max||d<.01)continue;if((dx*a.v[0]+dy*a.v[1])/d<.7||-(dx*b.v[0]+dy*b.v[1])/d<.7)continue;if(!B||d<B.d)B={d,a,b}}
+    if(!B)return L;const{a,b}=B;if(a.k===b.k){L[a.k].push(L[a.k][0]);continue}const x=a.e?L[a.k]:[...L[a.k]].reverse(),y=b.e?[...L[b.k]].reverse():L[b.k];L=L.filter((_,k)=>k!==a.k&&k!==b.k);L.push([...x,...y])}}
+function neonFind(P,tap){const hueT=h0=>(r,g,b)=>{const[h,s,v]=hsv(r,g,b);const d=Math.abs(h-h0);return Math.min(d,360-d)<13&&s>.5&&v>.4};let M=null;
+  if(tap){const x=Math.round(tap[0]*P.W),y=Math.round(tap[1]*P.H);const near=[];for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=P.W||Y>=P.H)continue;const i=(Y*P.W+X)*4,c=[P.a[i],P.a[i+1],P.a[i+2]],q=hsv(...c);near.push({sc:q[1]*q[2]-Math.hypot(dx,dy)*.02,c,q})}
+    near.sort((a,b)=>b.sc-a.sc);const seen=[];for(const n of near){if(n.q[1]<=.5||n.q[2]<=.4)continue;if(seen.some(h=>{const d=Math.abs(h-n.q[0]);return Math.min(d,360-d)<13}))continue;seen.push(n.q[0]);M=neonMask(P,hueT(n.q[0]));if(M||seen.length>4)break}
+    if(!M){const i=(Math.min(P.H-1,Math.max(0,y))*P.W+Math.min(P.W-1,Math.max(0,x)))*4,c=[P.a[i],P.a[i+1],P.a[i+2]];M=neonMask(P,(r,g,b)=>Math.abs(r-c[0])+Math.abs(g-c[1])+Math.abs(b-c[2])<60)}}
+  else{const H=new Float32Array(36);for(let i=0;i<P.a.length;i+=4){const[h,s,v]=hsv(P.a[i],P.a[i+1],P.a[i+2]);if(s>.5&&v>.4)H[Math.floor(h/10)%36]+=s*v}
+    [...H].map((n,i)=>[n,i]).filter(x=>x[0]>P.W*.5).sort((a,b)=>b[0]-a[0]).slice(0,7).forEach(([n,i])=>{const q=neonMask(P,hueT(i*10+5));if(q){q.score/=Math.sqrt(q.parts);if(!M||q.score>M.score)M=q}})}
+  if(!M)return null;const p=neonJoin(neonPaths(M.m,P.W,P.H),P.W*.05);return p.length?p:null}
+function neonDraw(g,paths,box,lw){const A=paths.flat(),xs=A.map(p=>p[0]),ys=A.map(p=>p[1]);const mm=(a,f)=>a.reduce((x,y)=>f(x,y));const x0=mm(xs,Math.min),x1=mm(xs,Math.max),y0=mm(ys,Math.min),y1=mm(ys,Math.max);
+  const sc=box.fix||Math.min(box.w/((x1-x0)||1),box.h/((y1-y0)||1))*.92,ox=box.fix?0:box.x+(box.w-(x1-x0)*sc)/2-x0*sc,oy=box.fix?0:box.y+(box.h-(y1-y0)*sc)/2-y0*sc;
+  const lg=g.createLinearGradient(box.x,box.y,box.x+box.w,box.y+box.h);lg.addColorStop(0,'#F042FF');lg.addColorStop(1,'#87F5F5');g.save();g.lineJoin='round';g.lineCap='round';g.shadowColor='rgba(240,66,255,.7)';g.shadowBlur=lw*2.7;g.strokeStyle=lg;g.lineWidth=lw;g.beginPath();
+  paths.forEach(q=>q.forEach((p,i)=>i?g.lineTo(ox+p[0]*sc,oy+p[1]*sc):g.moveTo(ox+p[0]*sc,oy+p[1]*sc)));g.stroke();g.restore()}
+async function neonRead(file){const b=[SHR.runId,SHR.sid],r=shareData(...b).r;try{const url=URL.createObjectURL(file);const im=await loadImg(url);ADD={neon:b,rid:r.id,im,img:{url,w:im.naturalWidth,h:im.naturalHeight},crop:findMap(im)||{t:.2,b:.65}};sheet(shCrop());cropInit()}catch(e){toast('Image illisible.','bad')}}
+function neonBack(){const b=ADD.neon;try{URL.revokeObjectURL(ADD.img.url)}catch(e){}ADD=null;sheet(shShare(...b));setTimeout(shareRender,60)}
+function neonShow(tap){const d=ADD;if(!d.P)d.P=neonPix(d.im,d.crop);d.paths=neonFind(d.P,tap);const ok=!!d.paths;
+  sheet(`<div class="sheet-bg"><div class="sheet" role="dialog" aria-label="Vérifier le tracé"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">${ok?'C\'est bien ton parcours ?':'Parcours pas trouvé'}</b>
+   <span class="muted small" style="margin-top:-8px">${ok?'Si le néon ne suit pas la bonne ligne, touche ton parcours sur la carte.':'Touche la ligne de ton parcours sur la carte, ou recadre pour ne garder que la carte.'}</span>
+   <canvas id="neon-cv" width="${d.P.W}" height="${d.P.H}" style="width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#0B0340;display:block"></canvas>
+   ${ok?'<button class="btn" data-act="neonok">Oui, mettre en néon</button>':''}<button class="btn s" data-act="neoncrop">Recadrer</button><button class="link" data-act="mapcancel" style="align-self:center;padding:6px">Annuler</button></div></div>`);
+  const cv=$('neon-cv'),g=cv.getContext('2d');g.drawImage(d.P.c,0,0);if(ok){g.fillStyle='rgba(11,3,64,.62)';g.fillRect(0,0,d.P.W,d.P.H);neonDraw(g,d.paths,{fix:1,x:0,y:0,w:d.P.W,h:d.P.H},6)}
+  cv.onclick=e=>{const b=cv.getBoundingClientRect(),k=Math.min(b.width/d.P.W,b.height/d.P.H),x=(e.clientX-b.left-(b.width-d.P.W*k)/2)/(d.P.W*k),y=(e.clientY-b.top-(b.height-d.P.H*k)/2)/(d.P.H*k);if(x>=0&&y>=0&&x<=1&&y<=1)neonShow([x,y])}}
 /* Fichiers GPX / TCX (texte) et FIT (binaire, Garmin et autres) */
 function hav(a,b){const R=6371e3,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function fromTrack(P){// P : [{t,lat,lon,hr,ele,d}]
@@ -2156,22 +2212,21 @@ async function sessImage(runId,sid,fmt){const {r,s}=shareData(runId,sid);const s
   g.fillStyle='#fff';let fs=story?84:72,lines;const wrap=()=>{const words=title.split(' ');let line='';lines=[];words.forEach(w=>{const t=line?line+' '+w:w;if(g.measureText(t).width>W-180&&line){lines.push(line);line=w}else line=t});lines.push(line)};
   do{g.font=J(800,fs,true);wrap();if(lines.length<=2)break;fs-=6}while(fs>44);if(lines.length>2){lines=lines.slice(0,2);lines[1]=lines[1].replace(/[ ,]*\S*$/,'')+'…'}
   const lhT=Math.round(fs*1.18);lines.forEach((l,i)=>g.fillText(l,90,y+lhT*(i+1)));y+=lhT*lines.length;
-  // tracé, ou découpage au km, ou montagnes
+  // tracé GPS, ou carte de la capture, ou montagnes en décor (jamais l'allure par km)
   // mise en page calculée depuis le bas : logo, objectif, bulle du coach, chiffres, puis le tracé prend la place restante
   const hasCd=!!(S.plan&&+sod(S.plan.race)>Date.now()&&S.plan.name);const bxh=story?150:124;const logoY=H-(story?110:70);const cdY=logoY-(story?120:88);
   const coachTop=(hasCd?cdY-(story?70:52):logoY-(story?130:96))-bxh;const heroH=story?270:212,restH=story?140:112;const statsTop=coachTop-(story?70:40)-restH-heroH;
   const top=y+(story?70:40),bh=Math.max(180,statsTop-(story?100:56)-top),bx=90,bw=W-180;
   const pts=r&&(r.poly||r.pts)?(Array.isArray(r.poly||r.pts)?(r.poly||r.pts):polyDecode(r.poly)):[];
+  const neon=pts.length<=2&&r&&r.neon&&r.neon.length?r.neon:null;let mapIm=null;if(pts.length<=2&&!neon&&r&&r.mapImg)try{mapIm=await loadImg(r.mapImg)}catch(e){}
   if(pts.length>2){const lat0=pts.reduce((a,x)=>a+x[0],0)/pts.length,k=Math.cos(lat0*Math.PI/180);const xs=pts.map(p=>p[1]*k),ys=pts.map(p=>-p[0]);const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
     const sc=Math.min(bw/((mxx-mnx)||1e-9),bh/((mxy-mny)||1e-9))*.92;const ox=bx+(bw-(mxx-mnx)*sc)/2,oy=top+(bh-(mxy-mny)*sc)/2;const X=i=>ox+(xs[i]-mnx)*sc,Y=i=>oy+(ys[i]-mny)*sc;
     const lg=g.createLinearGradient(bx,top,bx+bw,top+bh);lg.addColorStop(0,'#F042FF');lg.addColorStop(1,'#87F5F5');
     g.lineJoin='round';g.lineCap='round';g.shadowColor='rgba(240,66,255,.7)';g.shadowBlur=30;g.strokeStyle=lg;g.lineWidth=story?14:11;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(i),Y(i)):g.moveTo(X(i),Y(i)));g.stroke();g.shadowBlur=0;
     const dot=(i,col)=>{g.fillStyle=col;g.beginPath();g.arc(X(i),Y(i),story?18:14,0,7);g.fill();g.strokeStyle='#160078';g.lineWidth=6;g.stroke()};dot(0,'#fff');dot(pts.length-1,'#F042FF')}
-  else if(r&&r.splits&&r.splits.filter(x=>x.d>=500).length>=3){const sp=r.splits.filter(x=>x.d>=500).slice(0,20).map(x=>x.t/x.d*1000);const mn=Math.min(...sp)*.92,mx=Math.max(...sp);const n=sp.length,gw=bw/n;
-    g.fillStyle='rgba(255,255,255,.55)';g.font=D(700,26);ls(3);g.fillText('ALLURE PAR KILOMÈTRE',bx,top+10);ls(0);
-    sp.forEach((v,i)=>{const h=(1-(v-mn)/(mx-mn||1)*.75)*(bh-80);const lg=g.createLinearGradient(0,top+bh-h,0,top+bh);lg.addColorStop(0,'#F042FF');lg.addColorStop(1,'#7226FF');g.fillStyle=lg;
-      const x=bx+i*gw+gw*.14,w=gw*.72,yy=top+bh-h,rad=Math.min(14,w/2);g.beginPath();g.moveTo(x,top+bh);g.lineTo(x,yy+rad);g.arcTo(x,yy,x+rad,yy,rad);g.arcTo(x+w,yy,x+w,yy+rad,rad);g.lineTo(x+w,top+bh);g.fill();
-      if(n<=12){g.fillStyle='rgba(255,255,255,.7)';g.font=D(600,22);g.textAlign='center';g.fillText(fp(v),x+w/2,yy-12);g.textAlign='left'}})}
+  else if(neon)neonDraw(g,neon,{x:bx,y:top,w:bw,h:bh},story?14:11);
+  else if(mapIm){const sc=Math.min(bw/mapIm.width,bh/mapIm.height),w=mapIm.width*sc,h=mapIm.height*sc,x=bx+(bw-w)/2,yy=top+(bh-h)/2,q=36;const rr=()=>{g.beginPath();g.moveTo(x+q,yy);g.arcTo(x+w,yy,x+w,yy+h,q);g.arcTo(x+w,yy+h,x,yy+h,q);g.arcTo(x,yy+h,x,yy,q);g.arcTo(x,yy,x+w,yy,q);g.closePath()};
+    g.save();rr();g.clip();g.drawImage(mapIm,x,yy,w,h);g.restore();rr();g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=4;g.stroke()}
   else{const m=(base,amp,col,o)=>{g.fillStyle=col;g.beginPath();g.moveTo(bx-90,top+bh);for(let x=0;x<=bw+180;x+=30){const t=x/(bw+180);g.lineTo(bx-90+x,top+bh-base-amp*Math.abs(Math.sin(t*Math.PI*(2.2+o)+seed*.1))*(.6+.4*Math.sin(t*9+o)))}g.lineTo(bx+bw+90,top+bh);g.fill()};
     m(bh*.25,bh*.6,'rgba(114,38,255,.45)',0);m(bh*.1,bh*.5,'rgba(240,66,255,.35)',1.3);m(0,bh*.35,'rgba(18,175,194,.35)',2.1)}
   y=statsTop;
@@ -2196,10 +2251,11 @@ async function sessImage(runId,sid,fmt){const {r,s}=shareData(runId,sid);const s
   try{const mk=await svgImg(MARK.replace('fill="currentColor"','fill="#ffffff"'));const lh=story?62:54,lw=lh*590/430;g.font=J(800,story?66:58,true);const t1='Run',t2='For',t3='Me';const tw=g.measureText(t1+t2+t3).width;const tot=lw+18+tw;let lx=(W-tot)/2;const ly=logoY;
     g.drawImage(mk,lx,ly-lh*.86,lw,lh);lx+=lw+18;g.fillStyle='#fff';g.fillText(t1,lx,ly);lx+=g.measureText(t1).width;g.fillStyle='#F042FF';g.fillText(t2,lx,ly);lx+=g.measureText(t2).width;g.fillStyle='#fff';g.fillText(t3,lx,ly)}catch(e){}
   return new Promise(res=>c.toBlob(res,'image/png'))}
-function shShare(runId,sid){SHR={runId,sid,fmt:'post',blob:null};
+function shShare(runId,sid){SHR={runId,sid,fmt:'post',blob:null};const R0=shareData(runId,sid).r;const noTrk=R0&&!R0.poly&&!(R0.pts&&R0.pts.length>2);
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Partager ma séance"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">📸 Partager ma séance</b>
    <div class="seg" id="sh-fmt"><button class="on" data-act="shfmt" data-v="post">Post Strava (4:5)</button><button data-act="shfmt" data-v="story">Story (9:16)</button></div>
-   <div id="sh-prev" style="display:flex;justify-content:center;background:#0B0340;border-radius:18px;padding:10px;min-height:240px;align-items:center"><span class="muted small" style="color:#fff">Création de l'image…</span></div>
+   <div id="sh-prev" style="flex-shrink:0;display:flex;justify-content:center;background:#0B0340;border-radius:18px;padding:10px;min-height:240px;align-items:center"><span class="muted small" style="color:#fff">Création de l'image…</span></div>
+   ${noTrk?`<input type="file" id="sh-cap" accept="image/*" hidden>${R0.neon?`<div class="row2"><button class="link" data-act="neonadd" style="padding:6px">Changer la capture</button><button class="link" data-act="neondel" style="padding:6px">Retirer le tracé</button></div>`:`<button class="btn s" data-act="neonadd">🗺️ Ajouter mon tracé (capture d'écran)</button><span class="muted small" style="text-align:center">Pas de GPS sur cette sortie. Une capture où l'on voit ton parcours sur une carte suffit : il passe en néon.</span>`}`:''}
    <button class="btn" data-act="shgo">Enregistrer ou partager</button><span class="muted small" style="text-align:center">Sur Strava : ouvre ton activité, « Ajouter des photos » et choisis l'image.</span></div></div>`}
 async function shareRender(){if(!SHR)return;const k=SHR.fmt;const b=await sessImage(SHR.runId,SHR.sid,k);if(!SHR||SHR.fmt!==k)return;SHR.blob=b;const el=$('sh-prev');if(!el)return;if(SHR.url)URL.revokeObjectURL(SHR.url);SHR.url=URL.createObjectURL(b);
   el.innerHTML=`<img src="${SHR.url}" alt="Aperçu de l'image" style="max-width:100%;max-height:52vh;border-radius:12px;display:block">`}
@@ -2913,8 +2969,12 @@ const ACT={
   mapdel(){formKeep();ADD.mapImg=null;sheet(shAddForm())},
   trkadd(){const i=$('add-trk');if(i)i.click()},
   mapedit(){formKeep();sheet(shCrop());cropInit()},
-  mapok(){ADD.crop={...ADD.crop2};ADD.cropOk=true;sheet(shAddForm())},
-  mapcancel(){if(ADD.editId&&ADD.img&&!ADD.cropOk){ADD.img=null;ADD.crop=null}sheet(shAddForm())},
+  neonok(){const r=S.runs.find(x=>x.id===ADD.rid);if(r){r.neon=ADD.paths;save();render()}neonBack();toast('Tracé ajouté ✓')},
+  neoncrop(){ADD.P=null;sheet(shCrop());cropInit()},
+  neonadd(){const i=$('sh-cap');if(i)i.click()},
+  neondel(){const r=shareData(SHR.runId,SHR.sid).r;if(r){delete r.neon;save();render()}sheet(shShare(SHR.runId,SHR.sid));setTimeout(shareRender,60)},
+  mapok(){if(ADD.neon){ADD.crop={...ADD.crop2};ADD.P=null;neonShow();return}ADD.crop={...ADD.crop2};ADD.cropOk=true;sheet(shAddForm())},
+  mapcancel(){if(ADD.neon){neonBack();return}if(ADD.editId&&ADD.img&&!ADD.cropOk){ADD.img=null;ADD.crop=null}sheet(shAddForm())},
   mapoff(){formKeep();ADD.crop=null;ADD.mapTried=false;if(ADD.editId){ADD.img=null;ADD.mapImg=null}sheet(shAddForm())},
   addimg(){const i=$('add-img');if(i)i.click()},
   addfile(){const i=$('add-file');if(i)i.click()},
@@ -3024,7 +3084,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='wt-th'||t.id==='wt-rh'){const v=Math.max(0,Math.min(999,parseInt(t.value)||0));S.wiz[t.id==='wt-th'?'th':'rh']=v;if(t.id==='wt-rh')S.wiz.adj=0;save()}
   if(t.id==='wz-tkm'||t.id==='wz-tdp'){const v=parseFloat(t.value.replace(',','.'));if(!isNaN(v)){S.wiz[t.id==='wz-tkm'?'tkm':'tdp']=v;$('wz-ke').textContent=trailHint(S.wiz);const pn=$('wz-prep');if(pn)pn.innerHTML=prepNote(wizWeeks(S.wiz),goalOf(S.wiz));save()}}
 });
-document.addEventListener('change',e=>{if(e.target.id==='add-trk'||e.target.id==='add-mapimg'){const f=e.target.files&&e.target.files[0];if(!f)return;if(e.target.id==='add-trk')trkRead(f);else mapImgRead(f);return}if(e.target.id==='ad-sess'){formKeep();ADD.segOpen=null;sheet(shAddForm());return}if(e.target.id==='add-img'||e.target.id==='add-file'){const f=e.target.files&&e.target.files[0];if(!f)return;const sid=ADD&&ADD.sid;if(e.target.id==='add-img')readShot(f,sid);else readFile(f,sid);return}if(e.target.id==='wt-th'||e.target.id==='wt-rh'){const id=e.target.id;setTimeout(()=>{if(!document.activeElement||document.activeElement.id!==id)render()},250);return}if(e.target.id==='wz-race'&&e.target.value){S.wiz.race=e.target.value;S.wiz.name=$('wz-name').value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='sh-cap'){const f=e.target.files&&e.target.files[0];if(f)neonRead(f);return}if(e.target.id==='add-trk'||e.target.id==='add-mapimg'){const f=e.target.files&&e.target.files[0];if(!f)return;if(e.target.id==='add-trk')trkRead(f);else mapImgRead(f);return}if(e.target.id==='ad-sess'){formKeep();ADD.segOpen=null;sheet(shAddForm());return}if(e.target.id==='add-img'||e.target.id==='add-file'){const f=e.target.files&&e.target.files[0];if(!f)return;const sid=ADD&&ADD.sid;if(e.target.id==='add-img')readShot(f,sid);else readFile(f,sid);return}if(e.target.id==='wt-th'||e.target.id==='wt-rh'){const id=e.target.id;setTimeout(()=>{if(!document.activeElement||document.activeElement.id!==id)render()},250);return}if(e.target.id==='wz-race'&&e.target.value){S.wiz.race=e.target.value;S.wiz.name=$('wz-name').value;render()}});
 $('scroll').addEventListener('scroll',onScroll,{passive:true});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.exc'))return;const v=d.querySelector('video');if(!v)return;if(d.open){v.play().catch(()=>{})}else v.pause()},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
