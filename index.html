@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261222131454">
+<meta name="rfm-v" content="20261222131624">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1172,7 +1172,7 @@ function stepsHTML(s,compact){const he=hrEF();const hrTag=x=>x.z==='E'&&he&&x.pa
 const heavyMode=()=>{const m=S.plan&&S.plan.renfoMode;return m==='mixte'?'mixte':'salle'};
 /* ---------- Débrief du coach : points positifs et axes d'amélioration ---------- */
 function debrief(r,s,adapt){const P=S.prof,pos=[],imp=[];const t=s?s.type:'easy';const rpe=(r&&r.rpe)||(s&&s.rpe)||0;const pain=!!((r&&r.pain)||(s&&s.pain));const note=((r&&r.note)||(s&&s.note)||'').toLowerCase();
-  const easy=['easy','recovery','long'].includes(t),qual=QUAL.includes(t);const plan=s&&s.type!=='renfo'?sEst(s):null;const E=paces(P.vdot).E;
+  const road=coachOf(s,r).k==='route',run=t!=='renfo'&&t!=='cross';const easy=['easy','recovery','long'].includes(t),qual=QUAL.includes(t);const plan=s&&s.type!=='renfo'?sEst(s):null;const E=paces(P.vdot).E;
   const pace=r&&r.dist>500&&r.dur?r.dur/r.dist*1000:null;const eff=s?effOf(s):null;
   // régularité
   const since=Date.now()-14*DAY;const due=S.plan?S.plan.sessions.filter(x=>x.date>=since&&x.date<=Date.now()&&x.type!=='race'):[];const done=due.filter(x=>x.status==='completed').length;
@@ -1191,17 +1191,19 @@ function debrief(r,s,adapt){const P=S.prof,pos=[],imp=[];const t=s?s.type:'easy'
   if(pace&&t==='long'&&pace>=E[0]*.97)pos.push(`Sortie longue à ${fp(pace)} /km, à l'effort facile : bonne gestion.`);
   // régularité de l'allure (premier/second moitié)
   const SP=(r&&r.splits||[]).filter(x=>x.d>=500);if(SP.length>=4&&!qual){const h=Math.floor(SP.length/2);const a=SP.slice(0,h),b=SP.slice(-h);const pa=a.reduce((x,y)=>x+y.t,0)/a.reduce((x,y)=>x+y.d,0),pb=b.reduce((x,y)=>x+y.t,0)/b.reduce((x,y)=>x+y.d,0);
-    if(pb<=pa*1.01)pos.push('Fin aussi rapide ou plus rapide que le début : allure bien gérée du début à la fin.');else if(pb>pa*1.06)imp.push(`Tu as ralenti de ${Math.round((pb/pa-1)*100)} % en deuxième moitié : pars un peu plus doucement, tu finiras plus fort.`)}
+    if(pb<=pa*1.01)pos.push('Fin aussi rapide ou plus rapide que le début : allure bien gérée du début à la fin.');else if(pb>pa*1.06&&!road)imp.push(`${Math.round((pb/pa-1)*100)} % plus lent en deuxième moitié : en trail, le terrain y est souvent pour quelque chose. Si c'était la fatigue, marche plus tôt dans les montées pour garder des jambes à la fin.`);else if(pb>pa*1.06)imp.push(`Tu as ralenti de ${Math.round((pb/pa-1)*100)} % en deuxième moitié : pars un peu plus doucement, tu finiras plus fort.`)}
   // cardio sur les séances faciles
   const H=(r&&r.hr)||[];if(H.length>20&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8);const hi=H.filter(([,b])=>b>=z3).length/H.length;if(hi>.25)imp.push(`${Math.round(hi*100)} % du temps au-dessus de ${z3} bpm : pour une séance facile, garde le cardio plus bas (${road?'quitte à ralentir franchement':'quitte à marcher en côte'}).`);else if(hi<.1)pos.push('Cardio bien maîtrisé : presque tout le temps en zone facile.')}
   else if(r&&r.avg&&easy&&P.maxHR&&P.rest){const z3=Math.round(P.rest+(P.maxHR-P.rest)*.8),z2=Math.round(P.rest+(P.maxHR-P.rest)*.72);
     if(r.avg>=z3)imp.push(`Cardio moyen de ${r.avg} bpm : c'est haut pour une séance facile (vise plutôt moins de ${z2} bpm). ${road?'Ralentis, tu dois pouvoir parler sans être essoufflé.':'Ralentis ou marche dans les côtes.'}`);else if(r.avg<=z2)pos.push(`Cardio moyen de ${r.avg} bpm : bien en zone facile, c'est là que l'endurance se construit.`)}
   // dénivelé
-  if(r&&r.elev>=300)pos.push(`${r.elev} m de dénivelé positif : ${coachOf(s).k==='trail'?'excellent pour préparer le trail':'un vrai renforcement pour tes jambes, utile aussi sur route'}.`);
-  const road=coachOf(s).k==='route';
+  if(r&&r.elev>=300)pos.push(`${r.elev} m de dénivelé positif : ${!road?'excellent pour préparer le trail':'un vrai renforcement pour tes jambes, utile aussi sur route'}.`);
+  // trail : on regarde l'effort et le dénivelé, pas l'allure au km
+  if(!road&&run&&r&&r.dist>3000&&r.elev&&r.elev<300&&r.elev/r.dist*1000>=12)pos.unshift(`${r.elev} m de D+ sur ${fkm(r.dist)} km : du vrai travail de montée, tes cuisses s'en souviendront le jour J.`);
+  if(!road&&pace&&easy&&pace>E[1]*1.08)pos.push(`${fp(pace)} /km : en trail, une allure plus lente que sur route est normale. Fie-toi à ton souffle et à ton cardio, pas à la montre.`);
   // route : tenir une allure régulière et l'allure de course
   if(road&&pace&&s&&s.type==='race'&&S.plan&&!s.xr&&S.plan.goalPace&&S.plan.goalMode!=='finish'){if(pace<=S.plan.goalPace*1.005)pos.unshift(`Objectif tenu : ${fp(pace)} /km pour ${fp(S.plan.goalPace)} visés. Quelle course !`);else imp.unshift(`${fp(pace)} /km pour ${fp(S.plan.goalPace)} visés : tu connais maintenant l'écart à combler, on construit la suite là-dessus.`)}
-  if(road&&easy&&SP.length>=4){const v=SP.map(x=>x.t/x.d*1000),m=v.reduce((a,b)=>a+b,0)/v.length,cv=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/m*100;if(cv<3)pos.unshift('Allure régulière comme un métronome : sur route, c\'est ta meilleure arme.');else if(cv>7)imp.push('Allure en dents de scie : sur du plat, vise le même rythme à chaque kilomètre, sans regarder ta montre toutes les 30 secondes.')}
+  if(road&&easy&&SP.length>=4){const v=SP.map(x=>x.t/x.d*1000),m=v.reduce((a,b)=>a+b,0)/v.length,cv=Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/v.length)/m*100;if(cv<3)pos.unshift('Allure régulière comme un métronome : sur route, c\'est ta meilleure arme.');else if(cv>7&&!imp.some(x=>x.startsWith('Tu as ralenti')))imp.push('Allure en dents de scie : sur du plat, vise le même rythme à chaque kilomètre, sans regarder ta montre toutes les 30 secondes.')}
   // douleur
   if(pain)imp.push('Tu as signalé une douleur : les séances intenses des prochains jours sont adoucies. Note-la dans « Mes douleurs » si elle revient, et consulte si elle dure plus de quelques jours.');
   // renfo
@@ -1228,12 +1230,12 @@ const COACHR=(sz=44)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" ari
   <path d="M19 27c0-12 26-12 26 0z" fill="#fff"/><path d="M17 26.2h22c2 0 2 3.4 0 3.4H17c-5 0-7-1.200-7-1.900s3-1.500 7-1.500z" fill="#7226FF"/><path d="M29 18.200h6" stroke="#7226FF" stroke-width="2" stroke-linecap="round"/>
   <circle cx="27.500" cy="34" r="1.800" fill="#160078"/><circle cx="36.500" cy="34" r="1.800" fill="#160078"/><path d="M26.200 34.200q-1.300.1-2.200-.8M37.800 34.200q1.300.1 2.200-.8" stroke="#160078" stroke-width="1.200" stroke-linecap="round"/><circle cx="24.500" cy="37.800" r="2" fill="#FF7E8E" opacity=".6"/><circle cx="39.500" cy="37.800" r="2" fill="#FF7E8E" opacity=".6"/>
   <path d="M28 38.600q4 3.800 8 0" fill="none" stroke="#160078" stroke-width="1.800" stroke-linecap="round"/></g></svg>`;
-/* Quel coach ? Objectif trail → Coach Trail. Objectif route (ou sans course) → Coach Route.
-   Une course sur route placée dans un plan trail est débriefée par Coach Route, et inversement. */
+/* Quel coach ? Celui du terrain de la séance : trail → Coach Trail, route → Coach Route.
+   Ordre : ton choix sur la séance, puis une sortie notée trail par Strava, puis le terrain prévu, puis l'objectif du plan (renfo, vélo). */
 const COACHES={trail:{k:'trail',n:'Coach Trail',av:COACH,bye:'On lâche rien, à très vite sur les sentiers 🏔️'},route:{k:'route',n:'Coach Route',av:COACHR,bye:'Garde le rythme, à très vite sur le bitume 🏙️'}};
-function coachOf(s){if(s&&s.xr)return COACHES[surfOf(s)]||COACHES.trail;return COACHES[S.plan&&S.plan.goal==='trail'?'trail':'route']}
+function coachOf(s,r){if(s&&s.surf)return COACHES[s.surf]||COACHES.route;if(r&&r.trail)return COACHES.trail;return COACHES[surfOf(s)||(S.plan&&S.plan.goal==='trail'?'trail':'route')]}
 function shDebrief(runId,sid,adapt){const r=runId&&S.runs.find(x=>x.id===runId);const s=sid?S.plan&&S.plan.sessions.find(x=>x.id===sid):r&&r.sid&&S.plan?S.plan.sessions.find(x=>x.id===r.sid):null;
-  const rr=r||(s?S.runs.find(x=>x.sid===s.id):null);const d=debrief(rr,s,adapt);const nm=esc((S.prof&&S.prof.first)||'');const C=coachOf(s);
+  const rr=r||(s?S.runs.find(x=>x.sid===s.id):null);const d=debrief(rr,s,adapt);const nm=esc((S.prof&&S.prof.first)||'');const C=coachOf(s,rr);
   const hi=d.head.startsWith('Très')?`Bravo ${nm} ! Très bonne séance 🔥`:d.head.startsWith('Bonne')?`Salut ${nm} ! ${d.head}.`:d.head.startsWith('Séance faite')?`Hey ${nm}, ${d.head.toLowerCase()} 🩹`:`Salut ${nm}. ${d.head} 💪`;
   const msgs=[hi+(s?`<span class="cb-sub">${esc(s.title)}</span>`:''),
     `<b class="cb-good">👍 Ce qui était top</b>`+d.pos.map(x=>`<span class="cb-li">${x}</span>`).join(''),
@@ -1256,7 +1258,7 @@ function shMissDebrief(id,adapt){const pl=S.plan,s=pl.sessions.find(x=>x.id===id
   const W=s.why;const WT={fatigue:`Tu étais épuisé(e) : tu as bien fait de ne pas forcer 👍 S'entraîner complètement vidé, c'est plus de risque de blessure que de bénéfice.`,malade:`Repos, c'est la bonne décision 🤒 Courir malade retarde la guérison et peut être dangereux avec de la fièvre.`,douleur:`Bien vu de t'écouter 🩹 Une douleur ignorée, c'est souvent une blessure qui dure des semaines.`,temps:`Pas le temps, ça arrive : la vie passe avant l'entraînement 🙂`,meteo:`La météo n'était pas avec toi aujourd'hui 🌧️`,motiv:`Pas motivé(e) ? C'est normal d'avoir des jours sans, ça arrive à tous les coureurs 🙂`};
   const msgs=[];if(W&&WT[W])msgs.push(`${nm?nm+', '+WT[W].charAt(0).toLowerCase()+WT[W].slice(1):WT[W]}<span class="cb-sub">${esc(s.title)}</span>`);else msgs.push(off>=3?`Salut ${nm}. Séance pas faite, noté. Ça fait ${off} séances non faites ces 2 dernières semaines : on en parle juste après 👇`:`Pas de souci ${nm}, une séance manquée, ça arrive à tout le monde 🙂<span class="cb-sub">${esc(s.title)}</span>`);
   let why;
-  if(t==='long')why=`La sortie longue est la séance la plus importante pour ${esc(G)} : c'est elle qui apprend à ton corps à durer. Mais une seule de manquée ne change quasiment rien à ta forme : ce qui compte, c'est la régularité sur plusieurs semaines.`;
+  if(t==='long')why=`La sortie longue est la séance la plus importante pour ${esc(G)} : c'est elle qui apprend à ton corps à durer${C.k==='trail'?', et à tes jambes à encaisser montées et descentes':', et à tenir ton allure quand la fatigue arrive'}. Mais une seule de manquée ne change quasiment rien à ta forme : ce qui compte, c'est la régularité sur plusieurs semaines.`;
   else if(QUAL.includes(t))why=`Cette séance sert à travailler ta vitesse et ton seuil. Une seule de manquée n'a pas d'effet mesurable : ta forme ne baisse pas en quelques jours.`;
   else if(isR)why=rfOff>=2?`Le renfo protège tes tendons et tes articulations. Une semaine sans, ce n'est pas grave, mais ça fait ${rfOff} séances de renfo manquées en 3 semaines : le bénéfice commence à baisser.`:`Le renfo protège tes tendons et tes articulations. Une semaine sans, ce n'est pas grave : le bénéfice se construit sur des mois.`;
   else why=`Les footings servent à accumuler du volume tranquillement. En manquer un a un impact quasi nul.`;
@@ -1408,7 +1410,7 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
    <div class="card v" style="gap:12px"><b>Déroulé</b><span class="muted small">Échauffe-toi 5 min (montées de genoux, rotations de hanches). Fais ${s.renfo.sets} séries de chaque exercice, avec 30 à 45 s de repos entre les séries.</span>${renfoHTML(s.renfo)}<button class="link" data-tab="renfo" style="align-self:flex-start">Voir la vidéo de chaque exercice →</button></div>`;
   else h+=`<div class="bib" style="background:#fff">${s.type==='cross'?`<div><div class="l">Matériel</div><div class="x" style="font-size:18px">Salle</div></div>`:`<div><div class="l">Distance</div><div class="x">${fkm(e.d)}<small> km</small></div></div>`}<div><div class="l">Durée</div><div class="x">${fmin(e.t).replace(' min','<small> min</small>')}</div></div><div><div class="l">Effort prévu</div><div class="x" style="color:${effCol(effOf(s))}">${effOf(s)}<small>/10</small></div></div></div><span style="font-size:14px;line-height:1.45">${s.purpose}</span>${s.status==='planned'?polesTip(s):''}
   <div class="card v" style="gap:10px"><b>Déroulé</b>${stepsHTML(s.s,false)}</div>`;
-  if(surfOf(s)&&s.status==='planned')h+=`<div class="card h" style="gap:10px;align-items:center"><b style="flex:1">Terrain</b><div class="seg" style="width:auto">${[['trail','⛰️ Trail'],['route','🛣️ Route']].map(x=>`<button class="${surfOf(s)===x[0]?'on':''}" data-act="surf" data-id="${s.id}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
+  if(surfOf(s)&&['planned','completed'].includes(s.status))h+=`<div class="card h" style="gap:10px;align-items:center"><b style="flex:1">Terrain</b><div class="seg" style="width:auto">${[['trail','⛰️ Trail'],['route','🛣️ Route']].map(x=>`<button class="${surfOf(s)===x[0]?'on':''}" data-act="surf" data-id="${s.id}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
   if(s.adj)h+=`<div class="card h" style="gap:10px;background:rgba(229,138,0,.1);border-color:transparent">${ic('info').replace('<svg','<svg width="20" height="20" style="color:#9a5b00;flex:none"')}<span class="small">${s.adj}</span></div>`;
   if(s.type==='race'){const rc=s.xr?(S.races||[]).find(r=>r.id===s.xr):null;const pl=S.plan;
     h+=rc?nutriRaceCard(rc.name,+rc.km,+rc.dp||0,rc.surface==='trail'):nutriRaceCard(pl.name||goalOf(pl).L,pl.tkm||goalOf(pl).m/1000,pl.tdp||0,pl.goal==='trail'||pl.goal==='ultra')}
@@ -2263,9 +2265,9 @@ async function sessImage(runId,sid,fmt){const {r,s}=shareData(runId,sid);const s
     if(i){g.fillStyle='rgba(255,255,255,.15)';g.fillRect(cx-28,y-30,2,story?110:96)}});y+=story?140:118}
   // bulle du coach + compte à rebours
   const d=debrief(r,s);const head=d.head.replace(/\s*[👏🔥💪🩹]+$/u,'');const said=head.startsWith('Très')?'Très bonne séance 🔥':head.startsWith('Bonne')?'Bonne séance, on continue 💪':head.startsWith('Séance faite')?'Séance faite, on reste prudent 🩹':'Séance dure, mais faite 💪';
-  try{const av=await svgImg(coachOf(s).av(120));const by=coachTop;const ax=90;
+  try{const av=await svgImg(coachOf(s,r).av(120));const by=coachTop;const ax=90;
     g.fillStyle='rgba(255,255,255,.10)';g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;const rx=ax+bxh+20,rw=W-90-rx,rr=36;g.beginPath();g.moveTo(rx+rr,by);g.arcTo(rx+rw,by,rx+rw,by+bxh,rr);g.arcTo(rx+rw,by+bxh,rx,by+bxh,rr);g.arcTo(rx,by+bxh,rx,by,10);g.arcTo(rx,by,rx+rw,by,rr);g.fill();g.stroke();
-    g.drawImage(av,ax,by,bxh,bxh);g.fillStyle='#87F5F5';g.font=D(700,story?26:22);ls(3);g.fillText(coachOf(s).n.toUpperCase(),rx+34,by+(story?55:48));ls(0);g.fillStyle='#fff';g.font=J(700,story?44:38);g.fillText(said,rx+34,by+(story?110:94));y=by+bxh}catch(e){}
+    g.drawImage(av,ax,by,bxh,bxh);g.fillStyle='#87F5F5';g.font=D(700,story?26:22);ls(3);g.fillText(coachOf(s,r).n.toUpperCase(),rx+34,by+(story?55:48));ls(0);g.fillStyle='#fff';g.font=J(700,story?44:38);g.fillText(said,rx+34,by+(story?110:94));y=by+bxh}catch(e){}
   if(hasCd){const j=Math.round((+sod(S.plan.race)-+sod(new Date()))/DAY);g.fillStyle='rgba(255,255,255,.8)';g.font=D(600,story?30:26);g.textAlign='center';g.fillText(`🎯 ${S.plan.name} · J-${j}`,W/2,cdY);g.textAlign='left';
     g.fillStyle='rgba(255,255,255,.12)';g.fillRect(W/2-60,cdY+(story?44:32),120,2)}
   // logo RunForMe
