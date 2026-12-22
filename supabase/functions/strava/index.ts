@@ -92,6 +92,7 @@ Deno.serve(async (req) => {
           details++;
           const det = await api(`/activities/${a.id}`);
           if (det?.calories) r.kcal = Math.round(det.calories);
+          if (det?.map?.polyline) r.poly = det.map.polyline; // tracé complet (plus précis que le résumé)
           if (det?.splits_metric) r.splits = det.splits_metric.map((s: any) => ({ d: Math.round(s.distance), t: s.moving_time || s.elapsed_time }));
           if (a.has_heartrate) {
             const st = await api(`/activities/${a.id}/streams?keys=time,heartrate&key_by_type=true`);
