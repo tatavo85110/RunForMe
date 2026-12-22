@@ -85,11 +85,13 @@ Deno.serve(async (req) => {
           id, src: "strava", start: Date.parse(a.start_date), title: a.name, dist: Math.round(a.distance || 0), dur: a.moving_time || a.elapsed_time || 0,
           elev: Math.round(a.total_elevation_gain || 0), avg: a.average_heartrate ? Math.round(a.average_heartrate) : 0, max: a.max_heartrate ? Math.round(a.max_heartrate) : 0,
           poly: a.map?.summary_polyline || "", trail: (a.sport_type || a.type) === "TrailRun",
+          cad: a.average_cadence ? Math.round(a.average_cadence * 2) : null, pow: a.average_watts ? Math.round(a.average_watts) : null,
         };
         // détails (découpage au km et courbe cardio) pour les nouvelles sorties, 8 au plus par synchro
         if (!known.has(id) && details < 8) {
           details++;
           const det = await api(`/activities/${a.id}`);
+          if (det?.calories) r.kcal = Math.round(det.calories);
           if (det?.splits_metric) r.splits = det.splits_metric.map((s: any) => ({ d: Math.round(s.distance), t: s.moving_time || s.elapsed_time }));
           if (a.has_heartrate) {
             const st = await api(`/activities/${a.id}/streams?keys=time,heartrate&key_by_type=true`);
