@@ -13,7 +13,7 @@ const RUN_TYPES = new Set(["Run", "TrailRun", "VirtualRun"]);
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    const CID = Deno.env.get("STRAVA_CLIENT_ID"), CSEC = Deno.env.get("STRAVA_CLIENT_SECRET");
+    const CID = (Deno.env.get("STRAVA_CLIENT_ID") || "").trim(), CSEC = (Deno.env.get("STRAVA_CLIENT_SECRET") || "").trim();
     if (!CID || !CSEC) return json({ error: "not_configured" }, 500);
     let key = "";
     try { const sk = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); key = (Object.values(sk)[0] as string) || ""; } catch (_e) { /* clés secrètes non disponibles */ }
@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     const tokenCall = async (params: Record<string, string>) => {
       const r = await fetch("https://www.strava.com/oauth/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client_id: CID, client_secret: CSEC, ...params }) });
       const d = await r.json();
-      if (!r.ok) throw new Error(d.message || "token_error");
+      if (!r.ok) throw new Error((d.message || "token_error") + (d.errors && d.errors[0] ? ` (${d.errors[0].resource || ""} ${d.errors[0].field || ""} ${d.errors[0].code || ""})` : ""));
       return d;
     };
 
