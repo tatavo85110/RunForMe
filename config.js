@@ -3,5 +3,5 @@ window.RFM_CONFIG = {
   supabaseUrl: "https://mxjdljglgtxormoupxww.supabase.co",
   supabaseAnonKey: "sb_publishable_-T9NmmCvdAQGV8yIepsjOw_-c23aP3a",
   // Numéro « Client ID » de ton application Strava (strava.com/settings/api)
-  stravaClientId: ""
+  stravaClientId: "310976"
 };

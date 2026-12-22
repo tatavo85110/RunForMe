@@ -15,7 +15,9 @@ Deno.serve(async (req) => {
   try {
     const CID = Deno.env.get("STRAVA_CLIENT_ID"), CSEC = Deno.env.get("STRAVA_CLIENT_SECRET");
     if (!CID || !CSEC) return json({ error: "not_configured" }, 500);
-    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    let key = "";
+    try { const sk = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); key = (Object.values(sk)[0] as string) || ""; } catch (_e) { /* clés secrètes non disponibles */ }
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, key || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
     const jwt = (req.headers.get("Authorization") || "").replace("Bearer ", "");
     const { data: u, error: ue } = await admin.auth.getUser(jwt);
     if (ue || !u?.user) return json({ error: "not_signed_in" }, 401);
