@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261223140406">
+<meta name="rfm-v" content="20261223141128">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -810,6 +810,13 @@ function genPlan(inp){
     }
   }
   sessions.sort((a,b)=>a.date-b.date);
+  // week-ends choc : récupération après, nutrition et matériel testés, répétition générale avant l'objectif
+  sessions.filter(x=>/Week-end choc/.test(x.title)).forEach(c=>{const lg=sessions.find(x=>x.type==='long'&&x!==c&&Math.abs(x.date-c.date)<=1.5*DAY);const end=Math.max(c.date,lg?lg.date:c.date);
+    sessions.filter(x=>x.date>end&&x.date<end+2.5*DAY&&QUAL.includes(x.type)&&!['race','test'].includes(x.type)).forEach(x=>{x.type='easy';x.title='Footing de récupération 40 min';x.purpose='Lendemain de week-end choc : footing très facile pour faire circuler le sang. Les jambes lourdes sont normales, la séance dure reviendra la semaine prochaine.';x.s={b:[{n:1,steps:[{kind:'steady',goal:{t:2400},z:'E',pace:paces(vAt(x.w)).E,note:'Très facile'}]}]}});
+    const rg=+race-c.date<=6*7*DAY&&+race-c.date>=3*7*DAY;
+    sessions.filter(x=>x.type==='renfo'&&c.date-x.date>0&&c.date-x.date<1.6*DAY).forEach(x=>{const m=+mon(new Date(x.date))+19*3600000;if(!sessions.some(y=>y!==x&&+sod(new Date(y.date))===+sod(new Date(m))))x.date=m;else x.date-=DAY});
+    if(rg){c.title=c.title.replace('Week-end choc','Répétition générale');c.purpose+=' 🎽 Répétition générale : pars avec TOUT ce que tu auras le jour J (sac, flasques, gels, chaussures, frontale, vêtements). Rien de nouveau le jour de la course.'}
+    if(lg){lg.purpose+=rg?' 🎽 Répétition générale : même équipement et même nutrition que le jour J, et vise ton allure de course en montée comme en descente.':' ⭐ Week-end choc : profites-en pour tester ta nutrition de course (environ 60 g de glucides par heure : gels, pâtes de fruits, boisson) et ton matériel. C\'est sur ces sorties qu\'on règle tout ça, pas le jour de la course.'}});
   // Test VMA (demi-Cooper) : toujours la première séance de course du plan
   const E0=paces(inp.vdot).E;const VV=3600/vmaFromVdot(inp.vdot);const mkTest=(x,end)=>{x.type='test';x.title=end?'Test VMA de fin de programme : 6 min à fond':'Test VMA : 6 min à fond';
     x.purpose=(end?'On mesure tes progrès depuis le début du programme. ':'Avant tout, on mesure ta VMA pour calculer tes vraies allures. ')+'Après 15 min d\'échauffement, cours le plus loin possible en 6 minutes, à une allure que tu peux tenir jusqu\'au bout. Le mieux : une piste d\'athlétisme ou une route plate. Note la distance parcourue : RunForMe calcule ta VMA et met à jour toutes les allures du plan.';
@@ -817,7 +824,7 @@ function genPlan(inp){
   if(!inp.noTest){const ft=sessions.find(x=>!['renfo','race'].includes(x.type));if(ft)mkTest(ft,false)}
   if(G.free){const lt=sessions.filter(x=>x.w===n-1&&QUAL.includes(x.type)).pop()||sessions.filter(x=>x.w===n-1&&['easy','long'].includes(x.type)).pop();if(lt&&lt.type!=='test')mkTest(lt,true)}
   const pkI=vols.indexOf(Math.max(...vols));
-  return{rampEv:true,ses2:1,ses3:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
+  return{rampEv:true,ses2:1,ses3:1,ses4:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
 }
 function flat(s){const o=[];if(!s)return o;if(s.wu)o.push(s.wu);s.b.forEach(b=>{for(let i=0;i<b.n;i++)o.push(...b.steps)});if(s.cd)o.push(s.cd);return o}
 function est(s,E){if(!s)return{d:0,t:0};let d=0,t=0;const ep=E?(E[0]+E[1])/2:360;flat(s).forEach(x=>{const p=x.pace?(x.pace[0]+x.pace[1])/2:ep;if(x.goal.d){d+=x.goal.d;t+=x.goal.d/1000*p}else if(x.goal.t){t+=x.goal.t;d+=x.goal.t/p*1000}});return{d,t}}
@@ -2540,10 +2547,15 @@ function chocRaces(pl,stash){const t0=+sod(new Date());const v=(S.prof&&S.prof.v
     if(pl.sessions.some(x=>x.xc===r.id+'_'+k))return;
     const lg=pl.sessions.filter(x=>x.type==='long'&&!x.xr&&x.status==='planned'&&x.date>=w0&&x.date<w1).sort((a,b)=>b.date-a.date)[0];if(!lg)return;
     if(pl.sessions.some(x=>x.type==='long'&&x!==lg&&x.date>=w0&&x.date<w1&&!x.xc))return;// déjà un week-end choc prévu
+    if(pl.sessions.some(x=>x.xr&&x.type==='race'&&x.date>=w0-3*DAY&&x.date<w1+3*DAY))return;// une course juste avant ou après : pas de week-end choc
     const d=+sod(new Date(lg.date))-DAY;if(d<t0)return;const same=pl.sessions.filter(x=>+sod(new Date(x.date))===d&&x.status==='planned');
     if(same.some(x=>!['easy','recovery','renfo'].includes(x.type)))return;stash(same);
     const lk=est(lg.s,E).d/1000;const km=Math.max(10,Math.min(Math.round(lk*.6),Math.round(r.km*.4)));
-    pl.sessions.push({id:'xc'+r.id+k,xc:r.id+'_'+k,date:d+9*3600000,type:'long',title:`Week-end choc J1 : sortie longue ${km} km ⭐`,purpose:`Week-end exceptionnel pour préparer « ${r.name} » (${r.km} km) : aujourd'hui une sortie très facile en marchant dans les côtes, demain ta sortie longue sur des jambes déjà fatiguées. C'est la meilleure préparation à une longue course sans faire une seule sortie énorme.`,s:{b:[{n:1,steps:[{kind:'steady',goal:{d:km*1000},z:'E',pace:E,note:'Très facile, marche en côte'}]}]},w:lg.w,p:lg.p,status:'planned'})})});
+    pl.sessions.push({id:'xc'+r.id+k,xc:r.id+'_'+k,date:d+9*3600000,type:'long',title:`Week-end choc J1 : sortie longue ${km} km ⭐`,purpose:`Week-end exceptionnel pour préparer « ${r.name} » (${r.km} km) : aujourd'hui une sortie très facile en marchant dans les côtes, demain ta sortie longue sur des jambes déjà fatiguées. C'est la meilleure préparation à une longue course sans faire une seule sortie énorme.`,s:{b:[{n:1,steps:[{kind:'steady',goal:{d:km*1000},z:'E',pace:E,note:'Très facile, marche en côte'}]}]},w:lg.w,p:lg.p,status:'planned'});
+    pl.sessions.filter(x=>x.type==='renfo'&&x.status==='planned'&&d-x.date>0&&d-x.date<1.6*DAY).forEach(x=>{const m=+mon(new Date(x.date))+19*3600000;if(!pl.sessions.some(y=>y!==x&&+sod(new Date(y.date))===+sod(new Date(m))))x.date=m});
+    // les 2 jours suivants : pas de séance dure
+    pl.sessions.filter(x=>x.date>lg.date&&x.date<lg.date+2.5*DAY&&x.status==='planned'&&QUAL.includes(x.type)&&!['race','test'].includes(x.type)&&!x.xr).forEach(x=>{if(!x.xo)x.xo={type:x.type,title:x.title,purpose:x.purpose,s:x.s};toEasy(x,'Lendemain de week-end choc : footing facile.')});
+    if(!/nutrition de course/.test(lg.purpose||'')){lg.xo=lg.xo||{type:lg.type,title:lg.title,purpose:lg.purpose,s:lg.s};lg.purpose=(lg.purpose||'')+` ⭐ Week-end choc avant « ${r.name} » : teste ta nutrition de course (environ 60 g de glucides par heure) et ton matériel.`}})});
   pl.sessions.sort((a,b)=>a.date-b.date)}
 function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod(new Date());const v=(S.prof&&S.prof.vdot)||40;const R=rngOf(v,360);
   const easyS=min=>({b:[{n:1,steps:[{kind:'steady',goal:{t:min*60},z:'E',pace:R.E,note:'Très facile, en aisance respiratoire'}]}]});
@@ -2746,7 +2758,7 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
 function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
 function autoRamp(){try{if(fixWeeks())save()}catch(e){}
-try{const pz=S.plan;if(pz&&!pz.ses3&&S.route==='app'&&Date.now()<+sod(pz.race)&&pz.goal==='trail'){pz.ses2=pz.ses3=1;if(regenPlan()){S.plan.ses2=S.plan.ses3=1;save();setTimeout(()=>toast('Plan mis à jour : week-ends choc ⭐, VMA en côte et relances ⛰️'),900)}}}catch(e){}
+try{const pz=S.plan;if(pz&&!pz.ses4&&S.route==='app'&&Date.now()<+sod(pz.race)&&pz.goal==='trail'){pz.ses2=pz.ses3=pz.ses4=1;if(regenPlan()){S.plan.ses2=S.plan.ses3=S.plan.ses4=1;save();setTimeout(()=>toast('Plan mis à jour : week-ends choc ⭐, VMA en côte et relances ⛰️'),900)}}}catch(e){}
 try{if(S.plan&&S.route==='app'&&relinkRuns()){save();setTimeout(()=>toast('Ta sortie a été remise dans ton plan ✓'),600)}}catch(e){}
 const pe=S.plan;
   // plans créés avant la prise en compte des courses : paliers recalculés (6 semaines max, et prêts avant la 1re grosse course)
