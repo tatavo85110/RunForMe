@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261223135949">
+<meta name="rfm-v" content="20261223140244">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -797,13 +797,14 @@ function genPlan(inp){
         const list=own.length?own:cand.filter(k=>!(lvl===0&&['ladder','mixed','racePace2'].includes(k)));key=list[cw%list.length]||pools[p][slot][0];lastQ[slot]=key;S[key]()}
       else{const pool=pools[p][slot];let i=(w+slot*2)%pool.length;key=pool[i];if(key===lastQ[slot]&&pool.length>1)key=pool[(i+1)%pool.length];lastQ[slot]=key;S[key]()}
       const s={wu,b,cd};qkm+=est(s,P.E).d/1000;add(dt(ws,day),type,title,pu,s,w,p)});
-    let b2bKm=0;if(b2b&&!qd.includes(b2b)){b2bKm=r5(Math.max(8,lk*.6));const j1=(pos(b2b)+1)%7===pos(L);add(dt(ws,b2b),'long',j1?`Week-end choc J1 : sortie longue ${K(b2bKm)} km`:`Week-end choc J2 : sortie longue ${K(b2bKm)} km`,j1?'Premier jour du week-end choc : sortie à l\'effort très facile, en marchant dans les côtes. Demain, ta grande sortie longue se fera sur des jambes déjà fatiguées : c\'est exactement ce qui t\'attend en ultra. Ce type d\'enchaînement prépare ton corps sans une sortie unique trop longue.':'Deuxième jour du week-end choc : tu cours sur les jambes fatiguées de la veille, à l\'effort très facile, en marchant dans les côtes. Ce type d\'enchaînement prépare ton corps à l\'ultra sans une sortie unique trop longue.',{b:[{n:1,steps:[st('steady',{d:b2bKm*1000},'E','Très facile, marche en côte')]}]},w,p)}
-    const ed=chosen.filter(x=>x!==L&&!qd.includes(x)&&!(b2bKm&&x===b2b));const left=Math.max(0,vol-lk-qkm-b2bKm);const each=ed.length?Math.max(lvl===0?4:5,r5(Math.min(left/ed.length,Math.max(8,lk*.7),16))):0;
+    let xb=false,bb=b2b;if(!bb&&G.ultra&&['build','peak'].includes(p)&&w%4!==3&&w%2===0){const pd=L===1?7:L-1;if(!qd.includes(pd)){bb=pd;xb=true}}
+    let b2bKm=0;if(bb&&!qd.includes(bb)){b2bKm=r5(Math.max(8,lk*.6));const j1=(pos(bb)+1)%7===pos(L);add(dt(ws,bb),'long',j1?`Week-end choc J1 : sortie longue ${K(b2bKm)} km`:`Week-end choc J2 : sortie longue ${K(b2bKm)} km`,j1?'Premier jour du week-end choc : sortie à l\'effort très facile, en marchant dans les côtes. Demain, ta grande sortie longue se fera sur des jambes déjà fatiguées : c\'est exactement ce qui t\'attend en ultra. Ce type d\'enchaînement prépare ton corps sans une sortie unique trop longue.':'Deuxième jour du week-end choc : tu cours sur les jambes fatiguées de la veille, à l\'effort très facile, en marchant dans les côtes. Ce type d\'enchaînement prépare ton corps à l\'ultra sans une sortie unique trop longue.'+(xb?' ⭐ Week-end exceptionnel : ce jour s\'ajoute à tes jours habituels.':''),{b:[{n:1,steps:[st('steady',{d:b2bKm*1000},'E','Très facile, marche en côte')]}]},w,p);if(xb){const ls=sessions[sessions.length-1];ls.xb=1;ls.title+=' ⭐'}}
+    const ed=chosen.filter(x=>x!==L&&!qd.includes(x)&&!(b2bKm&&x===bb));const left=Math.max(0,vol-lk-qkm-b2bKm);const each=ed.length?Math.max(lvl===0?4:5,r5(Math.min(left/ed.length,Math.max(8,lk*.7),16))):0;
     const EV=p==='taper'?['plain']:(lvl===0&&w<2)?['plain','strides']:['strides','prog','hilly','drills','plain'];
     ed.forEach((day,i)=>easyRun(dt(ws,day),each,i===0?EV[w%EV.length]:(i===1&&ed.length>=3&&p!=='taper'?EV[(w+2)%EV.length]:'plain'),i===ed.length-1&&ed.length>=3));
     if(inp.renfo){
       const r=renfoFor(w,inp.injuries,p,inp.renfoMode);
-      const rday=renfoDay??ed[0]??q1;
+      let rday=renfoDay??ed[0]??q1;if(xb&&rday===bb)rday=ed.find(x=>x!==bb)??q1;
       const d=dt(ws,rday,renfoDay?18:19);
       add(d,'renfo',r.name,`${r.mode==='salle'?`Séance à la salle d'environ ${r.min} min : barre, haltères et barre de traction. Choisis une charge qui te laisse 2 répétitions en réserve à la fin de chaque série.`:r.mode==='mixte'?`Environ ${r.min} min : la force des jambes avec poids, le gainage et l'équilibre au poids du corps. Garde 2 répétitions en réserve sur les exercices chargés.`:`Renforcement au poids du corps, environ ${r.min} min, sans matériel (une chaise et un mur suffisent).`} ${renfoDay?'Placé un jour sans course.':'À faire après ton footing.'} Il rend ta foulée plus solide et réduit le risque de blessure.`,null,w,p,{renfo:r});
     }
@@ -2531,9 +2532,19 @@ function raceRampCheck(){const pl=S.plan;if(!pl||!pl.ramp||!pl.ramp.starts||!pl.
   const full=Math.max(...pl.ramp.starts.map(x=>x.t));if(full<=+big.date-6*7*DAY)return false;
   const k=rampNow(pl);try{return regenPlan({ramp:{from:k,order:pl.ramp.order.slice()}})&&!!S.plan.ramp}catch(e){return false}}
 function racesList(){return(S.races||[]).slice().sort((a,b)=>a.date-b.date)}
-function unRaces(pl){if(!pl)return;pl.sessions=pl.sessions.filter(x=>!x.xr);
+function unRaces(pl){if(!pl)return;pl.sessions=pl.sessions.filter(x=>!x.xr&&!(x.xc&&x.status==='planned'));
   if(pl.xstash&&pl.xstash.length){pl.sessions=pl.sessions.concat(pl.xstash)}pl.xstash=[];
   pl.sessions.forEach(x=>{if(x.xo){if(x.status==='planned')Object.assign(x,x.xo);delete x.xo}});pl.sessions.sort((a,b)=>a.date-b.date)}
+function chocRaces(pl,stash){const t0=+sod(new Date());const v=(S.prof&&S.prof.vdot)||40;const E=rngOf(v,360).E;
+  racesList().filter(r=>r.date>t0&&r.date<+sod(pl.race)&&(+r.km||0)>=40).forEach(r=>{[5,3].forEach(k=>{const w0=+mon(new Date(r.date))-k*7*DAY,w1=w0+7*DAY;if(w0<t0)return;
+    if(pl.sessions.some(x=>x.xc===r.id+'_'+k))return;
+    const lg=pl.sessions.filter(x=>x.type==='long'&&!x.xr&&x.status==='planned'&&x.date>=w0&&x.date<w1).sort((a,b)=>b.date-a.date)[0];if(!lg)return;
+    if(pl.sessions.some(x=>x.type==='long'&&x!==lg&&x.date>=w0&&x.date<w1&&!x.xc))return;// déjà un week-end choc prévu
+    const d=+sod(new Date(lg.date))-DAY;if(d<t0)return;const same=pl.sessions.filter(x=>+sod(new Date(x.date))===d&&x.status==='planned');
+    if(same.some(x=>!['easy','recovery','renfo'].includes(x.type)))return;stash(same);
+    const lk=est(lg.s,E).d/1000;const km=Math.max(10,Math.min(Math.round(lk*.6),Math.round(r.km*.4)));
+    pl.sessions.push({id:'xc'+r.id+k,xc:r.id+'_'+k,date:d+9*3600000,type:'long',title:`Week-end choc J1 : sortie longue ${km} km ⭐`,purpose:`Week-end exceptionnel pour préparer « ${r.name} » (${r.km} km) : aujourd'hui une sortie très facile en marchant dans les côtes, demain ta sortie longue sur des jambes déjà fatiguées. C'est la meilleure préparation à une longue course sans faire une seule sortie énorme.`,s:{b:[{n:1,steps:[{kind:'steady',goal:{d:km*1000},z:'E',pace:E,note:'Très facile, marche en côte'}]}]},w:lg.w,p:lg.p,status:'planned'})})});
+  pl.sessions.sort((a,b)=>a.date-b.date)}
 function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod(new Date());const v=(S.prof&&S.prof.vdot)||40;const R=rngOf(v,360);
   const easyS=min=>({b:[{n:1,steps:[{kind:'steady',goal:{t:min*60},z:'E',pace:R.E,note:'Très facile, en aisance respiratoire'}]}]});
   const conv=(s,type,min,title,pu)=>{if(s.xo||s.status!=='planned'||s.type==='renfo')return;s.xo={type:s.type,title:s.title,purpose:s.purpose,s:s.s};s.type=type;s.title=title;s.purpose=pu;s.s=easyS(min)};
@@ -2592,6 +2603,7 @@ function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod
       const near=racesList().some(o=>o.id!==r.id&&+sod(o.date)<+sod(s.date)&&+sod(s.date)-+sod(o.date)<=10*DAY);
       const want=near?Math.min(cur*1.1,target*F[k]):Math.min(target*F[k],(prev||cur)*1.2+2);if(want>cur+1)scale(s,want,`Sortie longue ${Math.round(want)} km`,`Plus longue que d'habitude pour préparer ${r.name} (${f1(+r.km)} km).`);prev=Math.max(cur,want)})}
     if(E>=40)longIn(1).forEach(s=>{const cur=kmOf(s);const want=target*.6;if(cur>want+1)scale(s,want,`Sortie longue ${Math.round(want)} km`,`On allège avant ${r.name} pour arriver frais.`)})});
+  try{chocRaces(pl,stash)}catch(e){}
   pl.sessions.sort((a,b)=>a.date-b.date);S.week=null}
 function racesCard(){const L=racesList();const today=+sod(new Date());const pl=S.plan;
   const row=r=>{const past=+sod(r.date)<today;const ins=r.status==='inscrit';return`<div class="srow" style="padding:10px 12px;gap:12px;${past?'opacity:.55':''}" role="button" tabindex="0" data-act="raceedit" data-id="${r.id}">
