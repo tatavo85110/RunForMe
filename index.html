@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261223141128">
+<meta name="rfm-v" content="20261223204227">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1614,7 +1614,7 @@ function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replan
     if(np.vdotPlan)np.vdotPlan=(old.vdotPlan||[]).slice(0,off).concat(np.vdotPlan);if(old.adapt){np.adapt={};Object.keys(old.adapt).forEach(k=>{if(+k<off)np.adapt[k]=old.adapt[k]})}}
   const past=off>0?old.sessions.filter(x=>x.date<w0&&!x.xr):[];
   const keep=past.concat(old.sessions.filter(x=>x.date<today&&x.date>=w0).concat(keepT).map(x=>({...x,w:off})));
-  np.sessions=keep.filter(x=>!x.xr).concat(np.sessions.filter(x=>!(x.date>=today&&x.date<tmr&&kg.has(grp(x))))).sort((a,b)=>a.date-b.date);keepMoves(old,np);S.plan=addPost(np);nightRuns(S.plan);S.week=null;applyRaces();relinkRuns();return true}
+  np.sessions=keep.filter(x=>!x.xr).concat(np.sessions.filter(x=>!(x.date>=today&&x.date<tmr&&kg.has(grp(x))))).sort((a,b)=>a.date-b.date);keepMoves(old,np);S.plan=addPost(np);nightRuns(S.plan);dedupeRenfo(S.plan);S.week=null;applyRaces();relinkRuns();return true}
 // les séances que tu as décalées à la main restent à leur nouveau jour après un recalcul
 function keepMoves(old,np){const t0=+sod(new Date());old.sessions.filter(x=>x.moved&&x.status==='planned'&&x.date>=t0&&!x.xr).forEach(m=>{const w0=+mon(new Date(m.date)),w1=w0+7*DAY;const cat=x=>x.type==='renfo'?'r':'c';
   const c=np.sessions.filter(x=>x.status==='planned'&&!x.moved&&cat(x)===cat(m)&&x.date>=w0&&x.date<w1).sort((a,b)=>(a.type===m.type?0:1)-(b.type===m.type?0:1)||Math.abs(a.date-m.date)-Math.abs(b.date-m.date))[0];
@@ -1623,6 +1623,10 @@ function keepMoves(old,np){const t0=+sod(new Date());old.sessions.filter(x=>x.mo
 function orphanRun(s){if(!s||s.type==='renfo'||S.runs.some(r=>r.sid===s.id))return null;const d=+sod(new Date(s.date));return S.runs.filter(r=>!r.sid&&+sod(new Date(r.start))===d).sort((a,b)=>b.dist-a.dist)[0]||null}
 function reattachDone(){let n=0;S.plan.sessions.forEach(s=>{if(s.status!=='completed')return;const r=orphanRun(s);if(r){linkRun(r,s.id);n++}});return n}
 // une sortie importée dont la séance a disparu du plan : on la raccroche (ou on recrée la séance faite)
+// une seule séance de renfo par semaine : on garde celle qui est faite (ou la première), on enlève les doublons prévus
+function dedupeRenfo(pl){if(!pl)return 0;const by={};pl.sessions.filter(x=>x.type==='renfo'&&['planned','completed'].includes(x.status)).forEach(x=>{const k=+mon(new Date(x.date));(by[k]=by[k]||[]).push(x)});let n=0;
+  Object.values(by).forEach(l=>{if(l.length<2)return;l.sort((a,b)=>(a.status==='completed'?0:1)-(b.status==='completed'?0:1)||a.date-b.date);
+    l.slice(1).filter(x=>x.status==='planned').forEach(x=>{pl.sessions=pl.sessions.filter(y=>y!==x);n++})});return n}
 function fixWeeks(){const pl=S.plan;if(!pl||!pl.start||pl.wkFix)return false;pl.wkFix=1;const pre=pl.sessions.filter(x=>x.date<pl.start);if(!pre.length)return false;
   const lim=pl.start-7*DAY;const keep=pre.filter(x=>x.date>=lim);const ns=keep.length?+mon(new Date(Math.min(...keep.map(x=>x.date)))):pl.start;
   pl.sessions=pl.sessions.filter(x=>x.date>=ns);const add=Math.round((pl.start-ns)/(7*DAY));
@@ -2757,7 +2761,7 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
    ========================================================= */
 function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
-function autoRamp(){try{if(fixWeeks())save()}catch(e){}
+function autoRamp(){try{if(fixWeeks())save()}catch(e){}try{if(dedupeRenfo(S.plan)){save();setTimeout(()=>toast('Doublon de renfo retiré : une seule séance de renfo cette semaine'),1200)}}catch(e){}
 try{const pz=S.plan;if(pz&&!pz.ses4&&S.route==='app'&&Date.now()<+sod(pz.race)&&pz.goal==='trail'){pz.ses2=pz.ses3=pz.ses4=1;if(regenPlan()){S.plan.ses2=S.plan.ses3=S.plan.ses4=1;save();setTimeout(()=>toast('Plan mis à jour : week-ends choc ⭐, VMA en côte et relances ⛰️'),900)}}}catch(e){}
 try{if(S.plan&&S.route==='app'&&relinkRuns()){save();setTimeout(()=>toast('Ta sortie a été remise dans ton plan ✓'),600)}}catch(e){}
 const pe=S.plan;
