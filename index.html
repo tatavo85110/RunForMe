@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261223110131">
+<meta name="rfm-v" content="20261223135949">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -797,7 +797,7 @@ function genPlan(inp){
         const list=own.length?own:cand.filter(k=>!(lvl===0&&['ladder','mixed','racePace2'].includes(k)));key=list[cw%list.length]||pools[p][slot][0];lastQ[slot]=key;S[key]()}
       else{const pool=pools[p][slot];let i=(w+slot*2)%pool.length;key=pool[i];if(key===lastQ[slot]&&pool.length>1)key=pool[(i+1)%pool.length];lastQ[slot]=key;S[key]()}
       const s={wu,b,cd};qkm+=est(s,P.E).d/1000;add(dt(ws,day),type,title,pu,s,w,p)});
-    let b2bKm=0;if(b2b&&!qd.includes(b2b)){b2bKm=r5(Math.max(8,lk*.6));add(dt(ws,b2b),'long',`Sortie longue J2 ${K(b2bKm)} km (enchaînement)`,'Deuxième jour du week-end choc : tu cours sur les jambes fatiguées de la veille, à l\'effort très facile, en marchant dans les côtes. Ce type d\'enchaînement prépare ton corps à l\'ultra sans une sortie unique trop longue.',{b:[{n:1,steps:[st('steady',{d:b2bKm*1000},'E','Très facile, marche en côte')]}]},w,p)}
+    let b2bKm=0;if(b2b&&!qd.includes(b2b)){b2bKm=r5(Math.max(8,lk*.6));const j1=(pos(b2b)+1)%7===pos(L);add(dt(ws,b2b),'long',j1?`Week-end choc J1 : sortie longue ${K(b2bKm)} km`:`Week-end choc J2 : sortie longue ${K(b2bKm)} km`,j1?'Premier jour du week-end choc : sortie à l\'effort très facile, en marchant dans les côtes. Demain, ta grande sortie longue se fera sur des jambes déjà fatiguées : c\'est exactement ce qui t\'attend en ultra. Ce type d\'enchaînement prépare ton corps sans une sortie unique trop longue.':'Deuxième jour du week-end choc : tu cours sur les jambes fatiguées de la veille, à l\'effort très facile, en marchant dans les côtes. Ce type d\'enchaînement prépare ton corps à l\'ultra sans une sortie unique trop longue.',{b:[{n:1,steps:[st('steady',{d:b2bKm*1000},'E','Très facile, marche en côte')]}]},w,p)}
     const ed=chosen.filter(x=>x!==L&&!qd.includes(x)&&!(b2bKm&&x===b2b));const left=Math.max(0,vol-lk-qkm-b2bKm);const each=ed.length?Math.max(lvl===0?4:5,r5(Math.min(left/ed.length,Math.max(8,lk*.7),16))):0;
     const EV=p==='taper'?['plain']:(lvl===0&&w<2)?['plain','strides']:['strides','prog','hilly','drills','plain'];
     ed.forEach((day,i)=>easyRun(dt(ws,day),each,i===0?EV[w%EV.length]:(i===1&&ed.length>=3&&p!=='taper'?EV[(w+2)%EV.length]:'plain'),i===ed.length-1&&ed.length>=3));
