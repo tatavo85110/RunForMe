@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261223140244">
+<meta name="rfm-v" content="20261223140406">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -817,7 +817,7 @@ function genPlan(inp){
   if(!inp.noTest){const ft=sessions.find(x=>!['renfo','race'].includes(x.type));if(ft)mkTest(ft,false)}
   if(G.free){const lt=sessions.filter(x=>x.w===n-1&&QUAL.includes(x.type)).pop()||sessions.filter(x=>x.w===n-1&&['easy','long'].includes(x.type)).pop();if(lt&&lt.type!=='test')mkTest(lt,true)}
   const pkI=vols.indexOf(Math.max(...vols));
-  return{rampEv:true,ses2:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
+  return{rampEv:true,ses2:1,ses3:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
 }
 function flat(s){const o=[];if(!s)return o;if(s.wu)o.push(s.wu);s.b.forEach(b=>{for(let i=0;i<b.n;i++)o.push(...b.steps)});if(s.cd)o.push(s.cd);return o}
 function est(s,E){if(!s)return{d:0,t:0};let d=0,t=0;const ep=E?(E[0]+E[1])/2:360;flat(s).forEach(x=>{const p=x.pace?(x.pace[0]+x.pace[1])/2:ep;if(x.goal.d){d+=x.goal.d;t+=x.goal.d/1000*p}else if(x.goal.t){t+=x.goal.t;d+=x.goal.t/p*1000}});return{d,t}}
@@ -2746,7 +2746,7 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
 function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
 function autoRamp(){try{if(fixWeeks())save()}catch(e){}
-try{const pz=S.plan;if(pz&&!pz.ses2&&S.route==='app'&&Date.now()<+sod(pz.race)&&pz.goal==='trail'){pz.ses2=1;if(regenPlan()){S.plan.ses2=1;save();setTimeout(()=>toast('Nouvelles séances trail ajoutées à ton plan : VMA en côte et relances ⛰️'),900)}}}catch(e){}
+try{const pz=S.plan;if(pz&&!pz.ses3&&S.route==='app'&&Date.now()<+sod(pz.race)&&pz.goal==='trail'){pz.ses2=pz.ses3=1;if(regenPlan()){S.plan.ses2=S.plan.ses3=1;save();setTimeout(()=>toast('Plan mis à jour : week-ends choc ⭐, VMA en côte et relances ⛰️'),900)}}}catch(e){}
 try{if(S.plan&&S.route==='app'&&relinkRuns()){save();setTimeout(()=>toast('Ta sortie a été remise dans ton plan ✓'),600)}}catch(e){}
 const pe=S.plan;
   // plans créés avant la prise en compte des courses : paliers recalculés (6 semaines max, et prêts avant la 1re grosse course)
