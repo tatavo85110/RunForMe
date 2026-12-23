@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261222131624">
+<meta name="rfm-v" content="20261223092444">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -544,7 +544,7 @@ const KIND={warmup:['Échauffement','#5CCFD9'],work:['Effort','#F042FF'],recover
 const PH={prep:'Préparation générale',base:'Fondations',build:'Développement',peak:'Spécifique',taper:'Affûtage',recovery:'Récupération'};
 const QUAL=['tempo','intervals','hills','fartlek','racePace','race','test'];
 // Familles de séances pour s'entraîner ensemble : même famille le même jour, chacun à son niveau
-const FAM={fartlek:['fartlek','pyramid','natureFartlek'],cotes:['hills','longHills','shortClimbs','climbs','downhill','powerHike'],fractionne:['intervals','vma3030','ladder','mixed'],seuil:['threshold','sweet','tempoRun','cruise','progressive']};
+const FAM={fartlek:['fartlek','pyramid','natureFartlek'],cotes:['hills','longHills','shortClimbs','climbs','downhill','powerHike','vmaClimbs'],fractionne:['intervals','vma3030','ladder','mixed'],seuil:['threshold','sweet','tempoRun','cruise','progressive','relances']};
 const FAML={fartlek:'Fartlek',cotes:'Côtes',fractionne:'Fractionné',seuil:'Seuil'};
 const SYNCF=['fartlek','cotes','fractionne','cotes'];
 const WD=[[2,'Lun'],[3,'Mar'],[4,'Mer'],[5,'Jeu'],[6,'Ven'],[7,'Sam'],[1,'Dim']];
@@ -768,6 +768,8 @@ function genPlan(inp){
         climbs(red){const k=red?3:p==='peak'?6:p==='build'?5:4,t=p==='peak'?240:180;type='hills';title=`Côtes longues ${k} × ${t/60} min${red?' (rappel)':''}`;pu='Le travail clé du trail : montée au seuil (allure indiquée pour une pente de 6 à 8 % : ralentis si c\'est plus raide), buste droit, petits pas. Redescends en trottinant pour travailler aussi la descente. Cherche une côte de 6 à 12 %.'+tread;b=[{n:k,steps:[st('work',{t},'HT','Montée au seuil'),st('recovery',{t:Math.round(t*.8)},null,'Descente en trottinant, relâché')]}]},
         shortClimbs(){const k=8+Math.min(4,Math.floor(w/2));type='hills';title=`Côtes courtes ${k} × 45 s`;pu='Montées courtes et dynamiques, en poussant fort sur les bras, puis retour en marchant ou trottinant. Puissance et vitesse en montée.'+tread;b=[{n:k,steps:[st('work',{t:45},'HS','Montée dynamique'),st('recovery',{t:90},null,'Retour en trottinant')]}]},
         powerHike(){const k=p==='peak'?8:6;type='hills';title=`Marche active en côte ${k} × 5 min`;pu=(inp.poles?'Avec tes bâtons : monte en marchant le plus vite possible, buste penché vers l\'avant, plante les bâtons près des pieds et pousse fort sur les bras.':'Sans bâtons : monte en marchant le plus vite possible, buste penché vers l\'avant, mains en appui sur les cuisses juste au-dessus des genoux, et pousse à chaque pas.')+' Redescends en trottinant. En ultra, on marche souvent plus de la moitié des montées : ça s\'entraîne.'+tread;b=[{n:k,steps:[st('work',{t:300},'HW','Marche rapide en côte, pente raide'),st('recovery',{t:180},null,'Descente en trottinant')]}]},
+        vmaClimbs(){const k=p==='prep'?5:p==='base'?6:8;type='hills';title=`VMA en côte ${k} × 2 min`;pu='2 min de montée à fond mais contrôlé (effort de VMA, tu dois pouvoir tenir toutes les répétitions), puis redescente en trottinant. Développe ta puissance et ta VO2max en montée, sans les chocs de la piste.'+tread;b=[{n:k,steps:[st('work',{t:120},'HS','Montée à fond, contrôlée'),st('recovery',{t:120},null,'Descente en trottinant')]}]},
+        relances(){const k=p==='peak'?3:2;type='tempo';title=`Relances ${k} × 10 min`;pu='Sur un parcours vallonné : 10 min à allure seuil en relançant dans chaque replat et chaque fin de montée, sans t\'arrêter dans les descentes. C\'est ce qu\'on fait en course : relancer quand le terrain le permet. 3 min de trot entre les blocs.';b=[{n:k,steps:[st('work',{t:600},'T','Seuil, relance dans les replats'),rec(180)]}]},
         natureFartlek(){type='fartlek';title='Fartlek nature 40 min';pu='Sur sentier : accélère dans chaque montée et sur les portions roulantes qui te tentent, récupère dans les descentes. À l\'effort, sans regarder la montre.';b=[{n:1,steps:[st('steady',{t:2400},null,'Accélère en montée, récupère en descente')]}]},
         downhill(){type='hills';title='Montées-descentes 5 × 3 min';pu='3 min de montée soutenue, puis la descente en courant vite mais relâché, petits pas rapides. La descente, ça s\'entraîne : c\'est là qu\'on gagne du temps en trail.';b=[{n:5,steps:[st('work',{t:180},'H','Montée soutenue'),st('work',{t:150},'DH','Descente rapide, petits pas')]}]},
       };
@@ -775,9 +777,9 @@ function genPlan(inp){
       const pools=G.free?{prep:FP[G.fg],base:G.fg==='vitesse'?[['fartlek','hills','pyramid'],['threshold','sweet']]:FP[G.fg],build:FP[G.fg],peak:FP[G.fg]}
       :G.ultra?{
         prep:[['hills','natureFartlek','powerHike','shortClimbs'],['sweet','threshold']],
-        base:[['hills','powerHike','natureFartlek','shortClimbs'],['sweet','threshold','tempoRun']],
-        build:[['climbs','powerHike','downhill','longHills'],['tempoRun','threshold','cruise']],
-        peak:[['climbs','powerHike','downhill'],['tempoRun','cruise']]}
+        base:[['hills','powerHike','vmaClimbs','natureFartlek','shortClimbs'],['sweet','threshold','tempoRun']],
+        build:[['climbs','vmaClimbs','powerHike','downhill','longHills'],['relances','threshold','tempoRun','cruise']],
+        peak:[['climbs','vmaClimbs','powerHike','downhill'],['relances','tempoRun','cruise']]}
       :G.trail?{
         prep:[['hills','natureFartlek','fartlek','shortClimbs'],['sweet','threshold']],
         base:[lvl===0?['fartlek','hills']:['hills','natureFartlek','shortClimbs','fartlek'],['sweet','threshold']],
@@ -814,7 +816,7 @@ function genPlan(inp){
   if(!inp.noTest){const ft=sessions.find(x=>!['renfo','race'].includes(x.type));if(ft)mkTest(ft,false)}
   if(G.free){const lt=sessions.filter(x=>x.w===n-1&&QUAL.includes(x.type)).pop()||sessions.filter(x=>x.w===n-1&&['easy','long'].includes(x.type)).pop();if(lt&&lt.type!=='test')mkTest(lt,true)}
   const pkI=vols.indexOf(Math.max(...vols));
-  return{rampEv:true,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
+  return{rampEv:true,ses2:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
 }
 function flat(s){const o=[];if(!s)return o;if(s.wu)o.push(s.wu);s.b.forEach(b=>{for(let i=0;i<b.n;i++)o.push(...b.steps)});if(s.cd)o.push(s.cd);return o}
 function est(s,E){if(!s)return{d:0,t:0};let d=0,t=0;const ep=E?(E[0]+E[1])/2:360;flat(s).forEach(x=>{const p=x.pace?(x.pace[0]+x.pace[1])/2:ep;if(x.goal.d){d+=x.goal.d;t+=x.goal.d/1000*p}else if(x.goal.t){t+=x.goal.t;d+=x.goal.t/p*1000}});return{d,t}}
@@ -2721,7 +2723,8 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
    ========================================================= */
 function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
-function autoRamp(){try{if(S.plan&&S.route==='app'&&relinkRuns()){save();setTimeout(()=>toast('Ta sortie a été remise dans ton plan ✓'),600)}}catch(e){}
+function autoRamp(){try{const pz=S.plan;if(pz&&!pz.ses2&&S.route==='app'&&Date.now()<+sod(pz.race)&&pz.goal==='trail'){pz.ses2=1;if(regenPlan()){S.plan.ses2=1;save();setTimeout(()=>toast('Nouvelles séances trail ajoutées à ton plan : VMA en côte et relances ⛰️'),900)}}}catch(e){}
+try{if(S.plan&&S.route==='app'&&relinkRuns()){save();setTimeout(()=>toast('Ta sortie a été remise dans ton plan ✓'),600)}}catch(e){}
 const pe=S.plan;
   // plans créés avant la prise en compte des courses : paliers recalculés (6 semaines max, et prêts avant la 1re grosse course)
   if(pe&&pe.ramp&&!pe.rampEv&&S.route==='app'&&Date.now()<+sod(pe.race)){pe.rampEv=true;try{const k=rampNow(pe);const all=pe.sync?pe.sync.days.length+(pe.soloDays||[]).length:pe.days.length;
