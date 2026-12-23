@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261223205239">
+<meta name="rfm-v" content="20261223205949">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -447,6 +447,16 @@ i.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
 @keyframes cbin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes cbdot{50%{opacity:1;transform:translateY(-3px)}}@keyframes cbtype{0%{visibility:visible}100%{visibility:hidden;display:none}}
 @media (prefers-reduced-motion:reduce){.cb-row.on,.cb-btn.on{animation:none}}
 .hrtag{white-space:nowrap;color:#c2185b;font-weight:700}
+#happ{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(22,0,120,.55);backdrop-filter:blur(4px);padding:16px;animation:hpin .3s ease both}
+#happ.out{opacity:0;transition:opacity .25s}
+.hp-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hp-conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:hpfall linear infinite}
+.hp-card{position:relative;background:var(--card,#fff);border-radius:28px;padding:26px 22px 20px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:hppop .5s cubic-bezier(.2,1.4,.4,1) both}
+.hp-clap{font-size:64px;animation:hpclap 1s ease-in-out .3s 2}
+.hp-t{font-family:var(--display);font-size:24px;line-height:1.15}
+.hp-it{display:flex;flex-direction:column;gap:6px;width:100%}
+.hp-msg{background:#F3EEFF;border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:17px;line-height:1.4;text-align:left;word-wrap:break-word;color:var(--ink,#160078)}
+@keyframes hpin{from{opacity:0}}@keyframes hppop{from{transform:scale(.6);opacity:0}}@keyframes hpclap{50%{transform:scale(1.25) rotate(-8deg)}}@keyframes hpfall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){#happ,.hp-card,.hp-clap{animation:none}}
 </style>
 
 <div class="stage">
@@ -1964,7 +1974,8 @@ const DUO={pid:null,partner:null,code:null,sent:{},recv:{},loaded:false,busy:fal
 const cloudOk=()=>CLOUD.on&&CLOUD.user&&S&&S.account&&S.account.uid===CLOUD.user.id;
 const WDN=d=>WD.find(x=>x[0]===d)[1];
 function shareOf(){const p=S.prof,pl=S.plan;const w0=+mon(new Date()),w2=w0+14*DAY;
-  return{first:p.first,sex:p.sex,goal:pl?goalOf(pl).L:'',
+  const co=S.cheerOut||{};const cm={};Object.keys(co).filter(k=>co[k].at>Date.now()-45*DAY).sort((a,b)=>co[b].at-co[a].at).slice(0,30).forEach(k=>cm[k]=co[k]);
+  return{first:p.first,sex:p.sex,goal:pl?goalOf(pl).L:'',cheerMsgs:cm,
     done:pl?pl.sessions.filter(x=>x.status==='completed'&&x.type!=='renfo'&&x.date>Date.now()-21*DAY).sort((a,b)=>b.date-a.date).slice(0,20).map(x=>({id:x.id,date:x.date,type:x.type,title:x.title})):[],
     week:pl?(()=>{const w0=+mon(new Date()),w1=w0+7*DAY;const ss=pl.sessions.filter(x=>x.date>=w0&&x.date<w1&&x.type!=='renfo'&&x.status!=='skipped');return{done:ss.filter(x=>x.status==='completed').length,total:ss.length}})():{done:0,total:0},
     sync:pl&&pl.sync?{days:pl.sync.days,longDay:pl.sync.longDay,ramp:pl.sync.ramp||null,at:pl.sync.at||0}:null,races:(S.races||[]).map(r=>({name:r.name,date:r.date,km:+r.km,dp:+r.dp||0,surface:r.surface})),days:pl?pl.days:[],longDay:pl?pl.longDay:null,
@@ -1976,7 +1987,7 @@ async function duoRefresh(quiet){if(!cloudOk()||DUO.busy)return;DUO.busy=true;co
     if(DUO.pid){const{data:pr}=await CLOUD.sb.from('runforme_profiles').select('first,share,updated_at').eq('user_id',DUO.pid).maybeSingle();DUO.partner=pr||{first:'Ton binôme',share:null};
       const{data:ch}=await CLOUD.sb.from('runforme_cheers').select('from_id,run_id').or(`from_id.eq.${uid},to_id.eq.${uid}`).limit(500);
       DUO.sent={};DUO.recv={};let tot=0;(ch||[]).forEach(c=>{if(c.from_id===uid)DUO.sent[c.run_id]=1;else{DUO.recv[c.run_id]=(DUO.recv[c.run_id]||0)+1;tot++}});
-      if(DUO.recvTotal>=0&&tot>DUO.recvTotal)toast(`${esc(DUO.partner.first)} t'a envoyé un bravo 👏`);DUO.recvTotal=tot;
+      DUO.recvTotal=tot;setTimeout(happening,400);
       if(S.prof.partner!==DUO.partner.first){S.prof.partner=DUO.partner.first;save()}DUO.code=null;setTimeout(duoAutoSync,0)}
     else{DUO.partner=null;const{data:inv}=await CLOUD.sb.from('runforme_invites').select('code').eq('owner',uid).maybeSingle();DUO.code=inv&&inv.code||null}
     DUO.loaded=true}catch(e){DUO.loaded=true;DUO.err=true}
@@ -1986,6 +1997,28 @@ function duoErr(e){const m=(e&&e.message||'').toLowerCase();if(m.includes('inval
 /* S'entraîner ensemble : mêmes jours de course, même famille de séance, et mêmes paliers de sorties */
 function rampSolo(pl){return pl?(pl.sync?pl.soloRamp:pl.ramp)||null:null}
 /* Duo : choisir ensemble ses jours, suivre automatiquement le rythme du binôme, s'adapter à ses récups */
+/* Bravo avec un petit mot */
+function shCheer(id){const ps=(DUO.partner&&DUO.partner.share)||{};const a=(ps.done||[]).find(x=>x.id===id)||{};const pn=esc((DUO.partner||{}).first||'ton binôme');
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Envoyer un bravo"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">👏 Bravo à ${pn}</b>
+   ${a.title?`<span class="muted small" style="margin-top:-8px">Pour « ${esc(a.title)} »</span>`:''}
+   <div class="field"><label for="ch-msg">Ton petit mot (facultatif)</label><textarea class="inp" id="ch-msg" maxlength="140" rows="3" placeholder="Trop fort(e) ! 🔥" style="resize:none;font-size:16px"></textarea><span class="muted small" id="ch-n" style="text-align:right">0 / 140</span></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px">${['🔥','💪','👏','❤️','😍','🏔️','🚀','😂','🥵','🏃‍♀️'].map(e=>`<button class="opt" style="width:auto;padding:6px 10px;font-size:20px" data-act="chemoji" data-v="${e}" aria-label="Ajouter ${e}">${e}</button>`).join('')}</div>
+   <button class="btn" data-act="cheersend" data-id="${esc(id)}">Envoyer le bravo 👏</button><button class="link" data-close style="align-self:center;padding:6px">Annuler</button></div></div>`}
+function chCount(){const t=$('ch-msg'),n=$('ch-n');if(t&&n)n.textContent=`${[...t.value].length} / 140`}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='ch-msg')chCount()});
+/* Le « happening » : à l'ouverture, les bravos reçus s'affichent en grand avec le petit mot */
+function newCheers(){if(!DUO.pid||!S.plan)return[];const seen=S.cheerSeen;const ids=Object.keys(DUO.recv||{});
+  if(!seen){S.cheerSeen={};ids.forEach(k=>S.cheerSeen[k]=DUO.recv[k]);save();return[]}// première fois : on ne ressort pas les vieux bravos
+  const msgs=((DUO.partner&&DUO.partner.share)||{}).cheerMsgs||{};
+  return ids.filter(k=>(DUO.recv[k]||0)>(seen[k]||0)).map(k=>{const se=S.plan.sessions.find(x=>x.id===k);return{id:k,title:se?se.title:'ta séance',msg:msgs[k]&&msgs[k].m||''}})}
+function happening(){if(document.getElementById('happ')||document.querySelector('.sheet')||S.route!=='app')return;const list=newCheers();if(!list.length)return;
+  list.forEach(c=>S.cheerSeen[c.id]=DUO.recv[c.id]);save();const pn=esc((DUO.partner||{}).first||'Ton binôme');
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const conf=red?'':Array.from({length:36},(_,i)=>`<i style="left:${(i*137)%100}%;animation-delay:${(i%12)*.12}s;animation-duration:${2.2+(i%5)*.35}s;background:${['#F042FF','#7226FF','#87F5F5','#FFB800','#0FA57A'][i%5]};transform:rotate(${i*40}deg)"></i>`).join('');
+  const el=document.createElement('div');el.id='happ';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bravo reçu');
+  el.innerHTML=`<div class="hp-conf">${conf}</div><div class="hp-card"><div class="hp-clap">👏</div><b class="hp-t">${pn} t'envoie ${list.length>1?list.length+' bravos':'un bravo'} !</b>
+   ${list.slice(0,3).map(c=>`<div class="hp-it"><span class="muted small">Pour « ${esc(c.title)} »</span>${c.msg?`<div class="hp-msg">${esc(c.msg)}</div>`:''}</div>`).join('')}
+   <button class="btn" id="hp-ok">Merci ❤️</button></div>`;
+  document.body.appendChild(el);const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),250)};el.querySelector('#hp-ok').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()});try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
 function shSyncDays(){const pl=S.plan;const ps=DUO.partner&&DUO.partner.share||{};const pn=esc((DUO.partner||{}).first||'Ton binôme');
   const mine=pl.days||[],theirs=ps.days||[];const inter=mine.filter(d=>theirs.includes(d));const pre=(pl.sync&&pl.sync.days)||(inter.length>=2?inter:mine);
   const L=(pl.sync&&pl.sync.longDay)||(pre.includes(pl.longDay)?pl.longDay:pre.includes(ps.longDay)?ps.longDay:pre[pre.length-1]);
@@ -2056,7 +2089,7 @@ function scrDuo(){const p=S.prof;
   <div class="h" style="gap:12px;align-items:stretch">${[[p.first,wk(me.week),p.sex==='f'?'l':'',S.plan?goalOf(S.plan).L:'—'],[partner,wk(ps.week),ps.sex==='f'?'l':'',ps.goal||'—']].map(x=>`<div class="card v" style="flex:1;gap:6px;padding:14px"><span class="avatar ${x[2]}" style="width:40px;height:40px;font-size:17px">${esc((x[0]||'?')[0])}</span><b>${esc(x[0])}</b><span class="num" style="font-size:24px;font-weight:700">${x[1]} <small class="muted" style="font-size:11px">séances cette sem.</small></span><span class="muted small">Objectif ${esc(x[3])}</span></div>`).join('')}</div>
   ${syncCard()}
   <div class="sec"><h2>Fil d'activité</h2><button class="link" style="padding:4px 0" data-act="duorefresh">Actualiser</button></div>
-  ${all.length?`<div class="list">${all.map(a=>{const T=TYPES[a.type]||TYPES.easy;const done=DUO.sent[a.id];const got=DUO.recv[a.id];return`<div class="srow"><span class="avatar ${a.mine?(p.sex==='f'?'l':''):(ps.sex==='f'?'l':'')}" style="width:40px;height:40px;font-size:17px">${esc((a.who||'?')[0])}</span><div class="main" style="cursor:default"><div class="ty"><i style="background:${T[1]}"></i>${T[0]}</div><div class="tt">${a.mine?'Tu as fait':esc(a.who)+' a fait'} ${esc(a.title)}</div><div class="ss">${cap(rel(a.date))}</div></div>${a.mine?(got?`<span class="chip">👏 ${got>1?got+' bravos':'bravo'}</span>`:''):`<button class="btn sm ${done?'s':''}" data-cheer="${esc(a.id)}" ${done?'disabled':''}>${done?'👏':'Bravo'}</button>`}</div>`}).join('')}</div>`:`<div class="card"><span class="muted small">Vos séances faites apparaîtront ici. Envoyez-vous un bravo !</span></div>`}
+  ${all.length?`<div class="list">${all.map(a=>{const T=TYPES[a.type]||TYPES.easy;const done=DUO.sent[a.id];const got=DUO.recv[a.id];return`<div class="srow"><span class="avatar ${a.mine?(p.sex==='f'?'l':''):(ps.sex==='f'?'l':'')}" style="width:40px;height:40px;font-size:17px">${esc((a.who||'?')[0])}</span><div class="main" style="cursor:default"><div class="ty"><i style="background:${T[1]}"></i>${T[0]}</div><div class="tt">${a.mine?'Tu as fait':esc(a.who)+' a fait'} ${esc(a.title)}</div><div class="ss">${cap(rel(a.date))}</div></div>${a.mine?(got?((((DUO.partner||{}).share||{}).cheerMsgs||{})[a.id]?`<button class="chip" data-act="cheermsg" data-id="${esc(a.id)}">👏💬 ${got>1?got+' bravos':'bravo'}</button>`:`<span class="chip">👏 ${got>1?got+' bravos':'bravo'}</span>`):''):`<button class="btn sm ${done?'s':''}" data-cheer="${esc(a.id)}" ${done?'disabled':''}>${done?'👏':'Bravo'}</button>`}</div>`}).join('')}</div>`:`<div class="card"><span class="muted small">Vos séances faites apparaîtront ici. Envoyez-vous un bravo !</span></div>`}
   <button class="link" style="align-self:center;padding:8px;color:var(--bad)" data-act="duoleave">Quitter le Duo</button>`}
 // Temps estimés sur les distances classiques, d'après la forme actuelle
 function predCard(p){const D=[['5 km',5000],['10 km',10000],['Semi',21097.5],['Marathon',42195]];
@@ -2965,6 +2998,11 @@ const ACT={
   shgo(){shareGo()},
   debrief(t){sheet(shDebrief(t.dataset.run||null,t.dataset.sid||null));setTimeout(cbPlay,60)},
   cbskip(){cbSkip()},
+  cheermsg(t){const c=((((DUO.partner||{}).share||{}).cheerMsgs)||{})[t.dataset.id];if(c)toast(`${esc((DUO.partner||{}).first||"Ton binôme")} : « ${esc(c.m)} »`)},
+  chemoji(t){const a=$('ch-msg');if(!a)return;if([...a.value].length+[...t.dataset.v].length>140)return;const p=a.selectionStart??a.value.length;a.value=a.value.slice(0,p)+t.dataset.v+a.value.slice(a.selectionEnd??p);chCount()},
+  cheersend(t){const id=t.dataset.id;if(!cloudOk()||!DUO.pid)return;const m=(($('ch-msg')||{}).value||'').trim().slice(0,280);t.disabled=true;
+    CLOUD.sb.from('runforme_cheers').insert({from_id:CLOUD.user.id,to_id:DUO.pid,run_id:id}).then(({error})=>{if(error&&!/duplicate|unique/i.test(error.message||'')){t.disabled=false;toast(cloudErr(error),'bad');return}
+      DUO.sent[id]=1;if(m){S.cheerOut=S.cheerOut||{};S.cheerOut[id]={m,at:Date.now()};save()}duoPublish();closeSheet();render();toast(m?'Bravo et petit mot envoyés 👏':'Bravo envoyé 👏')})},
   poles(t){const v=t.dataset.v==='1';if(!!S.prof.poles===v)return;S.prof.poles=v;if(S.plan&&Date.now()<+sod(S.plan.race))regenPlan();save();render();toast(v?'Bâtons ajoutés : tes séances de côte se feront avec 🥢':'Sans bâtons : tes séances sont adaptées en marche active 🙌')},
   renfomode(t){const s=S.plan&&S.plan.sessions.find(x=>x.id===t.dataset.id);if(!s||!s.renfo||s.renfo.mode===t.dataset.v)return;const p=S.prof||{};
     const r=renfoFor(s.w||0,p.injuryWhen?p.injuries:[],s.p,t.dataset.v);const after=/après ton footing/.test(s.purpose||'');
@@ -3147,7 +3185,7 @@ document.addEventListener('click',e=>{
   if(d.rcat){S.rcat=d.rcat;render();return}
   if(d.req){S.req=d.req;render();return}
   if(d.period){S.speriod=+d.period;render();return}
-  if(d.cheer){if(!cloudOk()||!DUO.pid)return;const id=d.cheer;DUO.sent[id]=1;render();CLOUD.sb.from('runforme_cheers').insert({from_id:CLOUD.user.id,to_id:DUO.pid,run_id:id}).then(({error})=>{if(error){delete DUO.sent[id];render();toast(cloudErr(error),'bad')}else toast('Bravo envoyé 👏')});return}
+  if(d.cheer){if(!cloudOk()||!DUO.pid)return;sheet(shCheer(d.cheer));setTimeout(()=>{const t=$('ch-msg');t&&t.focus()},250);return}
   if(d.watch){S.prof.watch=d.watch;render();return}
   if(d.terrain){S.prof.terrain=d.terrain;render();return}
   if(d.obterr){S.ob.terrain=d.obterr;render();return}
