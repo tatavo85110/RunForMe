@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
       for (const a of list.filter((x) => RUN_TYPES.has(x.sport_type || x.type)).sort((x, y) => Date.parse(y.start_date) - Date.parse(x.start_date))) {
         const id = "st" + a.id;
         const r: any = {
-          id, src: "strava", start: Date.parse(a.start_date), title: a.name, dist: Math.round(a.distance || 0), dur: a.moving_time || a.elapsed_time || 0,
+          id, src: "strava", start: Date.parse(a.start_date), title: a.name, dist: Math.round(a.distance || 0), dur: (a.elapsed_time && a.moving_time && a.moving_time < a.elapsed_time * 0.9) ? a.elapsed_time : (a.moving_time || a.elapsed_time || 0), // séance fractionnée : Strava enlève les récups au pas, la montre les compte
           elev: Math.round(a.total_elevation_gain || 0), avg: a.average_heartrate ? Math.round(a.average_heartrate) : 0, max: a.max_heartrate ? Math.round(a.max_heartrate) : 0,
           poly: a.map?.summary_polyline || "", trail: (a.sport_type || a.type) === "TrailRun",
           cad: a.average_cadence ? Math.round(a.average_cadence * 2) : null, pow: a.average_watts ? Math.round(a.average_watts) : null,
