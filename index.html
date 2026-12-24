@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261224102209">
+<meta name="rfm-v" content="20261224161922">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1427,7 +1427,7 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
   let h=`<div class="photo cover"><img src="${img}" alt=""><div class="top"><button class="circle onph" data-act="back" aria-label="Retour">${ic('chevl')}</button>${s.sent?'<span class="tag">⌚ Sur la montre</span>':''}</div>
   <div class="in"><div class="h" style="gap:6px;flex-wrap:wrap"><span class="tag"><i style="background:${t[1]}"></i>${t[0]}</span><span class="tag glass">${PH[s.p]}</span>${surfOf(s)?`<span class="tag glass">${surfOf(s)==='trail'?'⛰️ Trail':'🛣️ Route'}</span>`:''}<span class="tag glass">${{planned:'Prévue',completed:'✓ Faite',missed:'Manquée',skipped:'Passée'}[s.status]}</span>${s.moved?'<span class="tag glass">Décalée</span>':''}</div><div class="ttl">${esc(s.title)}</div><div style="font-size:14px;opacity:.9">${cap(fr(s.date,{weekday:'long',day:'numeric',month:'long'}))}</div></div></div>`;
   if(s.type==='renfo')h+=`<div class="bib" style="background:#fff"><div><div class="l">Durée</div><div class="x">${s.renfo.min}<small> min</small></div></div><div><div class="l">Exercices</div><div class="x">${s.renfo.ids.length}</div></div><div><div class="l">Matériel</div><div class="x" style="font-size:17px">${s.renfo.mode==='pdc'?'Aucun':'Poids'}</div></div></div>${s.status==='planned'?renfoSwitch(s):''}<span style="font-size:14px;line-height:1.45">${s.purpose}</span>
-   <div class="card v" style="gap:12px"><b>Déroulé</b><span class="muted small">Échauffe-toi 5 min (montées de genoux, rotations de hanches). Fais ${s.renfo.sets} séries de chaque exercice, avec 30 à 45 s de repos entre les séries.</span>${renfoHTML(s.renfo)}<button class="link" data-tab="renfo" style="align-self:flex-start">Voir la vidéo de chaque exercice →</button></div>`;
+   <div class="card v" style="gap:12px"><b>Déroulé</b><span class="muted small">Échauffe-toi 5 min (montées de genoux, rotations de hanches). Fais ${s.renfo.sets} séries de chaque exercice, avec 30 à 45 s de repos entre les séries.</span>${renfoHTML(s.renfo)}<span class="muted small" style="display:flex;align-items:center;gap:6px">▶️ Touche un exercice pour voir sa vidéo</span></div>`;
   else h+=`<div class="bib" style="background:#fff">${s.type==='cross'?`<div><div class="l">Matériel</div><div class="x" style="font-size:18px">Salle</div></div>`:`<div><div class="l">Distance</div><div class="x">${fkm(e.d)}<small> km</small></div></div>`}<div><div class="l">Durée</div><div class="x">${fmin(e.t).replace(' min','<small> min</small>')}</div></div><div><div class="l">Effort prévu</div><div class="x" style="color:${effCol(effOf(s))}">${effOf(s)}<small>/10</small></div></div></div><span style="font-size:14px;line-height:1.45">${s.purpose}</span>${s.status==='planned'?polesTip(s):''}
   <div class="card v" style="gap:10px"><b>Déroulé</b>${stepsHTML(s.s,false)}</div>`;
   if(surfOf(s)&&['planned','completed'].includes(s.status))h+=`<div class="card h" style="gap:10px;align-items:center"><b style="flex:1">Terrain</b><div class="seg" style="width:auto">${[['trail','⛰️ Trail'],['route','🛣️ Route']].map(x=>`<button class="${surfOf(s)===x[0]?'on':''}" data-act="surf" data-id="${s.id}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
