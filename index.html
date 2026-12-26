@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261224162237">
+<meta name="rfm-v" content="20261226104924">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -447,6 +447,39 @@ i.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
 @keyframes cbin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes cbdot{50%{opacity:1;transform:translateY(-3px)}}@keyframes cbtype{0%{visibility:visible}100%{visibility:hidden;display:none}}
 @media (prefers-reduced-motion:reduce){.cb-row.on,.cb-btn.on{animation:none}}
 .hrtag{white-space:nowrap;color:#c2185b;font-weight:700}
+#tuto{position:fixed;inset:0;z-index:9998;background:linear-gradient(170deg,#FFF8FB 0%,#F7E8F2 55%,#EDE3FF 100%);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);animation:hpin .3s ease both;color:var(--ink)}
+#tuto.out{opacity:0;transition:opacity .25s}
+.tu-top{display:flex;align-items:center;gap:10px;min-height:40px}
+.tu-dots{flex:1;display:flex;gap:5px}.tu-dots i{flex:1;height:4px;border-radius:4px;background:rgba(22,0,120,.12);transition:background .3s}.tu-dots i.on{background:var(--violet)}
+.tu-skip{border:0;background:rgba(22,0,120,.07);color:var(--ink);font-weight:700;font-size:14px;padding:9px 14px;border-radius:999px;cursor:pointer}
+.tu-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;overflow-y:auto;padding:8px 2px}
+.tu-ill{background:#fff;border-radius:28px;padding:18px;box-shadow:0 14px 40px rgba(114,38,255,.13);display:flex;flex-direction:column;gap:10px;min-height:210px;justify-content:center}
+.tu-k{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--magenta)}
+.tu-h{font-family:var(--display);font-style:italic;font-weight:800;font-size:28px;line-height:1.08;margin:0}
+.tu-p{font-size:15.5px;line-height:1.5;color:var(--ink-soft);margin:0;display:flex;flex-direction:column;gap:8px}.tu-p b{color:var(--ink)}
+.tu-nav{display:flex;gap:10px;padding-top:10px}.tu-nav .btn{flex:1}
+.tu-slide{animation:tuin .35s ease both}.tu-slide.back{animation-name:tuinb}
+@keyframes tuin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}@keyframes tuinb{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.tu-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:#F3EEFF;font-weight:700;font-size:13.5px}
+.tu-chip.on{background:var(--brand);color:#fff}
+.tu-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:#FAF7FF;font-size:14px}
+.tu-row .bar{width:5px;align-self:stretch;border-radius:4px}
+.tu-wrap{display:flex;flex-wrap:wrap;gap:8px}
+.tu-bub{display:flex;align-items:flex-end;gap:8px}.tu-bub span{background:#F3EEFF;border-radius:16px 16px 16px 5px;padding:9px 12px;font-size:14px;line-height:1.4}
+.tu-tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;position:relative;padding-bottom:4px}
+.tu-tl>div{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12.5px;font-weight:700}
+.tu-tl .fl{border-radius:14px;width:100%;display:grid;place-items:center;color:#fff;font-weight:800}
+.tu-tl small{font-weight:600;color:var(--ink-soft);font-size:11.5px;line-height:1.3}
+.tu-stairs{display:flex;align-items:flex-end;gap:8px;height:130px}.tu-stairs>div{flex:1;border-radius:10px 10px 4px 4px;background:var(--brand);display:flex;align-items:flex-start;justify-content:center;color:#fff;font-weight:800;font-size:13px;padding-top:6px}
+.tu-shots{display:flex;gap:10px;justify-content:center}
+.tu-ph{flex:1;max-width:300px;height:min(46vh,440px);border-radius:26px;border:5px solid #160078;background:#fff;overflow:hidden;box-shadow:0 16px 40px rgba(114,38,255,.22);position:relative}
+.tu-shots .tu-ph:only-child{flex:0 1 270px}
+.tu-ph img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.tu-ph img.pan{animation:tupan linear 1.2s infinite alternate}
+@keyframes tupan{0%,12%{transform:translateY(0)}88%,100%{transform:translateY(var(--d))}}
+#tupop{position:fixed;inset:0;z-index:9997;display:grid;place-items:center;background:rgba(22,0,120,.45);backdrop-filter:blur(4px);padding:16px;animation:hpin .3s ease both}
+#tupop.out{opacity:0;transition:opacity .25s}
+#tupop .card{max-width:360px;width:100%;border-radius:28px;padding:24px 20px 16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:hppop .5s cubic-bezier(.2,1.4,.4,1) both}
 #happ{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(22,0,120,.55);backdrop-filter:blur(4px);padding:16px;animation:hpin .3s ease both}
 #happ.out{opacity:0;transition:opacity .25s}
 .hp-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.hp-conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:hpfall linear infinite}
@@ -1675,7 +1708,7 @@ function stravaCard(){const st=S.strava||{};
   if(!st.on)return`<div class="card v" style="gap:10px"><span class="small">Relie Strava une fois : chaque sortie enregistrée avec ta montre (Apple Watch, Garmin…) arrive dans RunForMe avec sa distance, son allure, ton cardio et le tracé, et la séance du jour est cochée toute seule.</span>${stravaBtn()}</div>`;
   return`<div class="card v" style="gap:10px"><div class="h" style="gap:8px"><span style="width:9px;height:9px;border-radius:50%;background:var(--good)"></span><b class="small">Connecté${st.athlete?' à '+esc(st.athlete):''}</b></div><span class="muted small">${st.last?'Dernière synchronisation : '+rel(st.last)+' à '+new Date(st.last).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Pas encore synchronisé'}</span><div class="pair"><button class="btn s" data-act="stsync">Synchroniser</button><button class="btn s" data-act="stoff" style="color:var(--bad)">Déconnecter</button></div></div>`}
 async function stravaCall(body){const{data,error}=await CLOUD.sb.functions.invoke('strava',{body});if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}if(data&&data.error)throw new Error(data.error);return data}
-function stravaErr(e){const m=(e&&e.message||'').toLowerCase();if(m.includes('rate'))return'Strava limite le nombre de demandes : réessaie dans 15 minutes.';if(m.includes('not_configured'))return'La connexion Strava n\'est pas encore configurée sur le serveur.';if(m.includes('fetch')||m.includes('network')||m.includes('failed to send'))return'Pas de connexion au serveur Strava. Réessaie dans un instant.';return'Strava : '+(e&&e.message||'erreur')}
+function stravaErr(e){const m=(e&&e.message||'').toLowerCase();if(m.includes('athlete')&&(m.includes('limit')||m.includes('exceed')))return'Strava n\'est pas encore ouvert à tous les testeurs. En attendant, ajoute ta sortie avec « À la main ».';if(m.includes('rate'))return'Strava limite le nombre de demandes : réessaie dans 15 minutes.';if(m.includes('not_configured'))return'La connexion Strava n\'est pas encore configurée sur le serveur.';if(m.includes('fetch')||m.includes('network')||m.includes('failed to send'))return'Pas de connexion au serveur Strava. Réessaie dans un instant.';return'Strava : '+(e&&e.message||'erreur')}
 /* Relie une sortie à la séance prévue le même jour (ou à celle choisie) et la coche */
 function linkRun(r,sid){if(!S.plan)return null;const day=+sod(new Date(r.start));
   let s=sid?S.plan.sessions.find(x=>x.id===sid):null;
@@ -2011,7 +2044,7 @@ function newCheers(){if(!DUO.pid||!S.plan)return[];const seen=S.cheerSeen;const 
   if(!seen){S.cheerSeen={};ids.forEach(k=>S.cheerSeen[k]=DUO.recv[k]);save();return[]}// première fois : on ne ressort pas les vieux bravos
   const msgs=((DUO.partner&&DUO.partner.share)||{}).cheerMsgs||{};
   return ids.filter(k=>(DUO.recv[k]||0)>(seen[k]||0)).map(k=>{const se=S.plan.sessions.find(x=>x.id===k);return{id:k,title:se?se.title:'ta séance',msg:msgs[k]&&msgs[k].m||''}})}
-function happening(){if(document.getElementById('happ')||document.querySelector('.sheet')||S.route!=='app')return;const list=newCheers();if(!list.length)return;
+function happening(){if(document.getElementById('tuto')||document.getElementById('tupop')){setTimeout(happening,1500);return}if(document.getElementById('happ')||document.querySelector('.sheet')||S.route!=='app')return;const list=newCheers();if(!list.length)return;
   list.forEach(c=>S.cheerSeen[c.id]=DUO.recv[c.id]);save();const pn=esc((DUO.partner||{}).first||'Ton binôme');
   const red=matchMedia('(prefers-reduced-motion: reduce)').matches;const conf=red?'':Array.from({length:36},(_,i)=>`<i style="left:${(i*137)%100}%;animation-delay:${(i%12)*.12}s;animation-duration:${2.2+(i%5)*.35}s;background:${['#F042FF','#7226FF','#87F5F5','#FFB800','#0FA57A'][i%5]};transform:rotate(${i*40}deg)"></i>`).join('');
   const el=document.createElement('div');el.id='happ';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bravo reçu');
@@ -2019,6 +2052,58 @@ function happening(){if(document.getElementById('happ')||document.querySelector(
    ${list.slice(0,3).map(c=>`<div class="hp-it"><span class="muted small">Pour « ${esc(c.title)} »</span>${c.msg?`<div class="hp-msg">${esc(c.msg)}</div>`:''}</div>`).join('')}
    <button class="btn" id="hp-ok">Merci ❤️</button></div>`;
   document.body.appendChild(el);const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),250)};el.querySelector('#hp-ok').onclick=close;el.addEventListener('click',e=>{if(e.target===el)close()});try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}}
+/* =========================================================
+   Tutoriel : obligatoire à la création du compte, proposé à chaque ouverture (sauf « Ne plus afficher »)
+   ========================================================= */
+const TU=[
+ {k:'Bienvenue',img:["01-welcome"],h:'RunForMe, ton coach de course',p:['Un plan qui part de <b>ton niveau actuel</b> et t\'emmène jusqu\'à ta course.','Il <b>s\'adapte après chaque séance</b> : ton ressenti, tes séances faites ou pas, tes douleurs.'],
+  ill:()=>`<div style="display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0"><div style="width:92px;height:92px;border-radius:28px;background:var(--brand);display:grid;place-items:center;color:#fff;box-shadow:0 12px 30px rgba(240,66,255,.35)"><span style="width:62px;display:block">${MARK}</span></div><b style="font-family:var(--display);font-style:italic;font-size:28px">Run<span style="color:var(--magenta)">For</span>Me</b><div class="tu-wrap" style="justify-content:center"><span class="tu-chip">🏃 Route</span><span class="tu-chip">⛰️ Trail</span><span class="tu-chip">💪 Renfo</span><span class="tu-chip">❤️ Duo</span></div></div>`},
+ {k:'Étape 1',img:["02-wiz"],h:'Crée ton plan',p:['Tu réponds à quelques questions : <b>ta course et sa date</b>, <b>tes jours</b> pour courir, <b>ton jour de sortie longue</b> et <b>ton allure actuelle</b>.','L\'app construit ensuite toutes tes semaines jusqu\'au jour J.'],
+  ill:()=>`${[['🎯','Ta course et sa date'],['🗓️','Tes jours d\'entraînement'],['🏃','Ton jour de sortie longue'],['⏱️','Ton allure actuelle']].map((x,i)=>`<div class="tu-row"><span style="font-size:20px">${x[0]}</span><span style="flex:1;font-weight:600">${x[1]}</span><span style="width:24px;height:24px;border-radius:50%;background:${i<3?'var(--good)':'#E6DDFB'};color:#fff;display:grid;place-items:center;font-size:13px">${i<3?'✓':''}</span></div>`).join('')}`},
+ {k:'⚠️ Important',img:["03-races"],h:'Tu as plusieurs courses ?',p:['<b>Exemple</b> : un 10 km en mars, un semi en juin et un trail en octobre.','1. Crée ton plan avec <b>la course la plus éloignée</b> : c\'est ton grand objectif.','2. Ajoute ensuite les autres dans <b>Profil → Mes courses</b> (ici le 10 km et le semi). Elles s\'ajoutent toutes seules à ton plan : semaine plus légère avant, récup après, et plus d\'entraînement quand une grosse course approche.'],
+  ill:()=>`<div class="tu-tl"><div><div class="fl" style="height:54px;background:#9C8CFF">10 km</div>Mars<small>Profil → Mes courses</small></div><div><div class="fl" style="height:78px;background:#C25BFF">Semi</div>Juin<small>Profil → Mes courses</small></div><div><div class="fl" style="height:112px;background:var(--brand)">⭐ Trail</div>Octobre<small style="color:var(--magenta);font-weight:800">Créer le plan avec</small></div></div><div class="tu-row" style="justify-content:center;font-weight:700">Toutes tes courses dans un seul plan ✓</div>`},
+ {k:'Ton plan',img:["04-plan"],h:'Il monte par paliers',p:['Tu commences doucement, puis l\'app <b>ajoute des séances</b> au fil des semaines : jusqu\'à <b>4 sorties + 1 renfo</b>.','Avant les grosses courses, elle prévoit des <b>week-ends choc</b> (deux sorties à la suite), et une semaine plus légère juste avant le jour J.'],
+  ill:()=>`<div class="tu-stairs"><div style="height:35%">2</div><div style="height:52%">3</div><div style="height:70%">4</div><div style="height:88%">4+💪</div><div style="height:100%;background:linear-gradient(180deg,#FFB800,#F042FF)">⚡</div></div><div class="tu-wrap" style="justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-soft)"><span>Début</span><span>Séances par semaine</span><span>Week-end choc</span></div>`},
+ {k:'Accueil',img:["05-home"],h:'Ta séance du jour',p:['L\'Accueil te montre <b>quoi faire aujourd\'hui</b>, les messages du coach et tes bilans de la semaine.','Touche une séance pour l\'ouvrir.'],
+  ill:()=>`<div style="border-radius:20px;background:var(--brand);color:#fff;padding:16px;display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;font-weight:800;letter-spacing:.1em;opacity:.85">AUJOURD'HUI</span><b style="font-family:var(--display);font-style:italic;font-size:24px">Footing tranquille</b><span style="font-size:14px;opacity:.9">45 min · effort 3/10</span></div><div class="tu-bub">${COACH(38)}<span>Tranquille aujourd'hui, tu dois pouvoir parler en courant 🙂</span></div>`},
+ {k:'Une séance',img:["06-session"],h:'Tout le déroulé, étape par étape',p:['Pour chaque étape : <b>la durée ou la distance</b>, <b>l\'allure</b> et <b>les battements de cœur (bpm)</b> à viser.','Tu peux <b>décaler la séance</b> à un autre jour, et choisir <b>Trail ou Route</b>.'],
+  ill:()=>`${[['#87F5F5','Échauffement','15 min','7:20–8:10 /km'],['#F042FF','5 × 3 min','rapide','5:20–5:35 /km · 165–175 bpm'],['#87F5F5','Retour au calme','10 min','7:20–8:10 /km']].map(x=>`<div class="tu-row"><i class="bar" style="background:${x[0]}"></i><span style="flex:1"><b>${x[1]}</b><br><span style="color:var(--ink-soft);font-size:13px">${x[3]}</span></span><b>${x[2]}</b></div>`).join('')}<div class="tu-wrap"><span class="tu-chip">📅 Décaler</span><span class="tu-chip">⛰️ Trail</span><span class="tu-chip on">🛣️ Route</span></div>`},
+ {k:'Après ta séance',img:["07-add", "07-debrief"],h:'Ajoute ta sortie',p:['Récupère-la depuis <b>Strava</b> (si tu l\'as relié dans ton Profil) ou entre-la <b>à la main</b> : temps, distance, cardio.','Dis comment tu t\'es senti, et le <b>coach te fait un débrief</b> : allure, cardio, régularité et conseils.'],
+  ill:()=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="tu-row" style="justify-content:center;font-weight:800;color:#FC4C02">Strava</div><div class="tu-row" style="justify-content:center;font-weight:800">✍️ À la main</div></div><div class="tu-row"><span style="flex:1;font-weight:600">Ressenti</span><b style="color:var(--warn)">6/10</b></div><div class="tu-bub">${COACH(38)}<span>Belle régularité sur tes 5 efforts 👌 Ton cardio est resté dans la bonne zone.</span></div>`},
+ {k:'Pas faite ?',img:["08-missed"],h:'Pas de panique',p:['Si tu n\'as pas pu faire une séance, dis <b>pourquoi</b>.','Le coach t\'explique <b>ce que ça change</b> et <b>adapte la suite</b> de ton plan si besoin.'],
+  ill:()=>`<div class="tu-wrap">${['😴 Fatigue','🤒 Malade','🩹 Douleur','⏰ Pas le temps','🌧️ Météo','😕 Motivation'].map((x,i)=>`<span class="tu-chip ${i===0?'on':''}">${x}</span>`).join('')}</div><div class="tu-bub">${COACH(38)}<span>Pas de souci, une séance manquée ça arrive à tout le monde. J'adapte la suite 👇</span></div>`},
+ {k:'Renfo',img:["09-renfo"],h:'Le renforcement',p:['Une séance par semaine pour <b>protéger tes tendons et tes articulations</b>.','Choisis <b>avec ou sans poids</b>, et <b>touche un exercice</b> pour voir sa vidéo.'],
+  ill:()=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><span class="tu-chip" style="justify-content:center;padding:12px">🏋️ Avec poids</span><span class="tu-chip on" style="justify-content:center;padding:12px">🎒 Sans poids</span></div>${[['Chaise contre le mur','3 × 40 s'],['Pont fessier','3 × 12'],['Montées sur pointes','3 × 15']].map(x=>`<div class="tu-row"><span style="width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center">▶</span><b style="flex:1">${x[0]}</b><span style="color:var(--ink-soft)">${x[1]}</span></div>`).join('')}`},
+ {k:'Stats',img:["10-stats"],h:'Ta progression',p:['Tes <b>kilomètres</b> semaine après semaine, ton <b>allure</b>, tes <b>records</b> et tes <b>médailles</b>.'],
+  ill:()=>`<div style="display:flex;align-items:flex-end;gap:7px;height:120px">${[30,42,38,55,48,64,72].map((v,i)=>`<div style="flex:1;height:${v/72*100}%;border-radius:8px 8px 3px 3px;background:${i===6?'var(--brand)':'#E3D8FF'}"></div>`).join('')}</div><div class="tu-wrap"><span class="tu-chip">📈 +18 % ce mois</span><span class="tu-chip">🏅 Record 10 km</span></div>`},
+ {k:'Duo',img:["11-duo"],h:'Courez à deux',p:['Relie ton compte à celui de ton binôme avec <b>un code</b>.','Choisissez vos jours <b>🤝 Ensemble</b> ou <b>🏃 Solo</b>, voyez les sorties de l\'autre et envoyez-vous des <b>bravos avec un petit mot</b> 🎉'],
+  ill:()=>`<div style="display:flex;justify-content:center;align-items:center;gap:14px;padding:6px 0"><span style="width:58px;height:58px;border-radius:50%;background:#E3D8FF;display:grid;place-items:center;font-size:28px">🏃</span><span style="font-size:28px">❤️</span><span style="width:58px;height:58px;border-radius:50%;background:#FFE5F1;display:grid;place-items:center;font-size:28px">🏃‍♀️</span></div><div class="tu-wrap" style="justify-content:center"><span class="tu-chip on">🤝 Ensemble</span><span class="tu-chip">🏃 Solo</span></div><div class="tu-row" style="justify-content:center;font-weight:700">👏 « Trop fort, bravo ! 💪 »</div>`},
+ {k:'Partage',img:["12-share"],h:'Une belle image pour Strava',p:['Après ta séance, touche <b>📸 Partager ma séance</b> : format <b>post</b> ou <b>story</b>, avec ton tracé ou <b>tes intervalles</b> pour le fractionné.'],
+  ill:()=>`<div style="display:flex;justify-content:center"><div style="width:150px;height:200px;border-radius:18px;background:linear-gradient(160deg,#2A0A8C,#160078 55%,#4B0E8F);padding:14px;display:flex;flex-direction:column;gap:8px;color:#fff"><span style="font-size:9px;font-weight:800;letter-spacing:.1em;color:#87F5F5">FRACTIONNÉ</span><b style="font-family:var(--display);font-style:italic;font-size:15px;line-height:1.1">Pyramide</b><div style="flex:1;display:flex;align-items:flex-end;gap:4px">${[50,70,85,68,95].map((h,i)=>`<div style="flex:${[1,2,3,2,1][i]};height:${h}%;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#F042FF,#7226FF)"></div>`).join('')}</div><b style="font-family:var(--display);font-style:italic;font-size:22px">8,21 <span style="font-size:12px;color:#F042FF">km</span></b></div></div>`},
+ {k:'Profil',img:["13-profile"],h:'Ton profil',p:['Tes <b>allures</b>, ta <b>fréquence cardiaque</b>, ton <b>matériel</b> (chaussures, bâtons), <b>tes courses</b> et la connexion <b>Strava</b>.','Tu retrouves ce tutoriel <b>tout en bas du Profil</b>. Bonne course ! 🏁'],
+  ill:()=>`${[['⏱️','Mes allures'],['❤️','Fréquence cardiaque'],['👟','Mon matériel'],['🏁','Mes courses'],['🔗','Strava'],['📖','Voir le tutoriel']].map(x=>`<div class="tu-row" style="padding:8px 12px"><span style="font-size:18px">${x[0]}</span><b style="flex:1">${x[1]}</b><span style="color:var(--ink-soft)">›</span></div>`).join('')}`}
+];
+let TUS=null;
+function tutoOpen(must,then){document.getElementById('tupop')?.remove();if(document.getElementById('tuto'))return;TUS={i:0,must:!!must,then,dir:1};const el=document.createElement('div');el.id='tuto';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Tutoriel RunForMe');document.body.appendChild(el);
+  let x0=null;el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)tutoGo(dx<0?1:-1)},{passive:true});
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-tu]');if(!b)return;const a=b.dataset.tu;if(a==='next')tutoGo(1);else if(a==='prev')tutoGo(-1);else if(a==='skip'||a==='end')tutoClose()});tutoDraw()}
+function tutoDraw(){const el=document.getElementById('tuto');if(!el||!TUS)return;const i=TUS.i,s=TU[i],last=i===TU.length-1;
+  el.innerHTML=`<div class="tu-top"><div class="tu-dots" aria-label="Page ${i+1} sur ${TU.length}">${TU.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>${TUS.must?'':`<button class="tu-skip" data-tu="skip">Passer</button>`}</div>
+   <div class="tu-body"><div class="tu-slide ${TUS.dir<0?'back':''}" style="display:flex;flex-direction:column;gap:18px">${s.img?`<div class="tu-shots">${s.img.map(n=>`<div class="tu-ph"><img src="media/tuto/${n}.jpg" alt="Capture de l'écran : ${esc(s.h)}" draggable="false"></div>`).join('')}</div>`:`<div class="tu-ill" aria-hidden="true">${s.ill()}</div>`}<div style="display:flex;flex-direction:column;gap:8px"><span class="tu-k">${s.k}</span><h2 class="tu-h">${s.h}</h2><div class="tu-p">${s.p.map(x=>`<span>${x}</span>`).join('')}</div></div></div></div>
+   <div class="tu-nav">${i>0?`<button class="btn s" data-tu="prev" style="flex:0 0 30%">Retour</button>`:''}<button class="btn" data-tu="${last?'end':'next'}">${last?'C\'est parti ! 🚀':'Suivant'}</button></div>`;
+  const b=el.querySelector('.tu-body');if(b)b.scrollTop=0;tutoPan(el)}
+function tutoPan(el){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.querySelectorAll('.tu-ph img').forEach(im=>{const go=()=>{const box=im.parentNode;const d=im.offsetHeight-box.clientHeight;if(d>24){im.style.setProperty('--d',(-d)+'px');im.style.animationDuration=Math.max(5,d/40)+'s';im.classList.add('pan')}};if(im.complete)go();else im.onload=go})}
+function tutoGo(d){if(!TUS)return;const n=TUS.i+d;if(n<0)return;if(n>=TU.length){tutoClose();return}TUS.dir=d;TUS.i=n;tutoDraw()}
+function tutoClose(){const el=document.getElementById('tuto');const then=TUS&&TUS.then;TUS=null;S.tutoSeen=1;save();if(el){el.classList.add('out');setTimeout(()=>el.remove(),250)}if(then)then();else setTimeout(()=>{if(typeof happening==='function')happening()},400)}
+/* Pop-up à l'ouverture de l'app (déjà connecté) */
+function tutoPopup(tries){tries=tries||0;if(S.route!=='app'||S.tutoHide||document.getElementById('tuto')||document.getElementById('tupop'))return;
+  if(document.getElementById('happ')||document.querySelector('.sheet')){if(tries<20)setTimeout(()=>tutoPopup(tries+1),1500);return}
+  const el=document.createElement('div');el.id='tupop';el.setAttribute('role','dialog');el.setAttribute('aria-label','Tutoriel');
+  el.innerHTML=`<div class="card"><span style="font-size:52px">📖</span><b style="font-family:var(--display);font-style:italic;font-weight:800;font-size:24px;line-height:1.1">Voir le tutoriel ?</b><span class="muted small" style="line-height:1.5">Comment créer ton plan, ajouter tes courses, enregistrer tes séances, le Duo… tout en 2 minutes.</span>
+   <button class="btn" id="tp-go">Voir le tutoriel</button><button class="btn s" id="tp-later">Plus tard</button><button class="link" id="tp-hide" style="padding:8px;font-size:13.5px">Ne plus afficher</button></div>`;
+  document.body.appendChild(el);const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),250)};
+  el.querySelector('#tp-go').onclick=()=>{el.remove();tutoOpen(false)};el.querySelector('#tp-later').onclick=close;
+  el.querySelector('#tp-hide').onclick=()=>{S.tutoHide=1;save();close();toast('C\'est noté. Tu retrouves le tutoriel tout en bas du Profil.')};el.addEventListener('click',e=>{if(e.target===el)close()})}
 function shSyncDays(){const pl=S.plan;const ps=DUO.partner&&DUO.partner.share||{};const pn=esc((DUO.partner||{}).first||'Ton binôme');
   const mine=pl.days||[],theirs=ps.days||[];const inter=mine.filter(d=>theirs.includes(d));const pre=(pl.sync&&pl.sync.days)||(inter.length>=2?inter:mine);
   const L=(pl.sync&&pl.sync.longDay)||(pre.includes(pl.longDay)?pl.longDay:pre.includes(ps.longDay)?ps.longDay:pre[pre.length-1]);
@@ -2146,6 +2231,7 @@ function scrProfile(){const p=S.prof;const P=paces(p.vdot);const z=[.5,.6,.7,.8,
   <div class="sec"><h2>Mon terrain</h2></div><div class="card">${terrainPick(p.terrain||'mix','data-terrain')}</div>
   <button class="card h" data-act="nutriguide" style="gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%"><span style="font-size:26px">🍌</span><span style="flex:1"><b>Mes repères nutrition</b><br><span class="muted small">Quoi manger et boire avant, pendant et après</span></span>${sm(ic('chevr'),18)}</button>
   ${medalsCard()}
+  <button class="btn s" data-act="tuto">📖 Voir le tutoriel</button>
   <button class="btn s" data-act="logout" style="color:var(--bad)">Se déconnecter</button><p class="credit">Photos et vidéos : Pexels, libres de droit · free-exercise-db (domaine public)</p>`}
 
 /* =========================================================
@@ -2979,7 +3065,7 @@ const ACT={
     const rp=raceRampCheck();if(!rp)applyRaces();save();closeSheet();render();if(rp)setTimeout(()=>toast(`Paliers avancés pour être prêt·e : ${rampTxt(S.plan)}`),2600);const inPlan=S.plan&&date>=+sod(new Date())&&date<+sod(S.plan.race);toast(inPlan?`${name} ajoutée à ton plan le ${fr(date,{day:'numeric',month:'long'})} 🏁`:`${name} enregistrée`)},
   racedel(t){S.races=(S.races||[]).filter(x=>x.id!==t.dataset.id);applyRaces();save();closeSheet();render();toast('Course supprimée')},
 
-  tosignup(){stash();S.ob={first:'',email:'',age:25,sex:'f',weight:60,height:168,since:'6-24',freq:2,km:15,injuries:[],injuryWhen:null,terrain:'mix',watch:'apple'};S.account=null;go('signup')},
+  tosignup(){if(!document.getElementById('tuto')&&!ACT._tuOk){tutoOpen(true,()=>{ACT._tuOk=1;try{ACT.tosignup()}finally{ACT._tuOk=0}});return}stash();S.ob={first:'',email:'',age:25,sex:'f',weight:60,height:168,since:'6-24',freq:2,km:15,injuries:[],injuryWhen:null,terrain:'mix',watch:'apple'};S.account=null;go('signup')},
   apple(){stash();if(accts().apple){restore('apple');render({top:true});toast('Bon retour !');return}S.ob={first:'',email:'',age:25,sex:'f',weight:60,height:168,since:'6-24',freq:2,km:15,injuries:[],injuryWhen:null,terrain:'mix',watch:'apple'};S.account={email:'Compte Apple',first:'',apple:true};go('signup')},
   signup(t){const f=$('su-first').value.trim();const apple=S.account&&S.account.apple;const em=apple?'':$('su-email').value.trim(),pw=apple?'':$('su-pwd').value;const er=$('su-err');let m='';
     if(!f)m='Indique ton prénom.';else if(!apple&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))m='Cette adresse email n\'est pas valide.';else if(!apple&&pw.length<8)m='Le mot de passe doit faire au moins 8 caractères.';
@@ -3019,6 +3105,7 @@ const ACT={
   shfmt(t){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));SHR.fmt=t.dataset.v;SHR.blob=null;$('sh-prev').innerHTML='<span class="small" style="color:#fff">Création de l\'image…</span>';shareRender()},
   shmode(t){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));SHR.mode=t.dataset.v;SHR.blob=null;$('sh-prev').innerHTML='<span class="small" style="color:#fff">Création de l\'image…</span>';shareRender()},
   shsegs(){const r=SHR&&shareData(SHR.runId,SHR.sid).r;if(!r)return;closeSheet();setTimeout(()=>editRun(r.id,'segs'),200)},
+  tuto(){tutoOpen(false)},
   shgo(){shareGo()},
   debrief(t){sheet(shDebrief(t.dataset.run||null,t.dataset.sid||null));setTimeout(cbPlay,60)},
   cbskip(){cbSkip()},
@@ -3230,7 +3317,7 @@ $('scroll').addEventListener('scroll',onScroll,{passive:true});
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.exc'))return;const v=d.querySelector('video');if(!v)return;if(d.open){v.play().catch(()=>{})}else v.pause()},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
 
-load();if(S.route==='app')markMissed();render({top:true});cloudInit();
+load();if(S.route==='app')markMissed();render({top:true});cloudInit();setTimeout(()=>tutoPopup(),1200);
 </script>
 </body>
 </html>
