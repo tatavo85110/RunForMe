@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261227095636">
+<meta name="rfm-v" content="20261229202704">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -2699,6 +2699,26 @@ function raceRampCheck(){const pl=S.plan;if(!pl||!pl.ramp||!pl.ramp.starts||!pl.
   const big=racesList().filter(e=>e.date>Date.now()&&e.date<pl.race&&(+e.km||0)+(+e.dp||0)/100>=15)[0];if(!big)return false;
   const full=Math.max(...pl.ramp.starts.map(x=>x.t));if(full<=+big.date-6*7*DAY)return false;
   const k=rampNow(pl);try{return regenPlan({ramp:{from:k,order:pl.ramp.order.slice()}})&&!!S.plan.ramp}catch(e){return false}}
+/* Objectif modifiable (trail / ultra) : distance et D+ ; la date reste celle du plan */
+const goalEditable=pl=>!!pl&&(pl.goal==='trail'||pl.goal==='ultra');
+let GOALQ=null;
+function goalAsk(g){const pl=S.plan;g.km=Math.round(g.km*10)/10;g.dp=Math.max(0,Math.round(g.dp||0));g.race=g.ds?+new Date(g.ds+'T12:00'):pl.race;
+  const moved=+sod(g.race)!==+sod(pl.race);if(moved&&+sod(g.race)<+sod(new Date())+21*DAY){toast('Choisis une date dans au moins 3 semaines.','bad');return}
+  GOALQ=g;const same=+pl.tkm===g.km&&(+pl.tdp||0)===g.dp&&!moved;
+  if(same){ACT.goalok();return}
+  let np=null,np0=null;try{np=genPlan(planInput({...pl,tkm:g.km,tdp:g.dp,race:g.race}));np0=genPlan(planInput(pl))}catch(e){}
+  const after=moved?racesList().filter(r=>r.id!==g.dupId&&+sod(r.date)>=+sod(g.race)&&+sod(r.date)!==+sod(pl.race)):[];
+  const v=(S.prof&&S.prof.vdot)||40,E=rngOf(v,360).E;const longMax=p=>Math.max(0,...p.sessions.filter(x=>x.type==='long'&&x.s).map(x=>est(x.s,E).t||0));const volMax=p=>Math.max(0,...(p.vols||[]));
+  const fH=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
+  const line=(l,a,b)=>a===b?'':`<div class="h" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${l}</span><b>${a} → ${b}</b></div>`;
+  const rows=np?[moved?line('Date',fr(pl.race,{day:'numeric',month:'short',year:'numeric'}),fr(g.race,{day:'numeric',month:'short',year:'numeric'})):'',line('Distance',`${f1(+pl.tkm)} km`,`${f1(g.km)} km`),line('Dénivelé +',`${+pl.tdp||0} m`,`${g.dp} m`),
+    np0&&volMax(np0)&&volMax(np)?line('Semaine la plus chargée',`${Math.round(volMax(np0))} km`,`${Math.round(volMax(np))} km`):'',
+    np0&&longMax(np0)&&longMax(np)?line('Plus longue sortie',fH(longMax(np0)),fH(longMax(np))):''].join(''):'';
+  sheet(`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Mettre à jour mon objectif"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">🎯 Mettre à jour ton objectif ?</b>
+    <span class="muted small">${esc(g.name)} est ta course objectif. Ton plan va être recalculé avec ces nouveaux chiffres :</span><div>${rows}</div>${moved&&np?`<span class="muted small">Ton plan passera à <b>${np.weeks} semaines</b> de préparation.</span>`:''}
+    ${after.length?`<div class="card h" style="gap:10px;padding:10px 12px;background:#FFF4E5;border-color:#FFD9A8"><span style="font-size:20px">⚠️</span><span class="small">${after.map(r=>esc(r.name)).join(', ')} ${after.length>1?'tombent':'tombe'} après ta nouvelle date d'objectif : ${after.length>1?'elles ne seront plus':'elle ne sera plus'} dans ton plan.</span></div>`:''}
+    <span class="muted small">Tes séances déjà faites, celles d'aujourd'hui et celles que tu as décalées ne bougent pas.${after.length?'':' Tes autres courses restent dans le plan.'}</span>
+    <button class="btn" data-act="goalok">Recalculer mon plan</button><button class="link" data-close style="align-self:center;padding:6px">Annuler</button></div></div>`)}
 function racesList(){return(S.races||[]).slice().sort((a,b)=>a.date-b.date)}
 function unRaces(pl){if(!pl)return;pl.sessions=pl.sessions.filter(x=>!x.xr&&!(x.xc&&x.status==='planned'));
   if(pl.xstash&&pl.xstash.length){pl.sessions=pl.sessions.concat(pl.xstash)}pl.xstash=[];
@@ -2784,19 +2804,19 @@ function racesCard(){const L=racesList();const today=+sod(new Date());const pl=S
     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b style="overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25">${esc(r.name)}</b><span class="muted small">${r.surface==='trail'?'Trail':'Route'} · ${f1(+r.km)} km${r.dp?` · ${r.dp} m D+`:''}</span></div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">${past?'<span class="chip">Passée</span>':`<button class="chip ${ins?'ok':'warn'}" style="border:0;cursor:pointer" data-act="racetog" data-id="${r.id}" aria-label="Changer le statut">${ins?'✓ Inscrit·e':'À m\'inscrire'}</button>`}
       <div style="display:flex;gap:6px"><button class="circle rbtn" data-act="raceedit" data-id="${r.id}" aria-label="Modifier ${esc(r.name)}">${sm(ic('edit'),16)}</button><button class="circle rbtn del" data-act="raceask" data-id="${r.id}" aria-label="Supprimer ${esc(r.name)}">${sm(ic('trash'),16)}</button></div></div></div>`};
-  const goal=pl&&pl.goal!=='free'?`<div class="srow" style="padding:10px 12px;gap:12px;background:var(--pink)"><div style="width:46px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic;font-size:20px">${new Date(pl.race).getDate()}</b><div class="muted small">${fr(pl.race,{month:'short'}).replace('.','')} ${String(new Date(pl.race).getFullYear()).slice(2)}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>${esc(pl.name||goalOf(pl).L)}</b><span class="muted small">${esc(goalOf(pl).L)}</span></div><span class="chip c">🎯 Objectif</span></div>`:'';
+  const goal=pl&&pl.goal!=='free'?`<div class="srow" style="padding:10px 12px;gap:12px;background:var(--pink)"><div style="width:46px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic;font-size:20px">${new Date(pl.race).getDate()}</b><div class="muted small">${fr(pl.race,{month:'short'}).replace('.','')} ${String(new Date(pl.race).getFullYear()).slice(2)}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>${esc(pl.name||goalOf(pl).L)}</b><span class="muted small">${esc(goalOf(pl).L)}</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="chip c">🎯 Objectif</span>${goalEditable(pl)?`<button class="circle rbtn" data-act="raceedit" data-id="__goal" aria-label="Modifier mon objectif">${sm(ic('edit'),16)}</button>`:''}</div></div>`:'';
   return`<div class="card v" style="gap:8px">${goal}${L.map(row).join('')||(goal?'':'')}${L.length?'':`<span class="muted small">Ajoute les courses où tu es inscrit·e et celles qui te tentent. Elles apparaissent dans ton plan à la bonne date, et les séances autour s'adaptent (rien de dur la veille, récupération après).</span>`}
    <button class="btn s" data-act="raceadd">+ Ajouter une course</button></div>`}
-function shRace(id){const r=(S.races||[]).find(x=>x.id===id)||{name:'',date:null,km:'',dp:'',surface:'trail',status:'envie'};const iso=r.date?new Date(r.date+12*3600000).toISOString().slice(0,10):'';
+function shRace(id){const pl=S.plan,isG=id==='__goal'&&pl;const r=isG?{name:pl.name||goalOf(pl).L,date:+sod(pl.race),km:pl.tkm||goalOf(pl).km,dp:pl.tdp||0,surface:'trail',status:'inscrit'}:(S.races||[]).find(x=>x.id===id)||{name:'',date:null,km:'',dp:'',surface:'trail',status:'envie'};const iso=r.date?new Date(r.date+12*3600000).toISOString().slice(0,10):'';
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="${id?'Modifier la course':'Ajouter une course'}"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">${id?'Modifier la course':'Ajouter une course'}</b>
    <div class="field"><label for="rc-name">Nom de la course</label><input class="inp" id="rc-name" value="${esc(r.name)}" placeholder="Ex. Trail le Champ du Loup" autocomplete="off"></div>
-   <div class="field"><label for="rc-date">Date</label><input class="inp" id="rc-date" type="date" value="${iso}"></div>
+   <div class="field"><label for="rc-date">Date</label><input class="inp" id="rc-date" type="date" value="${iso}"></div>${isG?'<span class="muted small">🎯 C\'est ton objectif : si tu changes la date, la distance ou le D+, ton plan est recalculé (l\'app te montre d\'abord ce qui change).</span>':''}
    <div class="h" style="gap:10px"><div class="field" style="flex:1"><label for="rc-km">Distance (km)</label><input class="inp" id="rc-km" type="number" inputmode="decimal" min="1" step="0.1" value="${r.km}"></div><div class="field" style="flex:1"><label for="rc-dp">Dénivelé + (m)</label><input class="inp" id="rc-dp" type="number" inputmode="numeric" min="0" step="10" value="${r.dp||''}" placeholder="facultatif"></div></div>
    <span class="flabel">Terrain</span><div class="seg" id="rc-sf">${[['trail','Trail'],['route','Route']].map(x=>`<button class="${r.surface===x[0]?'on':''}" data-act="rcseg" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
    <span class="flabel">Inscription</span><div class="seg" id="rc-st">${[['inscrit','Je suis inscrit·e'],['envie','Pas encore inscrit·e']].map(x=>`<button class="${r.status===x[0]?'on':''}" data-act="rcseg" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-   <span class="muted small">La course s'ajoute à ton plan à cette date. La veille et les jours d'après sont allégés automatiquement.</span>
+   ${isG?'':`<span class="muted small">La course s'ajoute à ton plan à cette date. La veille et les jours d'après sont allégés automatiquement.</span>`}
    <button class="btn" data-act="racesave" data-id="${id||''}">Enregistrer</button>
-   ${id?`<button class="link" data-act="racedel" data-id="${id}" style="align-self:center;padding:6px;color:var(--bad)">Supprimer cette course</button>`:''}</div></div>`}
+   ${id&&!isG?`<button class="link" data-act="racedel" data-id="${id}" style="align-self:center;padding:6px;color:var(--bad)">Supprimer cette course</button>`:''}</div></div>`}
 
 /* Décaler une séance : calendrier de 10 jours, les jours déjà pris sont affichés */
 function shMove(id){const s=S.plan.sessions.find(x=>x.id===id);const pl=S.plan;const today=+sod(new Date());const day0=+sod(s.date);
@@ -3062,9 +3082,14 @@ const ACT={
   racesave(t){const name=$('rc-name').value.trim(),ds=$('rc-date').value,km=parseFloat(String($('rc-km').value).replace(',','.')),dp=parseInt($('rc-dp').value)||0;
     const sf=(document.querySelector('#rc-sf .on')||{}).dataset,st=(document.querySelector('#rc-st .on')||{}).dataset;
     if(!name){toast('Donne un nom à la course','bad');return}if(!ds){toast('Choisis la date de la course','bad');return}if(!(km>0)){toast('Indique la distance en km','bad');return}
-    const date=+sod(new Date(ds+'T12:00'));S.races=S.races||[];let r=S.races.find(x=>x.id===t.dataset.id);
+    if(t.dataset.id==='__goal'){goalAsk({name,km,dp,ds,dupId:null});return}
+    const date0=+sod(new Date(ds+'T12:00'));if(S.plan&&goalEditable(S.plan)&&date0===+sod(S.plan.race)&&Date.now()<+sod(S.plan.race)){goalAsk({name,km,dp,ds,dupId:t.dataset.id||null});return}
+    const date=date0;S.races=S.races||[];let r=S.races.find(x=>x.id===t.dataset.id);
     if(!r){r={id:Math.random().toString(36).slice(2,9)};S.races.push(r)}Object.assign(r,{name,date,km,dp,surface:sf?sf.v:'trail',status:st?st.v:'envie'});
     const rp=raceRampCheck();if(!rp)applyRaces();save();closeSheet();render();if(rp)setTimeout(()=>toast(`Paliers avancés pour être prêt·e : ${rampTxt(S.plan)}`),2600);const inPlan=S.plan&&date>=+sod(new Date())&&date<+sod(S.plan.race);toast(inPlan?`${name} ajoutée à ton plan le ${fr(date,{day:'numeric',month:'long'})} 🏁`:`${name} enregistrée`)},
+  goalok(){const g=GOALQ;if(!g||!S.plan)return;const pl=S.plan;const old=+sod(pl.race);const moved=+sod(g.race)!==old;const same=+pl.tkm===g.km&&(+pl.tdp||0)===g.dp&&!moved;pl.name=g.name;
+    if(!same){pl.tkm=g.km;pl.tdp=g.dp;if(moved)pl.race=g.race;try{regenPlan()}catch(e){console.error(e)}}
+    S.races=(S.races||[]).filter(x=>x.id!==g.dupId&&+sod(x.date)!==old&&+sod(x.date)!==+sod(pl.race));GOALQ=null;save();closeSheet();render();toast(same?'Objectif mis à jour 🎯':`Plan recalculé : ${fkm(g.km*1000,g.km%1?1:0)} km${g.dp?', '+g.dp+' m D+':''}${moved?', le '+fr(g.race,{day:'numeric',month:'long'}):''} 🎯`)},
   racedel(t){S.races=(S.races||[]).filter(x=>x.id!==t.dataset.id);applyRaces();save();closeSheet();render();toast('Course supprimée')},
 
   tosignup(){if(!document.getElementById('tuto')&&!ACT._tuOk){tutoOpen(true,()=>{ACT._tuOk=1;try{ACT.tosignup()}finally{ACT._tuOk=0}});return}stash();S.ob={first:'',email:'',age:25,sex:'f',weight:60,height:168,since:'6-24',freq:2,km:15,injuries:[],injuryWhen:null,terrain:'mix',watch:'apple'};S.account=null;go('signup')},
