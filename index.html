@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261229202704">
+<meta name="rfm-v" content="20261229203115">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -2136,6 +2136,7 @@ function shEditPlan(){const pl=S.plan;const sy=!!pl.sync;const days=sy?pl.sync.d
   const nAll=days.length+(sy?(pl.soloDays||[]).filter(d=>!days.includes(d)).length:0);const curFrom=(pl.ramp&&rampNow(pl,Date.now()))||nAll;const pn=esc((DUO.partner||{}).first||'ton binôme');
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Modifier mon plan" style="max-height:90vh;overflow:auto"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">⚙️ Modifier mon plan</b>
    <span class="muted small" style="margin-top:-6px">${Date.now()>=+sod(pl.race)?`Ton objectif est passé : seules tes séances de récupération sont recalculées. Pour la suite, crée ton prochain plan.`:`Le plan est recalculé à partir d'aujourd'hui. Tes séances déjà faites ne bougent pas.`}</span>
+   ${goalEditable(pl)&&Date.now()<+sod(pl.race)?`<span class="flabel">🎯 Mon objectif</span><button class="srow" style="padding:10px 12px;gap:12px;background:var(--pink);border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-act="raceedit" data-id="__goal"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>${esc(pl.name||goalOf(pl).L)}</b><span class="muted small">${fr(pl.race,{day:'numeric',month:'long',year:'numeric'})} · ${f1(+pl.tkm||goalOf(pl).km)} km${pl.tdp?' · '+pl.tdp+' m D+':''}</span></div><span class="circle rbtn" aria-hidden="true">${sm(ic('edit'),16)}</span></button><span class="muted small" style="margin-top:-4px">Date, distance ou D+ qui changent ? Touche ton objectif : l'app te montre ce qui change avant de recalculer.</span>`:''}
    <span class="flabel">Jours de course</span>${sy?`<span class="small">Vos jours sont communs avec ${pn} : ${days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')}.</span><button class="btn s" data-act="syncdays">Changer nos jours ensemble</button>
    <span class="flabel">🏃 Mes jours en plus (en solo)</span><div class="wdpick" id="ep-solo">${WD.map(([d,n])=>`<button class="${(pl.soloDays||[]).includes(d)&&!days.includes(d)?'on':''}" data-act="sdsolo" data-v="${d}" ${days.includes(d)?'disabled':''}><b>${n}</b></button>`).join('')}</div>`
    :`<div class="wdpick" id="ep-days">${WD.map(([d,n])=>`<button class="${days.includes(d)?'on':''}" data-act="epday" data-v="${d}"><b>${n}</b></button>`).join('')}</div>
