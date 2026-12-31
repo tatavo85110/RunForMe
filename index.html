@@ -1238,7 +1238,7 @@ function debrief(r,s,adapt){const P=S.prof,pos=[],imp=[];const t=s?s.type:'easy'
   const since=Date.now()-14*DAY;const due=S.plan?S.plan.sessions.filter(x=>x.date>=since&&x.date<=Date.now()&&x.type!=='race'):[];const done=due.filter(x=>x.status==='completed').length;
   if(due.length>=3&&done/due.length>=.8)pos.push(`Belle régularité : ${done} séances faites sur ${due.length} ces 2 dernières semaines. C'est ce qui fait progresser.`);
   else if(due.length>=3&&done/due.length<.6)imp.push(`${done} séances sur ${due.length} ces 2 dernières semaines : si c'est trop chargé, réduis les jours dans « Modifier mon plan » plutôt que de sauter des séances.`);
-  else pos.push('Séance faite et notée : chaque retour aide le plan à s\'adapter à toi.');
+  else pos.push(rpe?'Séance faite et notée : chaque retour aide le plan à s\'adapter à toi.':'Séance faite : note ton ressenti pour que le plan s\'adapte à toi.');
   // volume
   if(plan&&r&&r.dist&&plan.d){const k=r.dist/plan.d;if(k>=.9&&k<=1.2)pos.push(`Volume respecté : ${fkm(r.dist)} km pour ${fkm(plan.d)} km prévus.`);else if(k<.8)imp.push(`Tu as fait ${Math.round(k*100)} % de la distance prévue. Si c'était trop long, dis-le avec ton ressenti : le plan s'ajuste plutôt que de te pousser à bout.`);else if(k>1.25&&easy)imp.push(`Tu as couru ${Math.round((k-1)*100)} % de plus que prévu. Mieux vaut s'en tenir au plan : le volume en trop se paie souvent en fatigue ou en blessure.`)}
   // effort ressenti par rapport au prévu
@@ -1481,7 +1481,7 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
   if(s.status!=='completed'){h+=`<div class="v" style="gap:10px">`;
     if(s.type!=='renfo')h+=`<button class="btn" data-copyw="${s.id}">${sm(ic('watch','#fff'))} Créer la séance sur ma montre</button><span class="muted small" style="text-align:center;margin-top:-4px">Le site ne peut pas l'envoyer directement sur la montre : on te montre comment la recréer, étape par étape.</span>`;
     h+=`<div class="pair"><button class="btn yes" data-check="${s.id}">${sm(ic('check','#fff'))} Je l'ai faite</button><button class="btn no2" data-notdone="${s.id}">✕ Pas faite</button></div><div class="pair">${s.xr?`<button class="btn s" data-tab="profile">${sm(ic('flag'),17)} Mes courses</button>`:`<button class="btn s" data-move="${s.id}">${sm(ic('move'),17)} Décaler</button>`}<button class="btn s" data-skip="${s.id}">Passer</button></div>${QUAL.includes(s.type)&&s.type!=='race'?`<button class="btn s" data-easy="${s.id}">${sm(ic('leaf'),17)} Transformer en footing facile</button>`:''}${['easy','recovery','long','tempo','intervals','fartlek','hills'].includes(s.type)?`<button class="btn s" data-cross="${s.id}">${sm(ic('wave'),17)} Remplacer par vélo ou rameur</button>`:''}</div>`}
-  else h+=`${s.rpe||S.runs.some(x=>x.sid===s.id&&x.rpe)?`<button class="btn" data-act="debrief" data-sid="${s.id}">🧠 Débrief du coach</button>`:''}<button class="btn s" data-act="share" data-sid="${s.id}">📸 Partager ma séance</button>${(()=>{const rr=S.runs.find(x=>x.sid===s.id);return rr?`<button class="btn s" data-re="${rr.id}:stats">✏️ Modifier temps, distance, cardio</button>`:''})()}<button class="btn s" data-check="${s.id}">Annuler « faite »</button>`;
+  else h+=`<button class="btn" data-act="debrief" data-sid="${s.id}">🧠 Débrief du coach</button><button class="btn s" data-act="share" data-sid="${s.id}">📸 Partager ma séance</button>${(()=>{const rr=S.runs.find(x=>x.sid===s.id);return rr?`<button class="btn s" data-re="${rr.id}:stats">✏️ Modifier temps, distance, cardio</button>`:''})()}<button class="btn s" data-check="${s.id}">Annuler « faite »</button>`;
   return h}
 
 /* =========================================================
@@ -1635,7 +1635,7 @@ function scrRun(id){const r=S.runs.find(x=>x.id===id);if(!r){S.view=null;return 
   ${s&&s.type!=='renfo'&&r.dist?`<div class="card v" style="gap:8px"><div class="h"><b style="flex:1">Par rapport au plan</b><span class="chip g">${Math.round(r.dist/sEst(s).d*100)} % du volume</span></div><span class="muted small">${esc(s.title)}</span></div>`:''}
   <div class="card h" style="gap:12px">${badge('smile','#FF9F1C',40)}<div style="flex:1"><b>${r.rpe?`Ressenti : ${r.rpe}/10`:"Comment c'était ?"}</b><div class="muted small">${r.rpe?(r.pain?'Douleur signalée':(r.note?esc(r.note):'Merci pour ton retour')):'Ton ressenti adapte le plan'}</div></div><button class="btn sm s" data-fb="${r.id}">${r.rpe?'Modifier':'Noter'}</button></div>
   <button class="btn" data-act="share" data-run="${r.id}">📸 Partager ma séance (Strava, Instagram)</button>
-  ${r.rpe?`<button class="card h" data-act="debrief" data-run="${r.id}" style="gap:12px;width:100%;text-align:left;cursor:pointer"><span style="font-size:26px">🧠</span><div style="flex:1"><b>Débrief du coach</b><div class="muted small">Points positifs et axes d'amélioration</div></div>${ic('chevr')}</button>`:''}
+  <button class="card h" data-act="debrief" data-run="${r.id}" style="gap:12px;width:100%;text-align:left;cursor:pointer"><span style="font-size:26px">🧠</span><div style="flex:1"><b>Débrief du coach</b><div class="muted small">Points positifs et axes d'amélioration</div></div>${ic('chevr')}</button>
   ${shoeRunCard(r)}
   ${segCard(r)||(r.sid&&segsOf(S.plan&&S.plan.sessions.find(x=>x.id===r.sid)).length>1?noData('Ta séance, segment par segment',r.id,'segs'):'')}
   ${H.length>1?`<div class="card v" style="gap:10px"><div class="row2"><b>Fréquence cardiaque</b>${edBtn(r.id,'file')}</div>${hrChart(H,140,true)}<div class="zbar">${zs.map((v,i)=>`<i style="width:${v/tot*100}%;background:${zc[i]}"></i>`).join('')}</div><div class="legend">${zs.map((v,i)=>`<span><i style="background:${zc[i]}"></i>Z${i+1} ${Math.round(v/tot*100)} %</span>`).join('')}</div></div>`:noData('Courbe de fréquence cardiaque',r.id,'file')}`}
@@ -2895,7 +2895,7 @@ function rpeEffect(v,s){const t=s&&s.type;const q=t&&QUAL.includes(t)&&t!=='race
    <li><b>9 ou 10 sur n'importe quelle séance</b> : tes allures baissent un peu.</li>
    <li><b>Douleur cochée</b> : les séances intenses des 4 prochains jours deviennent des footings.</li>
    <li>Tes temps réels comptent aussi : après plusieurs séances de qualité plus rapides que prévu et pas trop dures, tes allures sont relevées.</li></ul></details>`}
-function shFeedback(runId,sid){const r=runId&&S.runs.find(x=>x.id===runId);const s=sid&&S.plan.sessions.find(x=>x.id===sid);const sess=s||(r&&r.sid&&S.plan?S.plan.sessions.find(x=>x.id===r.sid):null);const v=(r&&r.rpe)||5;const title=r?runTitle(r):s.title;const pain=!!(r&&r.pain);
+function shFeedback(runId,sid,deb){const r=runId&&S.runs.find(x=>x.id===runId);const s=sid&&S.plan.sessions.find(x=>x.id===sid);const sess=s||(r&&r.sid&&S.plan?S.plan.sessions.find(x=>x.id===r.sid):null);const v=(r&&r.rpe)||5;const title=r?runTitle(r):s.title;const pain=!!(r&&r.pain);
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Ressenti"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Comment s'est passée ta séance ?</b>
    <div class="card tight"><b>${esc(title)}</b>${r?`<div class="muted small">${fkm(r.dist)} km · ${fdur(r.dur)} · ${fp(r.dur/r.dist*1000)} /km</div>`:''}</div>
    <div class="card v" style="gap:12px"><div class="row2"><b>Effort ressenti</b><b class="num" id="rpe-v" style="font-size:22px;color:${effCol(v)}">${v}/10</b></div><input type="range" id="rpe" min="1" max="10" value="${v}" aria-label="Effort ressenti sur 10">
@@ -2905,7 +2905,7 @@ function shFeedback(runId,sid){const r=runId&&S.runs.find(x=>x.id===runId);const
     <div class="row2"><span>J'ai ressenti une douleur</span><button class="check ${pain?'on':''}" data-act="togpain" id="pain" aria-pressed="${pain}" aria-label="Douleur" style="${pain?'background:var(--bad);border-color:var(--bad)':''}">${ic('check')}</button></div>
     <input class="inp" id="fb-note" placeholder="Une note ? (sensations, météo, sommeil…)" value="${esc(r&&r.note||'')}"></div>
    <span class="muted small">Ton ressenti et tes allures servent à ajuster la suite du plan.</span>
-   <button class="btn" data-act="savefb" data-run="${runId||''}" data-sid="${sid||''}">Enregistrer</button>${s&&s.type!=='renfo'&&!S.runs.some(x=>x.sid===s.id)?`<button class="btn s" data-act="savefbadd" data-sid="${s.id}">Enregistrer et ajouter mes données (temps, distance, cardio)</button>`:''}<button class="link" data-close style="align-self:center;padding:6px">Plus tard</button></div></div>`}
+   <button class="btn" data-act="savefb" data-run="${runId||''}" data-sid="${sid||''}">Enregistrer</button>${s&&s.type!=='renfo'&&!S.runs.some(x=>x.sid===s.id)?`<button class="btn s" data-act="savefbadd" data-sid="${s.id}">Enregistrer et ajouter mes données (temps, distance, cardio)</button>`:''}${deb?`<button class="link" data-act="debrief" data-nofb="1" data-run="${runId||''}" data-sid="${sid||''}" style="align-self:center;padding:6px">Voir le débrief sans noter</button>`:'<button class="link" data-close style="align-self:center;padding:6px">Plus tard</button>'}</div></div>`}
 function shWeekly(w){const q=[['fatigue','Fatigue générale',['Aucune','Légère','Moyenne','Forte','Épuisé·e']],['sommeil','Sommeil',['Très mauvais','Mauvais','Moyen','Bon','Excellent']],['motivation','Motivation',['Aucune','Faible','Moyenne','Bonne','À fond']]];
   const st=S.wtmp||(S.wtmp={fatigue:1,sommeil:3,motivation:3,douleur:false});
   const ss=sessionsWeek(w);const done=ss.filter(s=>s.status==='completed').length;
@@ -3141,7 +3141,10 @@ const ACT={
   shsegs(){const r=SHR&&shareData(SHR.runId,SHR.sid).r;if(!r)return;closeSheet();setTimeout(()=>editRun(r.id,'segs'),200)},
   tuto(){tutoOpen(false)},
   shgo(){shareGo()},
-  debrief(t){sheet(shDebrief(t.dataset.run||null,t.dataset.sid||null));setTimeout(cbPlay,60)},
+  // Sans ressenti (sortie importée de Strava, par exemple), on le demande d'abord : l'enregistrer ouvre le débrief
+  debrief(t){const d=t.dataset,r=S.runs.find(x=>d.run?x.id===d.run:x.sid===d.sid),s=S.plan&&S.plan.sessions.find(x=>x.id===(d.sid||(r&&r.sid)));
+    if(!d.nofb&&!((r&&r.rpe)||(s&&s.rpe))){sheet(shFeedback(r?r.id:null,s?s.id:null,true));return}
+    sheet(shDebrief(t.dataset.run||null,t.dataset.sid||null));setTimeout(cbPlay,60)},
   cbskip(){cbSkip()},
   cheermsg(t){const c=((((DUO.partner||{}).share||{}).cheerMsgs)||{})[t.dataset.id];if(c)toast(`${esc((DUO.partner||{}).first||"Ton binôme")} : « ${esc(c.m)} »`)},
   chemoji(t){const a=$('ch-msg');if(!a)return;if([...a.value].length+[...t.dataset.v].length>140)return;const p=a.selectionStart??a.value.length;a.value=a.value.slice(0,p)+t.dataset.v+a.value.slice(a.selectionEnd??p);chCount()},
