@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20270102195731">
+<meta name="rfm-v" content="20270102201103">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -263,6 +263,17 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 .readout .rv{font-family:var(--display);font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
 .readout .rv small{font-size:14px;color:var(--ink-soft);font-weight:500}
 .readout .rl{font-size:12px;color:var(--ink-soft);font-weight:600}
+.why>summary{position:absolute;top:8px;right:8px;width:40px;height:40px;display:grid;place-items:center;list-style:none;cursor:pointer;font-weight:800;font-size:14px;color:var(--violet)}
+.why>summary::-webkit-details-marker{display:none}
+.why>summary::before{content:'';position:absolute;inset:6px;border-radius:50%;background:#F1E8FF;z-index:-1}
+.why[open]>summary{color:#fff}.why[open]>summary::before{background:var(--violet)}
+.why>div{font-size:13px;line-height:1.5;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:10px}
+.card:has(>.why){position:relative;isolation:isolate}
+.card:has(>.why)>:first-child{padding-right:36px}
+.pmenu{gap:14px;align-items:center;cursor:pointer;text-align:left;width:100%;color:var(--ink);font:inherit}
+.pmenu>span:nth-child(2){display:flex;flex-direction:column;gap:3px}.pmenu b{font-size:17px}
+.pico{width:46px;height:46px;border-radius:14px;background:#F1E8FF;display:grid;place-items:center;font-size:23px;flex:none}
+.hmin{display:flex;justify-content:center;gap:26px}.hmin .link{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px;font-size:14px}
 .explain{font-size:12.5px;line-height:1.45;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:10px}
 .explain b{color:var(--ink)}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink-soft)}
@@ -558,6 +569,16 @@ const vdotFrom=(d,s)=>{const t=s/60;return vo2(d/t)/pmx(t)};
 const vel=o=>{const a=0.000104,b=0.182258,c=-4.6-o;return(-b+Math.sqrt(b*b-4*a*c))/(2*a)};
 const paceF=(f,V)=>60000/vel(f*V);
 const predict=(d,V)=>{let lo=d/8,hi=d/0.8;for(let i=0;i<70;i++){const m=(lo+hi)/2;if(vdotFrom(d,m)>V)lo=m;else hi=m}return(lo+hi)/2};
+/* Temps estimé en trail, marche et ravitos compris : 1 km + 100 m de D+ = 1 km-effort, +8 % pour le terrain.
+   Jusqu'à un marathon d'effort : même méthode que sur route ; au-delà on ralentit de plus en plus (fatigue, marche, pauses). */
+const trailTime=(km,dp,V)=>{const E=(km+(dp||0)/100)*1080;const M=42195;return E<=M?predict(E,V):predict(M,V)*Math.pow(E/M,1.13)};
+// temps estimé sur l'objectif G avec la forme V, et l'inverse (forme nécessaire pour un temps)
+const predG=(G,V)=>G.trail?trailTime(G.km,G.dp,V):predict(G.m,V);
+const vdotForG=(G,t)=>{if(!G.trail)return vdotFrom(G.m,t);let lo=15,hi=95;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(predG(G,m)>t)lo=m;else hi=m}return(lo+hi)/2};
+// un ultra ne se prédit pas à la seconde : au-delà de 3 h en trail, on arrondit à 5 min
+const fgoal=(G,t)=>G.trail&&t>=3*3600?'≈ '+fh(Math.round(t/300)*300):fdur(t);
+// allure objectif par km réel (en trail, goalPace est par km-effort)
+const gpKm=(G,gp)=>G.trail?gp*G.m/1000/G.km:gp;
 const vdotFromEasy=p=>{let lo=15,hi=85;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(paceF(.78,m)>p)lo=m;else hi=m}return(lo+hi)/2};
 const paces=V=>({E:[paceF(.72,V),paceF(.62,V)],M:predict(42195,V)/42.195,H:predict(21097.5,V)/21.0975,T10:predict(10000,V)/10,T5:predict(5000,V)/5,T:paceF(.88,V),I:paceF(.975,V),R:paceF(1.06,V)});
 const fp=s=>{s=Math.round(s);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -686,11 +707,11 @@ function genPlan(inp){
   const ph=w=>{if(w<pre)return'prep';const m=w-pre;const r=m<base?'base':m<base+build?'build':m<rem?'peak':'taper';return G.free&&r==='peak'?'build':r};
   // progression d'allure : de la forme actuelle vers l'objectif, plafonnée à un gain réaliste
   const PW=inp.pastWeeks||0;/* semaines déjà passées (recalcul) */const gain=goalGain(inp.level,n-PW);
-  const targetV=inp.target>0?vdotFrom(G.m,inp.target):(inp.goalMode==='improve'||(G.free&&G.fg==='vitesse'))?inp.vdot+gain*.6:inp.vdot;
+  const targetV=inp.target>0?vdotForG(G,inp.target):(inp.goalMode==='improve'||(G.free&&G.fg==='vitesse'))?inp.vdot+gain*.6:inp.vdot;
   const deltaV=Math.max(0,Math.min(targetV-inp.vdot,gain));
   const vAt=w=>inp.vdot+deltaV*Math.min(1,Math.max(0,w-PW)/Math.max(1,remT-1-PW));
   const finalV=inp.vdot+deltaV;
-  const goalPace=inp.target>0?Math.max(inp.target/G.m*1000,predict(G.m,finalV)/G.m*1000):predict(G.m,finalV)/G.m*1000;
+  const goalPace=inp.target>0?Math.max(inp.target/G.m*1000,predG(G,finalV)/G.m*1000):predG(G,finalV)/G.m*1000;
   const mode=inp.injured?'cautious':inp.mode;
   const growth={cautious:.07,standard:.10,ambitious:.12}[mode],pm_={cautious:.9,standard:1,ambitious:1.12}[mode];
   const SOLO=inp.sync?(inp.soloDays||[]).filter(d=>!inp.sync.days.includes(d)).slice(0,Math.max(0,MAXRUN-inp.sync.days.length)):[];const daysMax=(inp.sync?inp.sync.days.length+SOLO.length:inp.days.length);let days=daysMax;const RP=inp.ramp||null;
@@ -755,7 +776,7 @@ function genPlan(inp){
     const ws=mon(new Date(+first+w*7*DAY+DAY/2)),p=ph(w),vol=vols[w];
     if(RS){const k=kAt(+ws);if(k!==days||w===0){days=k;setDays(order.slice(0,k))}}
     const P=paces(mode==='cautious'?vAt(w)-1:vAt(w));
-    const rng=rngOf(mode==='cautious'?vAt(w)-1:vAt(w),goalPace);
+    const rng=rngOf(mode==='cautious'?vAt(w)-1:vAt(w),gpKm(G,goalPace));
     const st=(kind,goal,z,note)=>({kind,goal,z,pace:z?rng[z]:null,note});
     const wu={kind:'warmup',goal:{t:inp.wu*60},z:'E',pace:rng.E},cd={kind:'cooldown',goal:{t:inp.cd*60},z:'E',pace:rng.E};
     const K=km=>fkm(km*1000,km%1?1:0);
@@ -773,7 +794,7 @@ function genPlan(inp){
       chosen.map(x=>dt(ws,x)).filter(d=>sod(d)<sod(op)).slice(0,Math.max(0,days-2)).forEach(d=>easyRun(d,Math.min(8,Math.max(4,r5((vol-5)/2))),'plain',false));
       add(op,'easy','Réveil musculaire 20 min + 4 accélérations','Séance courte pour arriver frais et vif le jour J. Ne force surtout pas.',{b:[{n:1,steps:[st('steady',{t:1200},'E')]},{n:4,steps:[st('work',{t:20},G.trail?'K':'G',G.trail?'Vif et relâché':'À allure course, relâché'),st('recovery',{t:60},null)]}]},w,'taper');
       const rd=new Date(race);rd.setHours(9,0,0,0);
-      if(G.trail)add(rd,'race',`${inp.name||G.L} 🏁`,`${fkm(G.km*1000,G.km%1?1:0)} km et ${G.dp} m de dénivelé positif${inp.goalMode==='finish'?'':`, objectif ${fdur(goalPace*G.m/1000)}`}. Pars lentement, marche dans les montées raides en gardant les bras actifs, relance sur le plat et en descente. Bois et mange toutes les 30 à 45 min dès le début.${G.ultra?' En ultra, pars encore plus lentement que tu ne le penses : la course commence vraiment après la moitié. Mange avant d\'avoir faim, soigne tes pieds au premier échauffement et, si la course dure plus d\'une nuit, prévois des micro-siestes de 10 à 20 min.':''} Ne teste rien de nouveau aujourd'hui.`,{wu:st('warmup',{t:600},'E'),b:[{n:1,steps:[st('work',{d:G.km*1000},'G','Allure moyenne visée : ralentis en montée, relance en descente')]}]},w,'taper');
+      if(G.trail)add(rd,'race',`${inp.name||G.L} 🏁`,`${fkm(G.km*1000,G.km%1?1:0)} km et ${G.dp} m de dénivelé positif${inp.goalMode==='finish'?'':`, objectif ${fgoal(G,goalPace*G.m/1000)}`}. Pars lentement, marche dans les montées raides en gardant les bras actifs, relance sur le plat et en descente. Bois et mange toutes les 30 à 45 min dès le début.${G.ultra?' En ultra, pars encore plus lentement que tu ne le penses : la course commence vraiment après la moitié. Mange avant d\'avoir faim, soigne tes pieds au premier échauffement et, si la course dure plus d\'une nuit, prévois des micro-siestes de 10 à 20 min.':''} Ne teste rien de nouveau aujourd'hui.`,{wu:st('warmup',{t:600},'E'),b:[{n:1,steps:[st('work',{d:G.km*1000},'G','Allure moyenne visée : ralentis en montée, relance en descente')]}]},w,'taper');
       else add(rd,'race',`${inp.name||G.L} 🏁`,`Objectif ${fp(goalPace)} /km, soit ${fdur(goalPace*G.m/1000)}. Pars 2 à 3 s/km plus lentement sur les 2 premiers km, cale-toi ensuite sur ton allure et donne tout sur le dernier quart. Ne teste rien de nouveau aujourd'hui.`,{wu:st('warmup',{t:900},'E'),b:[{n:1,steps:[st('work',{d:G.m},'G')]}]},w,'taper');
       continue}
     let nq=days>=4?2:1;if(mode==='cautious'&&(days<5||(p==='base'||p==='prep')))nq=1;if(lvl===0&&(days<5||(p==='base'||p==='prep')))nq=1;if(G.free&&(G.fg==='reprise'||(G.fg==='forme'&&days<5)))nq=1;if(p==='taper')nq=1;
@@ -891,7 +912,7 @@ function genPlan(inp){
   if(!inp.noTest){const ft=sessions.find(x=>!['renfo','race'].includes(x.type)&&!(inp.regen&&x.type==='long'));if(ft)mkTest(ft,false)}
   if(G.free){const lt=sessions.filter(x=>x.w===n-1&&QUAL.includes(x.type)).pop()||sessions.filter(x=>x.w===n-1&&['easy','long'].includes(x.type)).pop();if(lt&&lt.type!=='test')mkTest(lt,true)}
   const pkI=vols.indexOf(Math.max(...vols));
-  return{rampEv:true,ses2:1,ses3:1,ses4:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,rampAuto:true,rampAuto2:true,syncRampFix:true,days:inp.days,longDay:inp.sync?inp.longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS,since:RP.since||+first}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
+  return{tt1:1,rampEv:true,ses2:1,ses3:1,ses4:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,rampAuto:true,rampAuto2:true,syncRampFix:true,days:inp.days,longDay:inp.sync?inp.longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS,since:RP.since||+first}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
 }
 function flat(s){const o=[];if(!s)return o;if(s.wu)o.push(s.wu);s.b.forEach(b=>{for(let i=0;i<b.n;i++)o.push(...b.steps)});if(s.cd)o.push(s.cd);return o}
 function est(s,E){if(!s)return{d:0,t:0};let d=0,t=0;const ep=E?(E[0]+E[1])/2:360;flat(s).forEach(x=>{const p=x.pace?(x.pace[0]+x.pace[1])/2:ep;if(x.goal.d){d+=x.goal.d;t+=x.goal.d/1000*p}else if(x.goal.t){t+=x.goal.t;d+=x.goal.t/p*1000}});return{d,t}}
@@ -924,7 +945,7 @@ function load(){try{const all=accts();let ch=false;Object.keys(all).forEach(k=>{
 const REAL_SRC=['strava','photo','fichier','saisie'];
 function purgeFake(){if(!S||!Array.isArray(S.runs))return;const n=S.runs.length;S.runs=S.runs.filter(r=>REAL_SRC.includes(r.src));S.partnerRuns=[];if(S.runs.length!==n){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
 function migratePaces(){const pl=S.plan;if(!pl||!pl.sessions)return;let ch=false;
-  pl.sessions.forEach(s=>{if(s.status!=='planned'||!s.s||s.type==='cross')return;const v=pl.vdotPlan?pl.vdotPlan[s.w]??S.prof.vdot:S.prof.vdot;const rng=rngOf(pl.mode==='cautious'?v-1:v,pl.goalPace||paces(v).M);
+  pl.sessions.forEach(s=>{if(s.status!=='planned'||!s.s||s.type==='cross')return;const v=pl.vdotPlan?pl.vdotPlan[s.w]??S.prof.vdot:S.prof.vdot;const rng=rngOf(pl.mode==='cautious'?v-1:v,pl.goalPace?gpKm(goalOf(pl),pl.goalPace):paces(v).M);
     const fix=x=>{if(!x||x.kind!=='work'||x.pace)return;const n=(x.note||'').toLowerCase();
       const z=s.type==='test'?(x.goal.t>=300?'V':'R'):n.includes('marche')?'HW':n.includes('descente')?'DH':n.includes('seuil')?'HT':n.includes('dynamique')?'HS':s.type==='hills'||n.includes('montée')?'H':n.includes('gammes')?'E':s.type==='race'?'G':'R';
       x.z=z;x.pace=rng[z];ch=true};
@@ -1157,18 +1178,18 @@ function scrWiz(){const w=S.wiz;const G=goalOf(w);const steps=['Ta course','Ton 
    <div class="field"><label for="wz-race">Date de la course</label><input class="inp" id="wz-race" type="date" value="${w.race}" min="${new Date(Date.now()+21*DAY).toISOString().slice(0,10)}"></div>
    <div id="wz-prep">${prepNote(wk,G)}</div></div>
    <button class="btn" data-act="wiznext">Continuer</button>`}
-  if(w.step===1){const cur=predict(G.m,V);const gain=goalGain(w.level,wk);const imp=Math.round(predict(G.m,V+gain*.6)/30)*30;
-   const tgt=wizTarget(w);const need=tgt?vdotFrom(G.m,tgt):0;const diff=need-V;
-   const verdict=!tgt?null:diff<=0?['g','Déjà à ta portée','Ton niveau actuel permet déjà ce temps : tu peux viser plus haut.']:diff<=gain*.6?['g','Réaliste','Atteignable avec un entraînement régulier.']:diff<=gain?['w','Ambitieux','Possible si tu suis le plan sans interruption.']:['b','Très ambitieux',`Avec ${wk} semaines, vise plutôt ${fdur(Math.round(predict(G.m,V+gain)/30)*30)}. Le plan te fera progresser au maximum sans te blesser.`];
+  if(w.step===1){const cur=predG(G,V);const gain=goalGain(w.level,wk);const imp=Math.round(predG(G,V+gain*.6)/30)*30;
+   const tgt=wizTarget(w);const need=tgt?vdotForG(G,tgt):0;const diff=need-V;
+   const verdict=!tgt?null:diff<=0?['g','Déjà à ta portée','Ton niveau actuel permet déjà ce temps : tu peux viser plus haut.']:diff<=gain*.6?['g','Réaliste','Atteignable avec un entraînement régulier.']:diff<=gain?['w','Ambitieux','Possible si tu suis le plan sans interruption.']:['b','Très ambitieux',`Avec ${wk} semaines, vise plutôt ${fgoal(G,Math.round(predG(G,V+gain)/30)*30)}. Le plan te fera progresser au maximum sans te blesser.`];
    h+=`<h1 class="t">Quel est ton objectif ?</h1>
    <div class="v" style="gap:10px">
     <button class="opt big ${w.goalMode==='finish'?'on':''}" data-wset="goalMode:finish">${badge('flag',w.goalMode==='finish'?'rgba(255,255,255,.25)':'#12AFC2',40)}<span class="tx">Finir la course<small>Arriver au bout en forme, sans chrono</small></span></button>
-    <button class="opt big ${w.goalMode==='improve'?'on':''}" data-wset="goalMode:improve">${badge('chart',w.goalMode==='improve'?'rgba(255,255,255,.25)':'#7226FF',40)}<span class="tx">Améliorer mon temps<small>Objectif proposé selon ton niveau : ${fdur(imp)}</small></span></button>
+    <button class="opt big ${w.goalMode==='improve'?'on':''}" data-wset="goalMode:improve">${badge('chart',w.goalMode==='improve'?'rgba(255,255,255,.25)':'#7226FF',40)}<span class="tx">Améliorer mon temps<small>Objectif proposé selon ton niveau : ${fgoal(G,imp)}</small></span></button>
     <button class="opt big ${w.goalMode==='time'?'on':''}" data-wset="goalMode:time">${badge('target',w.goalMode==='time'?'rgba(255,255,255,.25)':'#F042FF',40)}<span class="tx">Battre un chrono précis<small>Tu choisis le temps visé</small></span></button></div>
    ${w.goalMode==='time'?`<div class="card v" style="gap:12px;align-items:stretch"><span class="flabel" style="text-align:center">Temps visé sur ${G.L}</span>${timebox('t',w.th,w.tm,w.ts,true)}
      <div class="row2"><span class="muted">${G.trail?'Allure moyenne, montées comprises':'Allure à tenir'}</span><b class="num">${tgt?fp(tgt/G.km):'–'} /km</b></div>
      ${verdict?`<div class="h" style="align-items:flex-start;gap:8px"><span class="chip ${verdict[0]}">${verdict[1]}</span><span class="muted small">${verdict[2]}</span></div>`:''}</div>`:''}
-   <p class="muted small" style="margin:0">Temps estimé aujourd'hui sur ${G.L}${G.trail?` avec ${G.dp} m D+`:''} : <b>${fdur(cur)}</b>. ${G.trail?'En trail, c\'est une estimation : le terrain et la météo comptent beaucoup.':'Tu pourras l\'affiner à l\'étape suivante.'}</p>
+   <p class="muted small" style="margin:0">Temps estimé aujourd'hui sur ${G.L}${G.trail?` avec ${G.dp} m D+`:''} : <b>${fgoal(G,cur)}</b>. ${G.trail?'En trail, c\'est une estimation : marche et ravitos compris. Le terrain et la météo comptent beaucoup.':'Tu pourras l\'affiner à l\'étape suivante.'}</p>
    <button class="btn" data-act="wiznext">Continuer</button>`}
   if(w.step===2){const P=paces(V);
    h+=`<h1 class="t">Où en es-tu aujourd'hui ?</h1><p class="muted" style="margin:0">On part de ta forme actuelle pour calculer toutes tes allures. <b style="color:var(--ink)">Une seule réponse suffit</b> : choisis l'option que tu connais le mieux. Ta VMA ou un chrono récent sont les plus précis ; sinon, ton allure en footing marche très bien.</p>
@@ -1199,7 +1220,7 @@ function scrWiz(){const w=S.wiz;const G=goalOf(w);const steps=['Ta course','Ton 
    const G2=goalOf(pl);const P0=paces(pl.startV),P1=paces(pl.finalV);const pkDate=new Date(wkT(pl,pl.peakWeek));
    h+=`<h1 class="t">Ton plan est prêt</h1>${prepWarn(pl.weeks,G2)}
    <div class="hero v" style="gap:12px"><span class="eyebrow" style="color:#fff;opacity:.9">${esc(w.name||G2.L)} · ${fr(pl.race,{day:'numeric',month:'long',year:'numeric'})}</span>
-    <div class="metrics"><div class="m"><div class="l">Durée</div><div class="x">${pl.weeks} <small>sem.</small></div></div><div class="m"><div class="l">Séances</div><div class="x">${pl.sessions.length}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${pl.goalMode==='finish'?'Finir':fdur(pl.goalPace*G2.m/1000)}</div></div></div></div>
+    <div class="metrics"><div class="m"><div class="l">Durée</div><div class="x">${pl.weeks} <small>sem.</small></div></div><div class="m"><div class="l">Séances</div><div class="x">${pl.sessions.length}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${pl.goalMode==='finish'?'Finir':fgoal(G2,pl.goalPace*G2.m/1000)}</div></div></div></div>
    ${pl.goalMode!=='finish'?`<div class="card v" style="gap:10px"><b>Tes allures vont progresser</b>
     ${[['Seuil',P0.T,P1.T],['Fractionné',P0.I,P1.I],...(G2.trail?[]:[['Allure course',predict(G2.m,pl.startV)/G2.m*1000,pl.goalPace]])].map(x=>`<div class="row2"><span class="muted">${x[0]}</span><span class="num"><b>${fp(x[1])}</b> → <b style="color:var(--magenta)">${fp(x[2])}</b> /km</span></div>`).join('')}
     <div class="explain">Les allures partent de ta forme actuelle et accélèrent un peu chaque semaine jusqu'à ton objectif. Elles sont réajustées après chaque séance selon tes temps réels et ton ressenti.</div></div>`:''}
@@ -1318,7 +1339,7 @@ function shDebrief(runId,sid,adapt){const r=runId&&S.runs.find(x=>x.id===runId);
     `<b class="cb-good">👍 Ce qui était top</b>`+d.pos.map(x=>`<span class="cb-li">${x}</span>`).join(''),
     `<b class="cb-warn">🎯 À travailler</b>`+d.imp.map(x=>`<span class="cb-li">${x}</span>`).join('')];
   if(d.adapt&&!/dans les clous/.test(d.adapt))msgs.push(`<b>🗓️ Pour ton plan</b><span class="cb-li">${d.adapt}</span>`);
-  if(!rr&&s&&s.type!=='renfo')msgs.push('Astuce : ajoute tes données (Strava, capture ou fichier) et je pourrai te parler de ton allure et de ton cardio 😉');
+  if(!rr&&s&&s.type!=='renfo')msgs.push('Astuce : ajoute tes données (distance, temps, cardio) et je pourrai te parler de ton allure et de ton cardio 😉');
   msgs.push(d.next?`<span>Prochain rendez-vous : <b>${esc(d.next)}</b>. ${C.bye}</span>`:C.bye);
   const step=.9;
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Débrief du coach"><span class="grab"></span>
@@ -1419,14 +1440,14 @@ function scrHome(){const p=S.prof,pl=S.plan;
   else if(run){const t=TYPES[run.type];const e=sEst(run);
     h+=`<div class="today"><div class="photo" data-open="${run.id}" role="button" tabindex="0" style="cursor:pointer"><img src="${pic(run.type,run.id)}" alt=""><div class="in"><div class="h" style="gap:6px;flex-wrap:wrap"><span class="tag"><i style="background:${t[1]}"></i>${t[0]}</span><span class="tag glass">${PH[run.p]}</span>${surfOf(run)?`<span class="tag glass">${surfOf(run)==='trail'?'⛰️ Trail':'🛣️ Route'}</span>`:''}${run.status==='completed'?'<span class="tag" style="color:var(--good)">✓ Faite</span>':''}</div><div class="ttl">${esc(run.title)}</div></div></div>
     <div class="body"><div class="bib"><div><div class="l">Distance</div><div class="x">${fkm(e.d)}<small> km</small></div></div><div><div class="l">Durée</div><div class="x">${fmin(e.t).replace(' min','<small> min</small>')}</div></div><div><div class="l">Allure clé</div><div class="x">${keyPace(run)}</div></div></div>${stepsHTML(run.s,true)}
-    ${run.status==='planned'?`<button class="btn" data-copyw="${run.id}">${sm(ic('watch','#fff'))} Créer la séance sur ma montre</button><span class="muted small" style="text-align:center;margin-top:-4px">Le site ne peut pas l'envoyer directement sur la montre : on te montre comment la recréer, étape par étape.</span><div class="pair"><button class="btn yes" data-check="${run.id}">${sm(ic('check','#fff'),17)} Je l'ai faite</button><button class="btn no" data-notdone="${run.id}">✕ Pas faite</button></div>${run.xr?'':`<button class="btn ghost" data-move="${run.id}">${sm(ic('move'),15)} Décaler</button>`}`:''}</div></div>`}
+    ${run.status==='planned'?`<button class="btn yes" data-check="${run.id}">${sm(ic('check','#fff'),18)} Je l'ai faite</button><button class="btn s" data-copyw="${run.id}">${sm(ic('watch'),17)} Mettre la séance sur ma montre</button><div class="hmin">${run.xr?'':`<button class="link" data-move="${run.id}">${sm(ic('move'),15)} Décaler</button>`}<button class="link" data-notdone="${run.id}" style="color:var(--bad)">✕ Pas faite</button></div>`:''}</div></div>`}
   else h+=`<div class="card h" style="gap:14px;background:var(--pink);border-color:transparent">${badge('leaf','#12AFC2',46)}<div><b>Pas de course aujourd'hui</b><div class="muted small">La progression se fait aussi pendant la récupération. Marche, mobilité ou étirements doux.</div></div></div>`;
   if(rf)h+=`<div class="sec"><h2>Renfo du jour</h2></div>${sessionRow(rf)}`;
   if(pl&&!run&&next)h+=`<div class="sec"><h2>Prochaine séance</h2></div>${sessionRow(next)}`;
   if(pl&&needWeekly())h+=`<div class="card h" style="gap:12px">${badge('smile','#F042FF',42)}<div style="flex:1"><b>Bilan de la semaine</b><div class="muted small">30 secondes pour adapter la semaine prochaine.</div></div><button class="btn sm" data-act="weekly">Faire</button></div>`;
   const ld=loadStatus();const G=pl&&goalOf(pl);const jx=pl?Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY)):0;
   h+=`<div class="sec"><h2>Ma semaine</h2><a data-tab="stats" role="button" tabindex="0">Statistiques</a></div><div class="card h" style="gap:16px">${rings(true)}<div class="v" style="gap:8px;flex:1">${ringLegend()}</div></div>
-  <div class="tiles">${pl?`<div class="dossard"><span class="band"></span><span class="pin" style="left:10px"></span><span class="pin" style="right:10px"></span><div class="big"><small>${G.free?'S':'J-'}</small>${G.free?curWeek()+1:jx}</div><div style="flex:1;min-width:0"><div class="dtl">${esc(pl.name||G.L)}</div><div style="font-weight:700">${G.free?`Semaine ${curWeek()+1} sur ${pl.weeks}`:cap(fr(pl.race,{weekday:'long',day:'numeric',month:'long'}))}</div><div class="muted small">${G.free?'Fin le '+fr(pl.race,{day:'numeric',month:'long'}):(G.trail?G.dp+' m D+ · ':'')+(pl.goalMode==='finish'?'Objectif : finir en forme':'Objectif '+fdur(pl.goalPace*G.m/1000))}</div></div></div>`:''}
+  <div class="tiles">${pl?`<div class="dossard"><span class="band"></span><span class="pin" style="left:10px"></span><span class="pin" style="right:10px"></span><div class="big"><small>${G.free?'S':'J-'}</small>${G.free?curWeek()+1:jx}</div><div style="flex:1;min-width:0"><div class="dtl">${esc(pl.name||G.L)}</div><div style="font-weight:700">${G.free?`Semaine ${curWeek()+1} sur ${pl.weeks}`:cap(fr(pl.race,{weekday:'long',day:'numeric',month:'long'}))}</div><div class="muted small">${G.free?'Fin le '+fr(pl.race,{day:'numeric',month:'long'}):(G.trail?G.dp+' m D+ · ':'')+(pl.goalMode==='finish'?'Objectif : finir en forme':'Objectif '+fgoal(G,pl.goalPace*G.m/1000))}</div></div></div>`:''}
   <div class="tile"><span class="tl">Charge</span><span class="tv" style="color:${ld.color};font-size:20px;white-space:normal;line-height:1.1">${ld.label}</span><span class="muted small">${ld.ratio?'Ratio '+f1(ld.ratio):'Pas encore assez de sorties'}</span></div>
   <div class="tile"><span class="tl">Sur 10 km</span><span class="tv">${fdur(predict(10000,p.vdot))}</span><span class="muted small">Forme ${f1(p.vdot)}</span></div></div>`;
   const last=[...S.runs].sort((a,b)=>b.start-a.start)[0];
@@ -1458,26 +1479,27 @@ function paceCard(pl){const G=goalOf(pl);const V=S.prof.vdot,adj=S.padj||0;const
     <span class="muted small">Toutes les séances à venir sont recalculées. Les séances déjà faites ne changent pas.</span></div>`:''}</div>`}
 /* Paliers dans le plan */
 function rampNow(pl,t){if(!pl.ramp)return pl.days.length;const x=t||Date.now();let k=pl.ramp.from;pl.ramp.starts.forEach(s=>{if(x>=s.t)k=s.k});return k}
-function rampPlanCard(pl){if(!pl.ramp)return'';const st=[{k:pl.ramp.from,t:pl.start},...pl.ramp.starts];const now=Date.now();
-  return`<div class="card v" style="gap:10px"><b>Tes paliers de sorties</b><span class="muted small">Un jour de course s'ajoute à chaque palier, automatiquement.</span>
-   <div class="ramp">${st.map((s,i)=>{const end=st[i+1]?st[i+1].t:pl.race;const cur=now>=s.t&&now<end,past=now>=end;const day=i?pl.ramp.order[s.k-1]:null;
-     return`<div class="rstep ${cur?'cur':''} ${past?'past':''}"><b class="num">${s.k}</b><span class="small"><b>${s.k} sorties / sem.</b>${day?` · + ${WDN(day)}`:''}<br><span class="muted">${i?'dès le '+fr(s.t,{day:'numeric',month:'long',year:'numeric'}):'au départ'}</span></span>${cur?'<span class="chip g">en cours</span>':''}</div>`}).join('')}</div></div>`}
+function rampPlanCard(pl){if(!pl.ramp)return'';const st=[{k:pl.ramp.from,t:pl.start},...pl.ramp.starts];const now=Date.now();const nx=pl.ramp.starts.find(x=>x.t>now);const op=!!S.ropen;
+  return`<div class="card v" style="gap:0"><button data-act="rampopen" aria-expanded="${op}" style="all:unset;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;width:100%;color:var(--ink)"><span><b>Mes paliers</b><br><span class="muted small">${rampNow(pl)} sorties / sem.${nx?` · ${nx.k} dès le ${fr(nx.t,{day:'numeric',month:'long'})}`:''}</span></span>${ic('chevr').replace('<svg','<svg width="18" height="18" style="flex:none;transform:rotate('+(op?90:0)+'deg)"')}</button>
+   ${op?`<div class="v" style="gap:10px;margin-top:12px"><span class="muted small">Un jour de course s'ajoute à chaque palier, automatiquement.</span><div class="ramp">${st.map((s,i)=>{const end=st[i+1]?st[i+1].t:pl.race;const cur=now>=s.t&&now<end,past=now>=end;const day=i?pl.ramp.order[s.k-1]:null;
+     return`<div class="rstep ${cur?'cur':''} ${past?'past':''}"><b class="num">${s.k}</b><span class="small"><b>${s.k} sorties / sem.</b>${day?` · + ${WDN(day)}`:''}<br><span class="muted">${i?'dès le '+fr(s.t,{day:'numeric',month:'long',year:'numeric'}):'au départ'}</span></span>${cur?'<span class="chip g">en cours</span>':''}</div>`}).join('')}</div></div>`:''}</div>`}
 function scrPlan(){const pl=S.plan;
   if(!pl)return`<h1 class="t">Plan</h1><div class="card empty"><span class="ill">${ic('cal')}</span><b style="font-size:19px">Aucun plan en cours</b><span class="muted">Choisis ta course, ton objectif et tes jours de course : RunForMe construit ton programme jusqu'au jour J.</span><button class="btn" data-act="newplan">Créer mon plan</button></div>`;
   const w=S.week??curWeek();const ss=sessionsWeek(w);const G=goalOf(pl);const ph=(ss.find(s=>s.type!=='renfo')||{}).p||'base';
   const km=ss.filter(s=>s.type!=='renfo').reduce((a,s)=>a+sEst(s).d,0);
   return`<div class="h" style="align-items:flex-start"><div style="flex:1"><span class="eyebrow">${G.free?`Programme ${pl.weeks} semaines · fin le ${fr(pl.race,{day:'numeric',month:'long'})}`:`${G.L} · J-${Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY))}`}</span><h1 class="t">${esc(pl.name||(G.free?G.L:'Objectif '+G.L))}</h1></div><button class="circle" data-act="planmenu" aria-label="Options du plan" aria-expanded="false">•••</button></div>
   <div id="pmenu" hidden class="card v" style="gap:8px"><button class="btn s" data-act="sendweek">${S.prof.watch==='garmin'?'Envoyer la prochaine séance à la Garmin':COPYW(S.prof.watch)?'Voir la prochaine séance à recopier':'Envoyer les 7 prochains jours à la montre'}</button><button class="btn s" data-act="editplan">⚙️ Modifier mon plan (jours, paliers, intensité)</button>${DUO.partner?`<button class="btn s" data-act="syncdays">🤝 Nos jours ensemble</button>`:''}<button class="btn s" data-act="ics">📅 Ajouter mes séances à mon calendrier</button><button class="btn s" data-act="review">📈 Ma progression (avant / après)</button><button class="btn s" data-act="ease">Alléger la semaine (fatigue, maladie)</button><button class="btn s" data-act="newplan">Nouveau plan</button><button class="btn s" data-act="delplan" style="color:var(--bad)">Supprimer le plan</button></div>
-  <div class="card v" style="gap:12px"><div class="h" style="flex-wrap:wrap;gap:6px"><span class="chip f">${PH[(sessionsWeek(curWeek()).find(s=>s.type!=='renfo')||{}).p||'base']}</span><span class="chip">${{cautious:'Prudent',standard:'Standard',ambitious:'Ambitieux'}[pl.mode]}</span><span class="chip">${rampNow(pl)} courses${pl.sessions.some(s=>s.type==='renfo')?' + 1 renfo':''} / sem.</span></div>
-   <div class="metrics"><div class="m"><div class="l">${curWeek()>=pl.weeks?'Récup':'Semaine'}</div><div class="x">${curWeek()>=pl.weeks?(curWeek()-pl.weeks+1)+'<small> / '+pl.postWeeks+'</small>':(curWeek()+1)+'<small> / '+pl.weeks+'</small>'}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${G.free?{forme:'Forme',vitesse:'Vitesse',endurance:'Endurance',reprise:'Reprise'}[G.fg]:pl.goalMode==='finish'?'Finir':fdur(pl.goalPace*G.m/1000)}</div></div><div class="m"><div class="l">Aujourd'hui</div><div class="x" style="font-size:16px">${fdur(predict(G.m,S.prof.vdot))}</div></div></div>
-   <div class="progress"><i style="width:${prog()*100}%"></i></div><span class="muted small">${Math.round(prog()*100)} % des séances réalisées</span></div>
-  ${rampPlanCard(pl)}
-  ${paceCard(pl)}
   <div class="weeks" id="weeks">${Array.from({length:totalWeeks(pl)},(_,i)=>{const s=sessionsWeek(i);const done=s.length&&s.every(x=>x.status!=='planned');const rw=i>=pl.weeks;return`<button class="wk ${i===w?'on':''} ${rw?'rec':''}" data-week="${i}" aria-label="${rw?'Récupération semaine '+(i-pl.weeks+1):'Semaine '+(i+1)}">${rw?'R'+(i-pl.weeks+1):'S'+(i+1)}<i class="${done?'c':''}" style="${i===curWeek()&&!done&&i!==w?'opacity:1;background:#F042FF':''}"></i></button>`}).join('')}</div>
   <div class="sec"><div><h2>${w>=pl.weeks?'Récupération · semaine '+(w-pl.weeks+1)+' / '+pl.postWeeks:'Semaine '+(w+1)+' · '+PH[ph]}${w<pl.weeks&&w%4===3&&!['peak','taper'].includes(ph)?' (allégée)':''}</h2><div class="muted small">${fr(wkT(pl,w),{day:'numeric',month:'short'})} – ${fr(wkT(pl,w)+6.5*DAY,{day:'numeric',month:'short'})} · ≈ ${Math.round(km/1000)} km · ${ss.filter(s=>s.status==='completed').length}/${ss.length} faites</div></div></div>
   <div class="list">${ss.map(sessionRow).join('')||'<div class="card muted">Pas de séance cette semaine.</div>'}</div>
   <p class="muted small" style="margin:0;text-align:center">Coche une séance quand elle est faite. Si tu ne l'as pas faite, ouvre-la et touche « Pas faite » : RunForMe décale la suite et rééquilibre le plan.</p>
-  ${w<curWeek()&&!S.weekly[w]?`<button class="btn s" data-act="weekly" data-wk="${w}">Faire le bilan de la semaine ${w+1}</button>`:''}`}
+  ${w<curWeek()&&!S.weekly[w]?`<button class="btn s" data-act="weekly" data-wk="${w}">Faire le bilan de la semaine ${w+1}</button>`:''}
+  <div class="sec"><h2>Mon plan</h2></div>
+  <div class="card v" style="gap:12px"><div class="h" style="flex-wrap:wrap;gap:6px"><span class="chip f">${PH[(sessionsWeek(curWeek()).find(s=>s.type!=='renfo')||{}).p||'base']}</span><span class="chip">${{cautious:'Prudent',standard:'Standard',ambitious:'Ambitieux'}[pl.mode]}</span><span class="chip">${rampNow(pl)} courses${pl.sessions.some(s=>s.type==='renfo')?' + 1 renfo':''} / sem.</span></div>
+   <div class="metrics"><div class="m"><div class="l">${curWeek()>=pl.weeks?'Récup':'Semaine'}</div><div class="x">${curWeek()>=pl.weeks?(curWeek()-pl.weeks+1)+'<small> / '+pl.postWeeks+'</small>':(curWeek()+1)+'<small> / '+pl.weeks+'</small>'}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${G.free?{forme:'Forme',vitesse:'Vitesse',endurance:'Endurance',reprise:'Reprise'}[G.fg]:pl.goalMode==='finish'?'Finir':fgoal(G,pl.goalPace*G.m/1000)}</div></div><div class="m"><div class="l">Aujourd'hui</div><div class="x" style="font-size:16px">${fgoal(G,predG(G,S.prof.vdot))}</div></div></div>
+   <div class="progress"><i style="width:${prog()*100}%"></i></div><span class="muted small">${Math.round(prog()*100)} % des séances réalisées</span></div>
+  ${rampPlanCard(pl)}
+  ${paceCard(pl)}`}
 
 function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s){S.view=null;return scrPlan()}const t=TYPES[s.type];const e=sEst(s);const run=S.runs.find(r=>r.sid===id);
   const img=s.type==='renfo'?(still(s.renfo.ids.find(i=>still(i)))||'media/exercices/chaise.jpg'):pic(s.type,s.id);
@@ -1494,10 +1516,10 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
   else h+=nutriSessionCard(s);
   h+=mobilityCard(s);
   if(run)h+=`<div class="sec"><h2>Réalisé</h2></div>${runRow(run)}`;
-  else if(s.status==='completed'&&s.type!=='renfo')h+=`<div class="sec"><h2>Réalisé</h2></div><div class="card v" style="gap:8px"><b>Séance faite ✓</b><span class="muted small">Aucune information disponible pour l'instant (distance, allure, cardio, tracé). Ajoute-les avec une capture d'écran du résumé de ta montre, un fichier ou à la main.</span>${addBtn(s.id)}${S.strava&&S.strava.on?`<button class="btn s" data-act="stsync" data-id="${s.id}">Synchroniser Strava</button>`:''}</div>`;
+  else if(s.status==='completed'&&s.type!=='renfo')h+=`<div class="sec"><h2>Réalisé</h2></div><div class="card v" style="gap:8px"><b>Séance faite ✓</b><span class="muted small">Aucune information disponible pour l'instant (distance, allure, cardio, tracé). Ajoute-les à la main ou avec Strava.</span>${addBtn(s.id)}${S.strava&&S.strava.on?`<button class="btn s" data-act="stsync" data-id="${s.id}">Synchroniser Strava</button>`:''}</div>`;
   if(s.status!=='completed'){h+=`<div class="v" style="gap:10px">`;
-    if(s.type!=='renfo')h+=`<button class="btn" data-copyw="${s.id}">${sm(ic('watch','#fff'))} Créer la séance sur ma montre</button><span class="muted small" style="text-align:center;margin-top:-4px">Le site ne peut pas l'envoyer directement sur la montre : on te montre comment la recréer, étape par étape.</span>`;
-    h+=`<div class="pair"><button class="btn yes" data-check="${s.id}">${sm(ic('check','#fff'))} Je l'ai faite</button><button class="btn no2" data-notdone="${s.id}">✕ Pas faite</button></div><div class="pair">${s.xr?`<button class="btn s" data-tab="profile">${sm(ic('flag'),17)} Mes courses</button>`:`<button class="btn s" data-move="${s.id}">${sm(ic('move'),17)} Décaler</button>`}<button class="btn s" data-skip="${s.id}">Passer</button></div>${QUAL.includes(s.type)&&s.type!=='race'?`<button class="btn s" data-easy="${s.id}">${sm(ic('leaf'),17)} Transformer en footing facile</button>`:''}${['easy','recovery','long','tempo','intervals','fartlek','hills'].includes(s.type)?`<button class="btn s" data-cross="${s.id}">${sm(ic('wave'),17)} Remplacer par vélo ou rameur</button>`:''}</div>`}
+    if(s.type!=='renfo')h+=`<button class="btn" data-copyw="${s.id}">${sm(ic('watch','#fff'))} Mettre la séance sur ma montre</button><span class="muted small" style="text-align:center;margin-top:-4px">Le site ne peut pas l'envoyer directement sur la montre : on te montre comment la recréer, étape par étape.</span>`;
+    h+=`<div class="pair"><button class="btn yes" data-check="${s.id}">${sm(ic('check','#fff'))} Je l'ai faite</button><button class="btn no2" data-notdone="${s.id}">✕ Pas faite</button></div><div class="pair">${s.xr?`<button class="btn s" data-act="profsec" data-v="courses">${sm(ic('flag'),17)} Mes courses</button>`:`<button class="btn s" data-move="${s.id}">${sm(ic('move'),17)} Décaler</button>`}<button class="btn s" data-skip="${s.id}">Passer</button></div>${QUAL.includes(s.type)&&s.type!=='race'?`<button class="btn s" data-easy="${s.id}">${sm(ic('leaf'),17)} Transformer en footing facile</button>`:''}${['easy','recovery','long','tempo','intervals','fartlek','hills'].includes(s.type)?`<button class="btn s" data-cross="${s.id}">${sm(ic('wave'),17)} Remplacer par vélo ou rameur</button>`:''}</div>`}
   else h+=`<button class="btn" data-act="debrief" data-sid="${s.id}">🧠 Débrief du coach</button><button class="btn s" data-act="share" data-sid="${s.id}">📸 Partager ma séance</button>${(()=>{const rr=S.runs.find(x=>x.sid===s.id);return rr?`<button class="btn s" data-re="${rr.id}:stats">✏️ Modifier temps, distance, cardio</button>`:''})()}<button class="btn s" data-check="${s.id}">Annuler « faite »</button>`;
   return h}
 
@@ -1563,7 +1585,7 @@ function lineChart(id,pts,o){
 function readout(id,v,l){return`<div class="readout" id="ro-${id}"><div class="rl">${l}</div><div class="rv">${v}</div></div>`}
 
 function scrStats(){const n=S.speriod||12;const P=paces(S.prof.vdot);
-  if(!S.runs.length)return`<h1 class="t">Statistiques</h1><div class="card empty"><span class="ill">${ic('chart')}</span><b style="font-size:19px">Aucune donnée pour l'instant</b><span class="muted">RunForMe n'invente rien. Ajoute tes sorties avec une capture d'écran du résumé de ta montre, un fichier (.gpx, .fit, .tcx) ou à la main : le volume, l'allure, la forme et la charge apparaîtront ici.</span>${addBtn('','Ajouter une sortie')}${stravaBtn()}</div>`;
+  if(!S.runs.length)return`<h1 class="t">Statistiques</h1><div class="card empty"><span class="ill">${ic('chart')}</span><b style="font-size:19px">Aucune donnée pour l'instant</b><span class="muted">RunForMe n'invente rien. Ajoute tes sorties à la main ou avec Strava : le volume, l'allure, la forme et la charge apparaîtront ici.</span>${addBtn('','Ajouter une sortie')}${stravaBtn()}</div>`;
   const vol=chartVolume(n);const since=+mon(new Date())-(n-1)*7*DAY;
   const runs=S.runs.filter(r=>r.start>=since).sort((a,b)=>a.start-b.start);
   const easy=runs.filter(r=>['easy','long','recovery'].includes(r.kind));
@@ -1590,19 +1612,19 @@ function scrStats(){const n=S.speriod||12;const P=paces(S.prof.vdot);
    ${reg!=null?`<div class="trend">${trend(reg>=75,reg>=75)}<div style="flex:1"><b>Régularité</b><div class="muted small">Séances du plan réalisées</div></div><b class="num">${reg} %</b></div>`:''}</div>
   <div class="card v" style="gap:10px"><b>Kilomètres par semaine</b>${readout('vol',CH.vol[n-1].v,CH.vol[n-1].l)}${vol.svg}
    <div class="legend"><span><i style="background:linear-gradient(#F042FF,#7226FF)"></i>Couru</span><span><i style="border:1.5px dashed #B79BFF;background:none"></i>Prévu par le plan</span><span><i style="background:#12AFC2;height:2px"></i>Moyenne ${f1(vol.avg)} km</span></div>
-   <div class="explain"><b>Ce que ça montre :</b> les barres pleines sont ce que tu as couru, les contours ce que le plan prévoyait. Touche une barre pour voir sa semaine. L'idéal est de coller au prévu sans le dépasser de plus de 10 %.</div></div>
+   <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> les barres pleines sont ce que tu as couru, les contours ce que le plan prévoyait. Touche une barre pour voir sa semaine. L'idéal est de coller au prévu sans le dépasser de plus de 10 %.</div></details></div>
   <div class="card v" style="gap:10px"><b>Allure en footing</b>${readout('ep',epLast?epLast.v:'–',epLast?'Dernière semaine':'')}${lineChart('ep',ep,{reversed:true,fmt:v=>fp(v),band:P.E,bandColor:'rgba(18,175,194,.13)',color:'#12AFC2',aria:'Allure moyenne en footing par semaine'})}
    <div class="legend"><span><i style="background:rgba(18,175,194,.3)"></i>Ta zone d'endurance (${fp(P.E[0])} – ${fp(P.E[1])} /km)</span></div>
-   <div class="explain"><b>Ce que ça montre :</b> plus la courbe monte, plus tu cours vite en footing. Si ton allure facile accélère alors que ton cardio baisse, ton endurance progresse. Reste dans la bande bleue : au-dessus, ce n'est plus de l'endurance.</div></div>
-  <div class="card v" style="gap:10px"><b>Ta forme vers ton objectif</b>${readout('fv',fv.length?fv[fv.length-1].v:'–',fv.length?`Forme actuelle · 10 km en ${fdur(predict(10000,fv[fv.length-1].y))}`:'')}${lineChart('fv',fv,{fmt:v=>f1(v),target:tV,targetLabel:tV?`Objectif ${fdur(pl.goalPace*G.m/1000)}`:'',color:'#7226FF',aria:'Évolution de ta forme'})}
-   <div class="explain"><b>Ce que ça montre :</b> ta forme est un indice (le VDOT) calculé à partir de tes allures. Plus il monte, plus tu es rapide sur toutes les distances. ${tV?`La ligne rose est le niveau nécessaire pour ton objectif sur ${G.L}.`:''}</div>
+   <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> plus la courbe monte, plus tu cours vite en footing. Si ton allure facile accélère alors que ton cardio baisse, ton endurance progresse. Reste dans la bande bleue : au-dessus, ce n'est plus de l'endurance.</div></details></div>
+  <div class="card v" style="gap:10px"><b>Ta forme vers ton objectif</b>${readout('fv',fv.length?fv[fv.length-1].v:'–',fv.length?`Forme actuelle · 10 km en ${fdur(predict(10000,fv[fv.length-1].y))}`:'')}${lineChart('fv',fv,{fmt:v=>f1(v),target:tV,targetLabel:tV?`Objectif ${fgoal(G,pl.goalPace*G.m/1000)}`:'',color:'#7226FF',aria:'Évolution de ta forme'})}
+   <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> ta forme est un indice (le VDOT) calculé à partir de tes allures. Plus il monte, plus tu es rapide sur toutes les distances. ${tV?`La ligne rose est le niveau nécessaire pour ton objectif sur ${G.L}.`:''}</div></details>
    <div class="metrics" style="grid-template-columns:repeat(4,1fr)">${Object.values(GOALS).map(g=>`<div class="m"><div class="l">${g.l}</div><div class="x" style="font-size:14px">${fdur(predict(g.m,S.prof.vdot))}</div></div>`).join('')}</div></div>
   <div class="card v" style="gap:10px"><div class="h"><b style="flex:1">Charge d'entraînement</b><span class="chip" style="background:${cur.color}22;color:${cur.color}">${cur.label}</span></div>${readout('ld',cur.ratio?f1(cur.ratio):'–','Ratio cette semaine')}${lineChart('ld',ld,{fmt:v=>f1(v),band:[.8,1.3],bandColor:'rgba(22,179,135,.13)',color:'#FF9F1C',aria:'Ratio de charge par semaine',noArea:true})}
    <div class="legend"><span><i style="background:rgba(22,179,135,.35)"></i>Zone idéale 0,8 – 1,3</span></div>
-   <div class="explain"><b>Ce que ça montre :</b> on compare l'effort des 7 derniers jours à ta moyenne des 4 dernières semaines. Au-dessus de 1,3, tu en fais beaucoup plus que d'habitude, et c'est là que surviennent la plupart des blessures. ${cur.advice}</div></div>
-  <div class="card v" style="gap:12px"><b>Temps dans chaque zone cardio</b><span class="muted small" style="margin-top:-8px">4 dernières semaines</span><div class="zbar">${zs.map((v,i)=>`<i style="width:${v/zt*100}%;background:${zc[i]}"></i>`).join('')}</div>
+   <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> on compare l'effort des 7 derniers jours à ta moyenne des 4 dernières semaines. Au-dessus de 1,3, tu en fais beaucoup plus que d'habitude, et c'est là que surviennent la plupart des blessures. ${cur.advice}</div></details></div>
+  <div class="card v" style="gap:12px"><b>Temps dans chaque zone cardio</b><span class="muted small" style="margin-top:-8px">4 dernières semaines</span>${zs.some(v=>v>0)?`<div class="zbar">${zs.map((v,i)=>`<i style="width:${v/zt*100}%;background:${zc[i]}"></i>`).join('')}</div>
    <div class="legend">${zn.map((x,i)=>`<span><i style="background:${zc[i]}"></i>Z${i+1} ${x} ${Math.round(zs[i]/zt*100)} %</span>`).join('')}</div>
-   <div class="explain"><b>Ce que ça montre :</b> ${easyShare} % de ton temps en zones 1 et 2. L'objectif est d'environ 80 %. ${easyShare>=72?'Bien équilibré !':'Ralentis un peu tes footings pour rester en zone 2.'}</div></div>
+   <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> ${easyShare} % de ton temps en zones 1 et 2. L'objectif est d'environ 80 %. ${easyShare>=72?'Bien équilibré !':'Ralentis un peu tes footings pour rester en zone 2.'}</div></details>`:`<span class="small">Pas encore de données de cardio détaillées : elles arriveront avec tes sorties importées d'une montre.</span>`}</div>
   <div class="sec"><h2>Historique</h2></div><div class="list">${[...S.runs].sort((a,b)=>b.start-a.start).slice(0,10).map(runRow).join('')}</div>`}
 
 function polyDecode(str){const pts=[];let i=0,lat=0,lng=0;while(i<str.length){let b,sh=0,res=0;do{b=str.charCodeAt(i++)-63;res|=(b&31)<<sh;sh+=5}while(b>=32);lat+=res&1?~(res>>1):res>>1;sh=0;res=0;do{b=str.charCodeAt(i++)-63;res|=(b&31)<<sh;sh+=5}while(b>=32);lng+=res&1?~(res>>1):res>>1;pts.push([lat/1e5,lng/1e5])}return pts}
@@ -1800,7 +1822,7 @@ async function stravaReturn(){const q=new URLSearchParams(location.search);let c
   else{try{code=sessionStorage.getItem('rfm_strava_code')}catch(e){}if(!code)return}
   if(!cloudOk()){if(!CLOUD.user)toast('Connecte-toi à ton compte RunForMe : la connexion Strava se terminera juste après.','warn');return}
   try{sessionStorage.removeItem('rfm_strava_code')}catch(e){}
-  try{const d=await stravaCall({action:'exchange',code});S.strava={on:true,athlete:d.athlete||'',last:0};save();S.tab='profile';S.view=null;render({top:true});toast('Strava connecté ✓ Récupération de tes sorties…');await stravaSync(true);if(!S.runs.length)toast('Strava connecté ✓ Tes prochaines sorties arriveront ici toutes seules.')}
+  try{const d=await stravaCall({action:'exchange',code});S.strava={on:true,athlete:d.athlete||'',last:0};save();S.tab='profile';S.view={k:'prof',sec:'materiel'};render({top:true});toast('Strava connecté ✓ Récupération de tes sorties…');await stravaSync(true);if(!S.runs.length)toast('Strava connecté ✓ Tes prochaines sorties arriveront ici toutes seules.')}
   catch(e){toast(stravaErr(e),'bad')}}
 
 /* =========================================================
@@ -2116,11 +2138,11 @@ function happening(){if(document.getElementById('tuto')||document.getElementById
 const TU=[
  {g:'Bienvenue',h:'Apprends à utiliser RunForMe',intro:true,st:['Voici <b>19 mini-tutos</b> pour tout savoir faire dans l\'app : créer ton plan, suivre tes séances, le Duo…','Sur chaque capture, <b>l\'endroit où toucher est entouré</b>.','Avance avec <b>Suivant</b> ou en glissant le doigt.']},
  {g:'Démarrer · 1/3',h:'Crée ton plan',img:'h01',st:['Touche <b>Créer mon compte</b> et réponds aux questions sur toi.','Choisis ton type de course, puis indique sa <b>distance</b>, son <b>D+</b> et sa <b>date</b>.','⚠️ Tu as plusieurs courses ? Mets ici <b>la plus éloignée</b> : c\'est ton grand objectif.','Choisis tes jours de course et ton jour de sortie longue, puis valide.']},
- {g:'Démarrer · 2/3',h:'Ajoute tes autres courses',img:'h02',st:['Ouvre ton <b>Profil</b> : ton initiale, en haut à droite de l\'Accueil.','Dans <b>Mes courses</b>, touche <b>+ Ajouter une course</b>.','Indique son nom, sa date, sa distance et son D+. Elle s\'ajoute toute seule à ton plan : semaine plus légère avant, récup après.']},
+ {g:'Démarrer · 2/3',h:'Ajoute tes autres courses',img:'h02',st:['Ouvre ton <b>Profil</b> : ton initiale, en haut à droite de l\'Accueil.','Ouvre le menu <b>🏁 Mes courses</b>, puis touche <b>+ Ajouter une course</b>.','Indique son nom, sa date, sa distance et son D+. Elle s\'ajoute toute seule à ton plan : semaine plus légère avant, récup après.']},
  {g:'Démarrer · 3/3',h:'Modifie ton objectif',img:'h03',st:['Dans <b>Plan</b>, touche <b>⋯</b> en haut à droite, puis <b>Modifier mon plan</b>.','Touche ton objectif 🎯 et change la date, la distance ou le D+.','L\'app te montre ce qui change. Touche <b>Recalculer mon plan</b> pour valider.']},
  {g:'Chaque semaine · 1/4',h:'Trouve ta séance du jour',img:'h04',st:['Sur l\'<b>Accueil</b>, ta séance du jour est en haut. Touche-la pour l\'ouvrir.','Chaque étape indique la durée, l\'<b>allure</b> (/km) et les <b>bpm</b> à viser.','Toutes tes autres séances sont dans l\'onglet <b>Plan</b>, semaine par semaine.']},
- {g:'Chaque semaine · 2/4',h:'Mets ta séance sur ta montre',img:'h05',st:['Dans ta séance, touche <b>Créer la séance sur ma montre</b>.','Suis les étapes affichées pour la recréer sur ta montre : app Exercice sur Apple Watch, Garmin Connect sur Garmin.']},
- {g:'Chaque semaine · 3/4',h:'Décale une séance',img:'h06',st:['Dans ta séance, touche <b>📅 Décaler</b>.','Choisis le nouveau jour. Les jours déjà pris sont grisés.','Ta séance reste la même, juste à un autre jour.']},
+ {g:'Chaque semaine · 2/4',h:'Mets ta séance sur ta montre',img:'h05',st:['Sous ta séance, touche <b>Mettre la séance sur ma montre</b>.','Suis les étapes affichées pour la recréer sur ta montre : app Exercice sur Apple Watch, Garmin Connect sur Garmin.']},
+ {g:'Chaque semaine · 3/4',h:'Décale une séance',img:'h06',st:['Sous ta séance, touche <b>Décaler</b>.','Choisis le nouveau jour. Les jours déjà pris sont grisés.','Ta séance reste la même, juste à un autre jour.']},
  {g:'Chaque semaine · 4/4',h:'Change tes jours de course',img:'h07',st:['Dans <b>Plan</b>, touche <b>⋯</b> puis <b>Modifier mon plan</b>.','Choisis tes <b>jours de course</b> et ton jour de <b>sortie longue</b>.','« Aujourd\'hui, je cours » : indique combien de fois tu cours par semaine en ce moment. L\'app ajoutera des jours petit à petit.','Touche <b>Recalculer mon plan</b>.']},
  {g:'Après la séance · 1/5',h:'Ajoute ta sortie',img:'h08',st:['Dans ta séance, touche <b>Je l\'ai faite</b>.','Indique ton ressenti (effort sur 10), puis touche <b>Enregistrer et ajouter mes données</b>.','Choisis <b>À la main</b> : distance, temps, et si tu les as, cardio, dénivelé…'],note:'Strava n\'est pas encore fonctionnel pour tout le monde : en attendant, ajoute tes sorties <b>À la main</b>.'},
  {g:'Après la séance · 2/5',h:'Corrige un temps ou une distance',img:'h09',st:['Ouvre ta sortie et touche <b>Modifier</b>, à côté de « Résumé ».','Tu peux aussi toucher <b>✏️ Modifier temps, distance, cardio</b> dans ta séance faite.','Corrige et enregistre : l\'allure et l\'analyse se recalculent.']},
@@ -2131,11 +2153,11 @@ const TU=[
  {g:'Duo · 1/3',h:'Relie-toi à ton binôme',img:'h14',st:['Dans l\'onglet <b>Duo</b>, l\'un de vous touche <b>Créer mon code Duo</b> et l\'envoie à l\'autre.','L\'autre tape ce code dans « Ou entre le code reçu » et touche <b>Rejoindre</b>.','Chacun garde son propre plan, adapté à son niveau et à ses courses.']},
  {g:'Duo · 2/3',h:'Choisissez vos jours ensemble',img:'h15',st:['Dans le Duo, touchez <b>🤝 Choisir nos jours ensemble</b>.','Choisissez vos jours communs. Vos plans sont recalculés pour avoir <b>le même type de séance</b> ces jours-là, chacun à ses allures.','Tu veux courir plus ? Ajoute tes jours <b>🏃 en solo</b> dans Plan → ⋯ → Modifier mon plan.']},
  {g:'Duo · 3/3',h:'Envoie un bravo',img:'h16',st:['Dans le <b>Fil d\'activité</b>, touche <b>Bravo</b> sur une séance de ton binôme.','Écris un petit mot (les emojis sont les bienvenus 🔥) et touche <b>Envoyer le bravo</b>.','Ton binôme le découvrira avec une petite animation 🎉 en ouvrant l\'app.']},
- {g:'Profil · 1/3',h:'Strava',img:'h17',warn:true,st:['La connexion Strava <b>n\'est pas encore fonctionnelle</b> pour tout le monde.','En attendant, ajoute tes sorties <b>À la main</b> (voir « Ajoute ta sortie »).','Quand ce sera prêt : Profil → <b>Strava</b> → <b>Connecter Strava</b>, et tes sorties arriveront toutes seules.']},
- {g:'Profil · 2/3',h:'Tes allures et tes douleurs',img:'h18',st:['Profil → <b>Mes allures</b> : touche <b>−</b> ou <b>+</b> si tes allures te semblent trop rapides ou trop lentes.','Le <b>Test VMA</b> de ton plan les met à jour tout seul.','Une douleur ? Profil → <b>Mes douleurs</b> → <b>+ Noter une douleur</b>. Note-la dès qu\'elle apparaît : c\'est le meilleur moyen d\'éviter la blessure.']},
+ {g:'Profil · 1/3',h:'Strava',img:'h17',warn:true,st:['La connexion Strava <b>n\'est pas encore fonctionnelle</b> pour tout le monde.','En attendant, ajoute tes sorties <b>À la main</b> (voir « Ajoute ta sortie »).','Quand ce sera prêt : Profil → <b>Mon matériel</b> → <b>Connecter Strava</b>, et tes sorties arriveront toutes seules.']},
+ {g:'Profil · 2/3',h:'Tes allures et tes douleurs',img:'h18',st:['Profil → <b>Mon corps</b> → <b>Mes allures</b> : touche <b>−</b> ou <b>+</b> si tes allures te semblent trop rapides ou trop lentes.','Le <b>Test VMA</b> de ton plan les met à jour tout seul.','Une douleur ? Profil → <b>Mon corps</b> → <b>+ Noter une douleur</b>. Note-la dès qu\'elle apparaît : c\'est le meilleur moyen d\'éviter la blessure.']},
  {g:'Profil · 3/3',h:'Revois ce tuto',img:'h19',st:['Ce tuto est toujours là : tout en bas du <b>Profil</b>, touche <b>📖 Voir le tutoriel</b>.','Bonne course ! 🏁']}
 ];
-const TUHL={"h01": {"x": 7.4, "y": 56.1, "w": 85.1, "h": 10.5}, "h02": {"x": 7.4, "y": 44.6, "w": 85.1, "h": 10.7}, "h03": {"x": 3.1, "y": 43.9, "w": 93.8, "h": 12.2}, "h04": {"x": 3.3, "y": 28.2, "w": 93.3, "h": 43.7}, "h05": {"x": 7.4, "y": 44.9, "w": 85.1, "h": 10.3}, "h06": {"x": 7.4, "y": 44.7, "w": 85.1, "h": 10.7}, "h07": {"x": 3.1, "y": 46.1, "w": 93.8, "h": 7.7}, "h08": {"x": 3.1, "y": 73, "w": 93.8, "h": 16.1}, "h09": {"x": 65.7, "y": 46.2, "w": 26.8, "h": 7.7}, "h10": {"x": 3.1, "y": 48.7, "w": 93.8, "h": 10.3}, "h12": {"x": 3.1, "y": 59.7, "w": 93.8, "h": 10.7}, "h11": {"x": 3.1, "y": 44.8, "w": 93.8, "h": 22.7}, "h13": {"x": 3.1, "y": 38.4, "w": 93.8, "h": 23.2}, "h14": {"x": 7.4, "y": 44.9, "w": 85.1, "h": 10.3}, "h15": {"x": 7.4, "y": 44.9, "w": 85.1, "h": 10.3}, "h16": {"x": 3.1, "y": 41.4, "w": 93.8, "h": 17.2}, "h17": {"x": 7.4, "y": 44.9, "w": 85.1, "h": 10.3}, "h18": {"x": 50, "y": 46.2, "w": 42.6, "h": 7.7}, "h19": {"x": 3.1, "y": 60.1, "w": 93.8, "h": 10.7}};
+const TUHL={"h01": {"x": 7.4, "y": 56.1, "w": 85.1, "h": 10.5}, "h02": {"x": 7.4, "y": 44.6, "w": 85.1, "h": 10.7}, "h03": {"x": 3.1, "y": 43.9, "w": 93.8, "h": 12.2}, "h04": {"x": 3.3, "y": 28.2, "w": 93.3, "h": 43.7}, "h05": {"x": 7.4, "y": 44.6, "w": 85.1, "h": 10.7}, "h06": {"x": 22.1, "y": 45.6, "w": 26.1, "h": 8.7}, "h07": {"x": 3.1, "y": 46.1, "w": 93.8, "h": 7.7}, "h08": {"x": 3.1, "y": 73, "w": 93.8, "h": 16.1}, "h09": {"x": 65.7, "y": 46.2, "w": 26.8, "h": 7.7}, "h10": {"x": 3.1, "y": 48.7, "w": 93.8, "h": 10.3}, "h12": {"x": 3.1, "y": 59.7, "w": 93.8, "h": 10.7}, "h11": {"x": 3.1, "y": 44.8, "w": 93.8, "h": 22.7}, "h13": {"x": 3.1, "y": 38.4, "w": 93.8, "h": 23.2}, "h14": {"x": 7.4, "y": 44.9, "w": 85.1, "h": 10.3}, "h15": {"x": 7.4, "y": 44.9, "w": 85.1, "h": 10.3}, "h16": {"x": 3.1, "y": 41.4, "w": 93.8, "h": 17.2}, "h17": {"x": 7.4, "y": 44.9, "w": 85.1, "h": 10.3}, "h18": {"x": 50, "y": 46.2, "w": 42.6, "h": 7.7}, "h19": {"x": 3.1, "y": 59.9, "w": 93.8, "h": 10.7}};
 let TUS=null;
 function tutoOpen(must,then){document.getElementById('tupop')?.remove();if(document.getElementById('tuto'))return;TUS={i:0,must:!!must,then,dir:1};const el=document.createElement('div');el.id='tuto';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Tutoriel RunForMe');document.body.appendChild(el);
   let x0=null;el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)tutoGo(dx<0?1:-1)},{passive:true});
@@ -2269,28 +2291,41 @@ function medals(){const p=S.prof,pl=S.plan,runs=S.runs,now=new Date(),M=[];
 function medalsCard(){const M=medals();const got=M.filter(m=>m.got).length;const cats=[...new Set(M.map(m=>m.cat))];
   const medal=m=>`<div class="medal ${m.got?'got':''}" title="${esc(m.title)}"><span class="mdisc" style="--mc:${m.col}"><svg viewBox="0 0 24 24" width="22" height="22" fill="${m.got?'#fff':'rgba(22,0,120,.3)'}" aria-hidden="true"><path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.6 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z"/></svg></span><b>${m.title}</b><small>${m.sub}${m.prog?'<br>'+m.prog:''}</small></div>`;
   return`<div class="sec"><h2>Mes médailles</h2><span class="muted small">${got}/${M.length} gagnées</span></div><div class="card v" style="gap:14px">${cats.map(c=>`<div class="v" style="gap:8px"><span class="flabel">${c}</span><div class="medals">${M.filter(m=>m.cat===c).map(medal).join('')}</div></div>`).join('')}</div>`}
-function scrProfile(){const p=S.prof;const P=paces(p.vdot);const z=[.5,.6,.7,.8,.9,1].map(f=>Math.round(p.rest+(p.maxHR-p.rest)*f));const injN={genou:'Genou',achille:'Tendon d\'Achille',mollet:'Mollet',hanche:'Hanche',dos:'Dos',pied:'Pied',autre:'Autre'};
+/* Profil : 4 menus (Mon corps, Mes courses, Mon matériel, Mes résultats) */
+const PROF={corps:['💪','Mon corps','Allures, cardio, douleurs, condition physique'],courses:['🏁','Mes courses','Objectif, courses à venir et historique'],materiel:['👟','Mon matériel','Montre, Strava, chaussures, bâtons'],resultats:['🏅','Mes résultats','Temps estimés, records, médailles']};
+function profInfo(k){const p=S.prof,now=+sod(new Date());
+  if(k==='corps'){const d=(S.pains||[]).filter(x=>x.date>Date.now()-14*DAY).sort((a,b)=>b.date-a.date)[0];return[d?`Douleur notée : ${zoneN(d.zone).toLowerCase()} ${d.lvl}/10`:`Endurance ${fp(paces(p.vdot).E[0])} – ${fp(paces(p.vdot).E[1])} /km`,!!d]}
+  if(k==='courses'){const L=racesList().filter(r=>+sod(r.date)>=now);const pl=S.plan;const g=pl&&pl.goal!=='free'&&+sod(pl.race)>=now?{name:pl.name||goalOf(pl).L,date:pl.race}:null;const n=L[0]||g;return[n?`Prochaine : ${esc(n.name)}, le ${fr(n.date,{day:'numeric',month:'short',year:'numeric'})}`:'Aucune course prévue : ajoute-les ici',false]}
+  if(k==='materiel'){const w=shoesAct().find(x=>shoeKm(x)>=(+x.limit||700)*.8);return[w?`${esc(w.name)} : bientôt à changer`:`${p.watch==='none'?'Sans montre':WN[p.watch][0]} · ${shoesAct().length||'aucune'} paire${shoesAct().length>1?'s':''} · ${p.poles?'avec':'sans'} bâtons`,!!w]}
+  const M=medals();return[`${M.filter(m=>m.got).length} médaille${M.filter(m=>m.got).length>1?'s':''} sur ${M.length}`,false]}
+function scrProfile(){const p=S.prof;
   return`<button class="back" data-tab="home">${ic('chevl')} Accueil</button><h1 class="t">Profil</h1>
   <div class="card h" style="gap:14px"><span class="avatar ${p.sex==='f'?'l':''}" style="width:62px;height:62px;font-size:26px">${esc(p.first[0])}</span><div style="flex:1;min-width:0"><b style="font-family:var(--display);font-size:22px">${esc(p.first)}</b><div class="muted small" style="overflow-wrap:anywhere">${esc(S.account?S.account.email:'')}</div><div class="muted small">${S.runs.length?`${S.runs.length} sortie${S.runs.length>1?'s':''} · ${fkm(S.runs.reduce((a,r)=>a+r.dist,0),0)} km`:'Aucune sortie importée pour l\'instant'}</div></div></div>
+  <div class="v" style="gap:10px">${Object.entries(PROF).map(([k,x])=>{const[t,w]=profInfo(k);return`<button class="card h pmenu" data-act="profsec" data-v="${k}"><span class="pico" aria-hidden="true">${x[0]}</span><span style="flex:1;min-width:0"><b>${x[1]}</b><span class="muted small">${x[2]}</span><span class="small" style="color:${w?'#a85d00':'var(--violet)'};font-weight:600">${w?'⚠️ ':''}${t}</span></span>${sm(ic('chevr'),18)}</button>`}).join('')}</div>
+  <button class="btn s" data-act="tuto">📖 Voir le tutoriel</button>
+  <button class="btn s" data-act="logout" style="color:var(--bad)">Se déconnecter</button><p class="credit">Photos et vidéos : Pexels, libres de droit · free-exercise-db (domaine public)</p>`}
+function scrProfSec(sec){const p=S.prof;const P=paces(p.vdot);const z=[.5,.6,.7,.8,.9,1].map(f=>Math.round(p.rest+(p.maxHR-p.rest)*f));const injN={genou:'Genou',achille:'Tendon d\'Achille',mollet:'Mollet',hanche:'Hanche',dos:'Dos',pied:'Pied',autre:'Autre'};
+  const top=`<button class="back" data-tab="profile">${ic('chevl')} Profil</button><h1 class="t">${PROF[sec][1]}</h1>`;
+  if(sec==='courses')return top+`${racesCard()}
+  <div class="sec"><h2>Historique</h2></div>${histCard()}`;
+  if(sec==='materiel')return top+`
+  <div class="sec"><h2>Ma montre</h2></div><div class="card v" style="gap:12px"><div class="opts">${Object.entries(WN).map(([k,x])=>`<button class="opt ${p.watch===k?'on':''}" style="padding:9px 13px;font-size:13.5px" data-watch="${k}">${x[0]}</button>`).join('')}</div>
+   ${p.watch!=='none'?`<div class="v" style="gap:8px">${[`Sur chaque séance, touche « Mettre la séance sur ma montre » : RunForMe affiche les étapes dans l'ordre pour l'app ${WAPP[p.watch][0]}, avec l'allure de chaque effort, à recréer en 1 à 2 min.`,WAPP[p.watch][2],'Après la course, touche « Je l\'ai faite » puis entre tes chiffres à la main : distance, temps, cardio.'].map((t,i)=>`<div class="tip"><span class="n">${i+1}</span><span class="small">${t}</span></div>`).join('')}<span class="muted small">Sur le site, RunForMe ne peut pas envoyer directement une séance sur la montre : Apple et Garmin le réservent aux apps installées.</span></div>`:'<span class="muted small">Sans montre : coche tes séances à la main, ou enregistre tes sorties avec l\'app Strava sur ton téléphone.</span>'}</div>
+  ${STRAVA_ID()?`<div class="sec"><h2>Strava</h2></div>${stravaCard()}`:''}
+  <div class="sec"><h2>Mes chaussures</h2></div>${shoesCard()}
+  <div class="sec"><h2>Bâtons</h2></div>${gearCard()}`;
+  if(sec==='resultats')return top+`
+  ${predCard(p)}
+  <div class="sec"><h2>Mes records</h2><a data-act="month" data-y="${new Date().getFullYear()}" data-m="${new Date().getMonth()}" role="button" tabindex="0">Bilan du mois</a></div>${recordsCard()}
+  ${medalsCard()}`;
+  return top+`
   <div class="metrics">${[['Âge',p.age,'ans'],['Taille',p.height,'cm'],['Poids',p.weight,'kg']].map(x=>`<button class="card tight" data-act="bodyedit" style="text-align:center;cursor:pointer;width:100%" aria-label="Modifier ${x[0].toLowerCase()}"><div class="muted small">${x[0]} <span style="opacity:.6">✏️</span></div><div class="num" style="font-size:22px;font-weight:700">${x[1]} <small class="muted" style="font-size:11px">${x[2]}</small></div></button>`).join('')}</div>
   <div class="sec"><h2>Mes allures</h2></div><div class="card v" style="gap:8px"><div class="row2"><span class="muted">Forme (VDOT)</span><span class="stepper"><button data-vd="-0.5" aria-label="Diminuer">−</button><b>${f1(p.vdot)}</b><button data-vd="0.5" aria-label="Augmenter">+</button></span></div>${[['Endurance',`${fp(P.E[0])} – ${fp(P.E[1])}`],['Seuil',fp(P.T)],['10 km',fp(P.T10)],['5 km',fp(P.T5)],['VMA',fp(P.I)]].map(x=>`<div class="row2"><span class="muted">${x[0]}</span><b class="num">${x[1]} /km</b></div>`).join('')}</div>
   <div class="sec"><h2>Zones cardiaques</h2></div><div class="card v" style="gap:8px"><div class="row2"><span class="muted">FC max · repos</span><b class="num">${p.maxHR} · ${p.rest} bpm</b></div>${['Récupération','Endurance','Tempo','Seuil','VMA'].map((n,i)=>`<div class="row2"><span><b style="color:${['#0a8494','#0a8494','#b56a00','#c21ed6','#7226FF'][i]}">Z${i+1}</b> <span class="muted">${n}</span></span><b class="num">${z[i]} – ${z[i+1]} bpm</b></div>`).join('')}</div>
-  ${predCard(p)}
-  <div class="sec"><h2>Mes courses</h2></div>${racesCard()}
   <div class="sec"><h2>Mes douleurs</h2></div>${painsCard()}
-  <div class="sec"><h2>Mes records</h2><a data-act="month" data-y="${new Date().getFullYear()}" data-m="${new Date().getMonth()}" role="button" tabindex="0">Bilan du mois</a></div>${recordsCard()}
-  <div class="sec"><h2>Historique</h2></div>${histCard()}
-  <div class="sec"><h2>Ma montre</h2></div><div class="card v" style="gap:12px"><div class="opts">${Object.entries(WN).map(([k,x])=>`<button class="opt ${p.watch===k?'on':''}" style="padding:9px 13px;font-size:13.5px" data-watch="${k}">${x[0]}</button>`).join('')}</div>
-   ${p.watch!=='none'?`<div class="v" style="gap:8px">${[`Sur chaque séance, touche « Créer dans l'app ${WAPP[p.watch][0]} » : RunForMe affiche les étapes dans l'ordre, avec l'allure de chaque effort, à recréer en 1 à 2 min.`,WAPP[p.watch][2],'Après la course, ajoute tes données sur la séance : une capture d\'écran du résumé (app Forme, Garmin Connect, Strava…), un fichier .gpx/.fit, ou à la main.'].map((t,i)=>`<div class="tip"><span class="n">${i+1}</span><span class="small">${t}</span></div>`).join('')}<span class="muted small">Sur le site, RunForMe ne peut pas envoyer directement une séance sur la montre : Apple et Garmin le réservent aux apps installées.</span></div>`:'<span class="muted small">Sans montre : coche tes séances à la main, ou enregistre tes sorties avec l\'app Strava sur ton téléphone.</span>'}</div>
-  ${STRAVA_ID()?`<div class="sec"><h2>Strava</h2></div>${stravaCard()}`:''}
-  <div class="sec"><h2>Mes chaussures</h2></div>${shoesCard()}
-  <div class="sec"><h2>Mon matériel</h2></div>${gearCard()}
   <div class="sec"><h2>Condition physique</h2></div><div class="card v" style="gap:10px">${[['Course',{'0':'Débutant·e (moins de 2 mois)','2-6':'Depuis 2 à 6 mois','6-24':'Depuis 6 mois à 2 ans','24+':'Depuis plus de 2 ans'}[p.since]],['Fréquence',`${p.freq===0?'0 à 1':p.freq===4?'4 ou +':p.freq} fois par semaine · ${p.km} km`],['Blessures',p.injuries.length?p.injuries.map(x=>injN[x]).join(', ')+(p.injuryWhen==='now'?' (douloureux)':' (guéri)'):'Aucune']].map(x=>`<div class="row2"><span class="muted">${x[0]}</span><b style="text-align:right">${x[1]}</b></div>`).join('')}</div>
   <div class="sec"><h2>Mon terrain</h2></div><div class="card">${terrainPick(p.terrain||'mix','data-terrain')}</div>
-  <button class="card h" data-act="nutriguide" style="gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%"><span style="font-size:26px">🍌</span><span style="flex:1"><b>Mes repères nutrition</b><br><span class="muted small">Quoi manger et boire avant, pendant et après</span></span>${sm(ic('chevr'),18)}</button>
-  ${medalsCard()}
-  <button class="btn s" data-act="tuto">📖 Voir le tutoriel</button>
-  <button class="btn s" data-act="logout" style="color:var(--bad)">Se déconnecter</button><p class="credit">Photos et vidéos : Pexels, libres de droit · free-exercise-db (domaine public)</p>`}
+  <button class="card h" data-act="nutriguide" style="gap:12px;align-items:center;cursor:pointer;text-align:left;width:100%"><span style="font-size:26px">🍌</span><span style="flex:1"><b>Mes repères nutrition</b><br><span class="muted small">Quoi manger et boire avant, pendant et après</span></span>${sm(ic('chevr'),18)}</button>`}
 
 /* =========================================================
    Feuilles (décaler, ressenti, bilan, montre)
@@ -2592,9 +2627,8 @@ function nightRuns(pl){if(!pl||pl.nightDone)return;pl.nightDone=true;const G=goa
    Repères généraux de sport d'endurance, à adapter à chacun.
    ========================================================= */
 const fh=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h${m?String(m).padStart(2,'0'):''}`:`${m} min`};
-// temps estimé d'une course (route : prédiction VDOT ; trail : km-effort à une vitesse qui baisse avec la distance)
-function raceTime(km,dp,trail){const v=(S.prof&&S.prof.vdot)||40;if(!trail)return predict(km*1000,v);
-  const E=km+(dp||0)/100;const vE=3600/(paces(v).E[0]||paces(v).E);const f=E<=25?1:E<=45?.92:E<=80?.85:.78;return E/(vE*f)*3600}
+// temps estimé d'une course : le même calcul que l'objectif du plan
+function raceTime(km,dp,trail){const v=(S.prof&&S.prof.vdot)||40;return trail?trailTime(km,dp,v):predict(km*1000,v)}
 function nutriPlan(sec,hot){const h=sec/3600;const cph=h<1.25?0:h<2.5?40:60;const water=hot?700:500;
   const salt=h>=2||hot;const items=cph?Math.ceil(h*cph/25):0;const every=cph?Math.round(60*25/cph/5)*5:0;return{h,cph,water,salt,items,every}}
 function nutriSessionCard(s){if(s.type==='renfo'||s.type==='cross')return'';const t=s.type==='race'?null:sEst(s).t;if(t==null)return'';
@@ -2743,7 +2777,7 @@ function shHistPlan(k){const p=((S.history||{}).plans||[]).find(x=>x.key===k);if
 function postCard(){const pl=S.plan;if(!pl||!pl.postEnd||goalOf(pl).free)return'';const t=+sod(new Date());if(t<=+sod(pl.race))return'';
   const left=Math.round((pl.postEnd-t)/DAY);
   if(left>2)return`<div class="card h" style="gap:12px;align-items:center"><span class="badge" style="background:#E8F7EE;color:var(--good)">${ic('leaf')}</span><span style="flex:1"><b>Récupération en cours</b><br><span class="muted small">Encore ${left} jour${left>1?'s':''} de reprise douce après ${esc(pl.name||'ta course')}. Pas de séance dure, écoute tes jambes.</span></span></div><button class="card h" data-act="review" style="gap:12px;align-items:center;cursor:pointer;width:100%;text-align:left;background:linear-gradient(135deg,#F1E8FF,#E3F6F2);border-color:transparent"><span style="font-size:28px">📈</span><span style="flex:1"><b>Ton avant / après</b><br><span class="muted small">Ta progression du début à la fin du plan</span></span>${sm(ic('chevr'),18)}</button>`;
-  return`<div class="card v" style="gap:10px"><b style="font-family:var(--display);font-size:20px">Récup terminée 🎉 Et maintenant ?</b><span class="muted small">Ton corps a récupéré de ${esc(pl.name||'ta course')}. Choisis ta prochaine course pour créer un nouveau plan, ou ajoute-la d'abord dans « Mes courses ».</span><button class="btn s" data-act="review">📈 Voir mon avant / après</button><button class="btn" data-act="newplan">Créer mon prochain plan</button><button class="btn s" data-tab="profile">Voir mes courses</button></div>`}
+  return`<div class="card v" style="gap:10px"><b style="font-family:var(--display);font-size:20px">Récup terminée 🎉 Et maintenant ?</b><span class="muted small">Ton corps a récupéré de ${esc(pl.name||'ta course')}. Choisis ta prochaine course pour créer un nouveau plan, ou ajoute-la d'abord dans « Mes courses ».</span><button class="btn s" data-act="review">📈 Voir mon avant / après</button><button class="btn" data-act="newplan">Créer mon prochain plan</button><button class="btn s" data-act="profsec" data-v="courses">Voir mes courses</button></div>`}
 
 /* =========================================================
    Mes courses : les courses où je suis inscrit·e et celles que je veux faire.
@@ -2976,14 +3010,14 @@ function shCopy(id,w){const s=S.plan.sessions.find(x=>x.id===id);w=w||(WAPP[S.pr
   const g=x=>x.goal.d?(x.goal.d<1000?x.goal.d+' m':fkm(x.goal.d,x.goal.d%1000?1:0)+' km'):x.goal.t<60?x.goal.t+' s':x.goal.t%60?`${Math.floor(x.goal.t/60)} min ${x.goal.t%60} s`:`${x.goal.t/60} min`;
   const line=x=>`<b>${KIND[x.kind][0]}</b> · ${x.goal.d?'Distance':'Durée'} ${g(x)}${x.pace?` · allure ${fp(x.pace[0])} à ${fp(x.pace[1])} /km`:''}${x.note?` <span class="muted" style="font-size:inherit">(${esc(x.note)})</span>`:''}`;
   const parts=[];if(s.s.wu)parts.push(`<li>${line(s.s.wu)}</li>`);s.s.b.forEach(b=>{parts.push(b.n>1?`<li><b>Répéter ${b.n} fois :</b><ul style="margin:4px 0 0;padding-left:18px">${b.steps.map(x=>`<li>${line(x)}</li>`).join('')}</ul></li>`:b.steps.map(x=>`<li>${line(x)}</li>`).join(''))});if(s.s.cd)parts.push(`<li>${line(s.s.cd)}</li>`);
-  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Créer la séance sur ma montre"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Créer la séance sur ma montre</b>
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Mettre la séance sur ma montre"><span class="grab"></span><b style="font-family:var(--display);font-size:21px">Mettre la séance sur ma montre</b>
    <span class="muted small" style="margin-top:-8px">« ${esc(s.title)} », ${fr(s.date,{weekday:'long',day:'numeric'})}</span>
    <div class="h" style="gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,159,28,.12)"><span style="flex:none;color:var(--warn)">${sm(ic('info'))}</span><span class="small"><b>La séance ne peut pas être envoyée directement du site vers ta montre.</b> Apple, Garmin, Suunto et COROS le réservent à leurs propres apps. Recrée-la en 1 à 2 minutes en suivant les étapes ci-dessous.</span></div>
    <div class="field"><span class="flabel">Ta montre</span><div class="opts">${['apple','garmin','suunto','coros'].map(k=>`<button class="opt ${k===w?'on':''}" style="padding:8px 12px;font-size:13.5px" data-copyws="${id}:${k}">${WN[k][0]}</button>`).join('')}</div></div>
    <div class="card v" style="gap:6px"><span class="flabel">1. Dans l'app ${A[0]}</span><span class="small">${A[1]}. Nomme la séance « ${esc(s.title)} ».</span></div>
    <div class="card v" style="gap:6px"><span class="flabel">2. Ajoute les étapes dans cet ordre</span><ol class="small" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${parts.join('')}</ol></div>
    <div class="card v" style="gap:6px"><span class="flabel">3. Sur la montre</span><span class="small">${A[2]}</span></div>
-   <span class="muted small">${S.strava&&S.strava.on?'Après la course, ta sortie arrive sur Strava puis dans RunForMe toute seule, et la séance est cochée.':'Après la course, touche « Je l\'ai faite », puis « Ajouter mes données » : une capture d\'écran du résumé de ta montre suffit.'}</span>
+   <span class="muted small">${S.strava&&S.strava.on?'Après la course, ta sortie arrive sur Strava puis dans RunForMe toute seule, et la séance est cochée.':'Après la course, touche « Je l\'ai faite », puis entre tes chiffres à la main (distance, temps, cardio).'}</span>
    <button class="btn" data-close>J'ai créé la séance</button></div></div>`}
 function shSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s.s);const g=S.prof.watch==='garmin';const k=KIND[st[0].kind]||KIND.steady;
   return`<div class="sheet-bg"><div class="sheet" role="dialog" aria-label="Course simulée"><span class="grab"></span><b style="text-align:center;font-family:var(--display);font-size:19px">${g?'Garmin':'Apple Watch'} de ${esc(S.prof.first)}</b>
@@ -3003,13 +3037,16 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
    ========================================================= */
 function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
-function autoRamp(){try{if(dedupeIds(S.plan))save()}catch(e){}try{if(fixWeeks())save()}catch(e){}try{if(fixPaces(S.plan))save()}catch(e){}try{if(dedupeRenfo(S.plan)){save();setTimeout(()=>toast('Doublon de renfo retiré : une seule séance de renfo cette semaine'),1200)}}catch(e){}
+function fixTrailTime(pl){if(!pl||pl.tt1)return false;pl.tt1=1;const G=goalOf(pl);if(!G.trail||!pl.goalPace||!pl.finalV)return true;
+  const t=predG(G,pl.finalV);pl.goalPace=(pl.goalMode==='time'&&pl.target>0?Math.max(pl.target,t):t)/G.m*1000;const k=gpKm(G,pl.goalPace);
+  pl.sessions.filter(x=>x.type==='race'&&!x.xr&&x.status==='planned').forEach(x=>{x.purpose=(x.purpose||'').replace(/, objectif [^.]*\./,pl.goalMode==='finish'?'.':`, objectif ${fgoal(G,pl.goalPace*G.m/1000)}.`);((x.s&&x.s.b)||[]).forEach(b=>b.steps.forEach(y=>{if(y.z==='G')y.pace=[k*.985,k*1.015]}))});return true}
+function autoRamp(){try{if(fixTrailTime(S.plan))save()}catch(e){}try{if(dedupeIds(S.plan))save()}catch(e){}try{if(fixWeeks())save()}catch(e){}try{if(fixPaces(S.plan))save()}catch(e){}try{if(dedupeRenfo(S.plan)){save();setTimeout(()=>toast('Doublon de renfo retiré : une seule séance de renfo cette semaine'),1200)}}catch(e){}
 try{if(S.plan&&S.route==='app'&&relinkRuns()){save();setTimeout(()=>toast('Ta sortie a été remise dans ton plan ✓'),600)}}catch(e){}
 }
 function render(opt={}){autoRamp();autoPost();autoArchive();const sc=$('scroll');const keep=opt.top?0:sc.scrollTop;const wk=$('weeks');const keepWk=wk?wk.scrollLeft:0;
   let h;const r=S.route;
   if(r==='welcome')h=scrWelcome();else if(r==='signup')h=scrSignup();else if(r==='login')h=scrLogin();else if(r==='ob1')h=scrOb1();else if(r==='ob2')h=scrOb2();else if(r==='ob3')h=scrOb3();else if(r==='wiz')h=scrWiz();
-  else if(S.view&&S.view.k==='session')h=scrSession(S.view.id);else if(S.view&&S.view.k==='run')h=scrRun(S.view.id);
+  else if(S.view&&S.view.k==='session')h=scrSession(S.view.id);else if(S.view&&S.view.k==='run')h=scrRun(S.view.id);else if(S.view&&S.view.k==='prof'&&PROF[S.view.sec])h=scrProfSec(S.view.sec);
   else h={home:scrHome,plan:scrPlan,renfo:scrRenfo,stats:scrStats,duo:scrDuo,profile:scrProfile}[S.tab]();
   sc.innerHTML=r==='welcome'?h:`<div class="v">${h}</div>`;
   const bleed=r==='welcome'||(r==='app'&&S.view&&S.view.k==='session');sc.classList.toggle('bleed',bleed);sc.dataset.bleed=bleed?'1':'';onScroll();
@@ -3024,7 +3061,7 @@ function go(route){S.route=route;render({top:true})}
 function openTab(t){S.tab=t;S.view=null;S.week=null;render({top:true})}
 function recal(){if(!S.plan)return;const pl=S.plan;const cw=curWeek();const d=S.prof.vdot-pl.vdotPlan[cw];
   pl.vdotPlan=pl.vdotPlan.map((v,w)=>w>=cw?v+d:v);
-  pl.sessions.forEach(s=>{if(s.status!=='planned'||!s.s)return;const P=paces(pl.mode==='cautious'?pl.vdotPlan[s.w]-1:pl.vdotPlan[s.w]);const rng=rngOf(pl.mode==='cautious'?pl.vdotPlan[s.w]-1:pl.vdotPlan[s.w],pl.goalPace);const fix=x=>{if(x&&x.z)x.pace=rng[x.z]};fix(s.s.wu);fix(s.s.cd);s.s.b.forEach(b=>b.steps.forEach(fix));s.sent=false})}
+  pl.sessions.forEach(s=>{if(s.status!=='planned'||!s.s)return;const P=paces(pl.mode==='cautious'?pl.vdotPlan[s.w]-1:pl.vdotPlan[s.w]);const rng=rngOf(pl.mode==='cautious'?pl.vdotPlan[s.w]-1:pl.vdotPlan[s.w],gpKm(goalOf(pl),pl.goalPace));const fix=x=>{if(x&&x.z)x.pace=rng[x.z]};fix(s.s.wu);fix(s.s.cd);s.s.b.forEach(b=>b.steps.forEach(fix));s.sent=false})}
 function toCross(s){const q=QUAL.includes(s.type);const min=Math.max(25,Math.min(75,Math.round(sEst(s).t/60*(q?1:1.2)/5)*5));
   s.type='cross';s.title=q?`Vélo ou rameur ${min} min avec 6 × 2 min soutenu`:`Vélo ou rameur ${min} min`;
   s.s={b:q?[{n:1,steps:[{kind:'steady',goal:{t:Math.max(300,min*60-6*240)},z:null,pace:null,note:'Facile'}]},{n:6,steps:[{kind:'work',goal:{t:120},z:null,pace:null,note:'Soutenu, souffle court'},{kind:'recovery',goal:{t:120},z:null,pace:null,note:'Facile'}]}]:[{n:1,steps:[{kind:'steady',goal:{t:min*60},z:null,pace:null,note:'Effort facile, tu peux parler'}]}]};
@@ -3189,6 +3226,8 @@ const ACT={
   shmode(t){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));SHR.mode=t.dataset.v;SHR.blob=null;$('sh-prev').innerHTML='<span class="small" style="color:#fff">Création de l\'image…</span>';shareRender()},
   shsegs(){const r=SHR&&shareData(SHR.runId,SHR.sid).r;if(!r)return;closeSheet();setTimeout(()=>editRun(r.id,'segs'),200)},
   tuto(){tutoOpen(false)},
+  profsec(t){S.tab='profile';S.view={k:'prof',sec:t.dataset.v};render({top:true})},
+  rampopen(){S.ropen=!S.ropen;render()},
   shgo(){shareGo()},
   // Sans ressenti (sortie importée de Strava, par exemple), on le demande d'abord : l'enregistrer ouvre le débrief
   debrief(t){const d=t.dataset,r=S.runs.find(x=>d.run?x.id===d.run:x.sid===d.sid),s=S.plan&&S.plan.sessions.find(x=>x.id===(d.sid||(r&&r.sid)));
@@ -3228,12 +3267,12 @@ const ACT={
   synctog(){const pl=S.plan;if(!pl)return;const ps0=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;if(!pl.sync&&!ps0){S.syncOff=false;sheet(shSyncDays());return}const on=!pl.sync;S.syncOff=!on;const ps=DUO.partner&&DUO.partner.share&&DUO.partner.share.sync;const so=on?syncObj(ps,pl):null;if(so)so.at=(ps&&ps.at)||Date.now();const ok=regenPlan({sync:so});if(!ok){toast('Impossible de recalculer le plan','bad');return}save();duoPublish();render();toast(on?'Entraînements synchronisés avec '+(S.prof.partner||'ton binôme')+' 🤝':'Synchronisation désactivée : ton plan reprend ses propres séances')},
   vmasave(t){const d=Math.max(600,Math.min(2600,+$('vma-d').value||0));const vma=d/100;const pl=S.plan;const old=S.prof.vdot;const V2=vdotFromVMA(vma);const dv=V2-old;
     const prev=S.prof.vma;S.prof.vma=vma;S.prof.vmaHist=(S.prof.vmaHist||[]).concat([{d:Date.now(),v:vma}]);S.prof.vdot=Math.round(V2*10)/10;
-    if(pl&&pl.goalMode==='improve'){const G=goalOf(pl);pl.finalV+=dv;pl.goalPace=predict(G.m,pl.finalV)/G.m*1000}if(pl)recal();S.vmaD=null;closeSheet();save();render();
+    if(pl&&pl.goalMode==='improve'){const G=goalOf(pl);pl.finalV+=dv;pl.goalPace=predG(G,pl.finalV)/G.m*1000}if(pl)recal();S.vmaD=null;closeSheet();save();render();
     toast(`VMA ${f1(vma)} km/h${prev?` (avant : ${f1(prev)})`:''} · allures mises à jour`)},
   vmaopen(){S.vmaD=Math.round((S.prof.vma||vmaFromVdot(S.prof.vdot))*100/10)*10;sheet(shVma(null))},
   preset(){S.padj=0;render()},
   papply(){const pl=S.plan,G=goalOf(pl);const V=S.prof.vdot;const V2=Math.min(80,Math.max(18,vdotFrom(10000,(predict(10000,V)/10+S.padj)*10)));const d=V2-V;
-    S.prof.vdot=V2;if(pl.goalMode==='improve'){pl.finalV+=d;pl.goalPace=predict(G.m,pl.finalV)/G.m*1000}
+    S.prof.vdot=V2;if(pl.goalMode==='improve'){pl.finalV+=d;pl.goalPace=predG(G,pl.finalV)/G.m*1000}
     recal();S.padj=0;save();render();toast('Allures mises à jour sur toutes les séances à venir')},
   togrenfo(){S.wiz.renfo=!S.wiz.renfo;render()},
   sync(t){if(!CLOUD.on||!CLOUD.user){markMissed();render();toast('Connecte-toi pour synchroniser tes appareils');return}
@@ -3347,7 +3386,7 @@ document.addEventListener('click',e=>{
   if(d.wset){const[k,v]=d.wset.split(':');const w=S.wiz;w[k]=k==='longDay'||k==='fw'?+v:v;
     if(k==='ref'||k==='refDist')w.adj=0;
     if(k==='surface'&&v==='free'){render();return}
-    if(k==='surface'){w.goal=v==='trail'?'trail':'tenK';if(v==='trail'&&w.goalMode==='improve')w.goalMode='finish';const tt=Math.round(predict(goalOf(w).m,wizV(w))/60)*60;w.th=Math.floor(tt/3600);w.tm=Math.floor(tt%3600/60);w.ts=0}
+    if(k==='surface'){w.goal=v==='trail'?'trail':'tenK';if(v==='trail'&&w.goalMode==='improve')w.goalMode='finish';const tt=Math.round(predG(goalOf(w),wizV(w))/60)*60;w.th=Math.floor(tt/3600);w.tm=Math.floor(tt%3600/60);w.ts=0}
     if(k==='goal'){w.th=v==='marathon'?4:v==='half'?2:0;w.tm=v==='fiveK'?27:v==='tenK'?55:v==='half'?5:0;w.ts=0}
     if(k==='refDist'){const tt=Math.round(predict(GOALS[v].m,wizV({...w,refDist:'fiveK',ref:'race'}))/10)*10;w.rh=Math.floor(tt/3600);w.rm=Math.floor(tt%3600/60);w.rs=Math.round(tt%60)}
     render();return}
