@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20270102204726">
+<meta name="rfm-v" content="20270102212121">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -23,9 +23,9 @@
    Direction « dossard » : vraies photos de course en grand, surfaces blanches franches, titres en Jost italique très gras comme le logo,
    chiffres en grand façon dossard. Palette de Luna : rose, magenta, violet, cyan, encre indigo. Thème clair unique, choisi volontairement. */
 :root{
-  --pink:#FFE5F1; --magenta:#F042FF; --violet:#7226FF; --cyan:#87F5F5; --cyan-deep:#12AFC2; --indigo:#160078;
-  --ink:#160078; --ink-soft:rgba(22,0,120,.64); --ink-faint:rgba(22,0,120,.10); --line:rgba(22,0,120,.09);
-  --paper:#FFF8FB; --card:#FFFFFF; --stage:#F7E8F2;
+  --pink:#EFE8FF; --magenta:#F042FF; --violet:#7226FF; --cyan:#87F5F5; --cyan-deep:#12AFC2; --indigo:#160078;
+  --ink:#160078; --ink-soft:#5E4E9C; --ink-faint:rgba(22,0,120,.10); --line:#E6DDF8;
+  --paper:#FFFFFF; --card:#FFFFFF; --stage:#F7E8F2;
   --good:#0A7D5C; --warn:#E58A00; --bad:#CF1F47; --mag-t:#B812C8; /* magenta lisible pour les textes */
   --brand:linear-gradient(100deg,#F042FF 0%,#7226FF 100%);
   --scrim:linear-gradient(180deg,rgba(22,0,120,0) 30%,rgba(22,0,120,.30) 60%,rgba(22,0,120,.86) 100%);
@@ -49,11 +49,10 @@ img{display:block}
 .scroll.notab{padding-bottom:40px}
 .scroll:not(.notab){padding-top:calc(78px + env(safe-area-inset-top,0px));padding-bottom:48px}
 .scroll.bleed:not(.notab){padding-top:calc(64px + env(safe-area-inset-top,0px))}
-.scroll:not(.notab) .cover{padding-top:18px}
 .screen.app::before{display:none}
 .screen.app .toast{top:calc(72px + env(safe-area-inset-top,0px))}
 .scroll.bleed{padding-top:0}
-.screen::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(16px + env(safe-area-inset-top,0px));background:linear-gradient(var(--paper) 72%,rgba(255,248,251,0));z-index:8;pointer-events:none;transition:opacity .2s}
+.screen::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(16px + env(safe-area-inset-top,0px));background:linear-gradient(var(--paper) 72%,rgba(255,255,255,0));z-index:8;pointer-events:none;transition:opacity .2s}
 .screen.onphoto::before{opacity:0}
 .rail-logo{display:none}
 /* typographie */
@@ -70,7 +69,7 @@ h2.t{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800
 .sec h2{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800;margin:0;letter-spacing:-.015em}
 .sec a,.link{font-size:14px;font-weight:700;color:var(--violet);cursor:pointer;background:none;border:0;padding:0}
 /* surfaces */
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card.tight{padding:12px}
 .hero{border-radius:24px;padding:18px;color:#fff;background:var(--violet);position:relative;overflow:hidden}
 .hero .muted{color:rgba(255,255,255,.86)}
@@ -108,8 +107,8 @@ h2.t{font-family:var(--display);font-style:italic;font-size:22px;font-weight:800
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pair .btn{padding:13px 6px;font-size:14px;gap:6px;white-space:nowrap}
-.btn.yes{background:var(--good);color:#fff}
-.btn.yes:hover{background:#086A4E}
+.btn.yes{background:var(--violet);color:#fff}
+.btn.yes:hover{background:#5f17e8}
 .btn.no,.btn.no2{background:#fff;color:var(--bad);border:1px solid rgba(232,51,90,.35)}
 .chg{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
 .chg:first-child{border-top:0}
@@ -202,7 +201,7 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 /* listes */
 .list{display:flex;flex-direction:column;gap:8px}
 .srow{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
-.srow.today{border-color:var(--magenta);box-shadow:0 0 0 2px rgba(240,66,255,.18)}
+
 .srow .thumb{width:58px;height:58px;border-radius:14px;overflow:hidden;position:relative;flex:none;cursor:pointer;background:var(--pink)}
 .srow .thumb img{width:100%;height:100%;object-fit:cover}
 .srow .thumb .dd{position:absolute;left:0;right:0;bottom:0;padding:3px 0 4px;text-align:center;color:#fff;font-family:var(--display);font-weight:800;font-size:16px;line-height:1;background:linear-gradient(180deg,rgba(22,0,120,0),rgba(22,0,120,.8))}
@@ -284,7 +283,7 @@ input[type=range]{width:100%;accent-color:var(--violet)}
 .trend .ar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;flex:none}
 .zbar{display:flex;height:14px;border-radius:7px;overflow:hidden}
 /* renfo */
-.exc{border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.exc{border-radius:12px;background:var(--card);border:1px solid var(--line);overflow:hidden}
 .exc summary{list-style:none;display:flex;gap:12px;align-items:center;padding:8px 12px 8px 8px;cursor:pointer}
 .exc summary::-webkit-details-marker{display:none}
 .exc .mini{width:64px;height:64px;border-radius:14px;overflow:hidden;flex:none;background:var(--pink);position:relative}
@@ -353,7 +352,7 @@ i.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
 .cover .top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
 /* tab bar */
 /* Navigation en haut de l'écran sur téléphone (pas de barre en bas : elle gênait avec celle du navigateur) */
-.tabbar{position:absolute;left:0;right:0;top:0;z-index:9;display:flex;justify-content:space-around;gap:2px;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));background:rgba(255,248,251,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tabbar{position:absolute;left:0;right:0;top:0;z-index:9;display:flex;justify-content:space-around;gap:2px;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 6px max(8px,env(safe-area-inset-left,0px));background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .tab{flex:1;max-width:96px;height:52px;min-width:52px;border-radius:16px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-soft);cursor:pointer;font-size:12px;font-weight:700;padding:0 8px;transition:background .2s,color .2s}
 .tab svg{width:20px;height:20px}
 .tab.on{background:var(--ink);color:#fff}
@@ -391,9 +390,8 @@ i.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
 .dtl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ombres portées : les cartes se détachent du fond rose */
-:root{--shadow:0 1px 2px rgba(22,0,120,.06),0 6px 20px rgba(22,0,120,.09);--shadow-s:0 1px 2px rgba(22,0,120,.06),0 3px 10px rgba(22,0,120,.07)}
+:root{--shadow:none;--shadow-s:none}
 .card,.today,.bib,.srow,.tile,.dossard,.exc{box-shadow:var(--shadow)}
-.srow.today{box-shadow:0 0 0 2px rgba(240,66,255,.18),var(--shadow)}
 .opt,.wk,.circle{box-shadow:var(--shadow-s)}
 .logo svg{width:34px;height:26px;color:var(--ink);flex:none}
 .logo b{font-family:var(--display);font-style:italic;font-weight:800;font-size:18px;letter-spacing:.02em;text-transform:uppercase}
@@ -509,7 +507,129 @@ i.lg{width:10px;height:10px;border-radius:3px;display:inline-block}
   .navb .screen.app::before{display:block}
   .navb .screen.app .toast{top:calc(14px + env(safe-area-inset-top,0px))}
 }
-.hrtag{white-space:nowrap;color:#c2185b;font-weight:700}
+.hrtag{white-space:nowrap}
+/* =====================================================================
+   Direction « Dossard » : un grand aplat violet, la séance du jour épinglée comme un dossard,
+   des mini-dossards pour les listes. Le rose est réservé à aujourd'hui.
+   ===================================================================== */
+.vh{--hb:var(--violet);margin:0 -18px;padding:14px 18px 20px;background:var(--hb);color:#fff;display:flex;flex-direction:column;gap:16px}
+.vh.calm{--hb:#EFE8FF;color:var(--ink)}
+.vh h1.t{font-size:28px;line-height:1.05}
+.vh .circle{background:#fff;color:var(--violet);border:0;width:44px;height:44px}
+.vh.calm .circle{background:#fff}
+.vh .avatar{background:#fff;color:var(--violet);width:44px;height:44px;border:0}
+.vh.calm .avatar{background:var(--violet);color:#fff}
+.vtop{display:flex;align-items:center;gap:10px;min-height:44px}
+.vtop .mk{width:38px;height:28px;flex:none}.vtop .mk svg{width:38px;height:28px;display:block}
+.vh.calm .mk{color:var(--violet)}
+.vtop .d{flex:1;min-width:0;font-size:16px;font-weight:600}
+.vsub{font-size:14px;font-weight:600}
+.scroll.hasvh:not(.notab){padding-top:calc(64px + env(safe-area-inset-top,0px))}
+.bib2{position:relative;background:#fff;color:var(--ink);border-radius:10px;box-shadow:0 6px 14px rgba(22,0,120,.25);width:100%;max-width:560px;margin:0 auto;display:block;text-align:center}
+.calm .bib2{box-shadow:0 6px 14px rgba(22,0,120,.12)}
+.bib2[data-open]{cursor:pointer}
+.bib2 .bd{height:46px;background:var(--ink);color:#fff;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 40px;font-family:var(--display);font-style:italic;font-weight:800;font-size:18px;white-space:nowrap}
+.bib2 .ho{position:absolute;top:17px;width:12px;height:12px;border-radius:50%;background:var(--hb)}
+.bib2 .ho.l{left:14px}.bib2 .ho.r{right:14px}
+.bib2 .mid{padding:24px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.bib2 .no{display:flex;align-items:baseline;justify-content:center;gap:8px;font-family:var(--display);font-style:italic;font-weight:800;line-height:.8;letter-spacing:-.05em;margin:0;max-width:100%;padding-bottom:12px}
+.bib2 .no small{font-size:30px;letter-spacing:0}
+.bib2 .ti{margin:0;font-size:18px;line-height:1.3;font-weight:700;text-wrap:balance}
+.bib2 .de{font-size:14px;font-weight:700;color:var(--violet);margin-top:-16px;display:inline-flex;align-items:center;gap:2px}
+.bib2 .tx{margin:0;font-weight:500;font-size:16px;line-height:1.4;color:var(--ink-soft);text-wrap:balance}
+.bib2 .pf{height:0;border-top:2px dashed #CDBBF2;margin:0 16px}
+.bib2 .cp{position:relative;min-height:82px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center;padding:0 12px}
+.bib2 .cp::before,.bib2 .cp::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--hb)}
+.bib2 .cp::before{left:-8px}.bib2 .cp::after{right:-8px}
+.cel{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cel span{font-size:14px;color:var(--ink-soft)}.cel b{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.1;white-space:nowrap}
+.cpl{grid-column:1/-1;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;padding:0 8px;color:var(--ink);background:none;border:0;font:inherit;width:100%;min-height:82px}
+.cpl .n{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;line-height:1;white-space:nowrap}
+.cpl .t{flex:1;min-width:0;display:flex;flex-direction:column}.cpl .t span{font-size:14px;color:var(--ink-soft)}.cpl .t b{font-size:16px}
+.btn.now{background:var(--magenta);color:var(--ink);font-size:18px;min-height:56px}.btn.now:hover{background:#F55CFF}
+.btn.wh{background:#fff;color:var(--violet)}.btn.wh:hover{background:#F4EFFF}
+.btn.ol{background:transparent;color:var(--violet);border:2px solid var(--violet)}
+.vact{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:-8px 0 -12px}
+.vact button{min-height:44px;border:0;background:none;color:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:0 2px}
+.calm .vact button{color:var(--violet)}
+.wsec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:4px}.wsec h2{margin:0;font-family:var(--display);font-style:italic;font-weight:800;font-size:22px;line-height:1}.wsec span{font-size:14px;color:var(--ink-soft)}
+.wday{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12px;color:var(--ink-soft)}
+.wday>*{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;min-width:0;cursor:inherit}
+.wday button{cursor:pointer}
+.wday .j{font-weight:600}.wday .n{color:var(--ink);font-weight:600;min-height:16px;white-space:nowrap}
+.wday .c{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-style:italic;font-weight:800;font-size:16px;color:var(--ink);border:2px solid var(--violet);box-sizing:border-box}
+.wday .c svg{width:20px;height:20px}
+.wday .c.ok{background:var(--violet);color:#fff}.wday .c.au{background:var(--magenta);border-color:var(--magenta)}.wday .c.ko{border-color:#D9CDF5;color:var(--ink-soft)}
+.wday .c.off{border:0}.wday .c.off::before{content:"";width:8px;height:8px;border-radius:50%;background:#D9CDF5}.wday .c.off.au{background:none}.wday .c.off.au::before{width:14px;height:14px;background:var(--magenta)}
+.jrow{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding:14px 0 0 4px;cursor:pointer;background:none;border-width:1px 0 0;color:var(--ink);font:inherit;text-align:left;width:100%}
+.jrow .n{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;line-height:1;color:var(--violet);white-space:nowrap}
+.jrow .t{min-width:0;display:flex;flex-direction:column}.jrow .t b{font-size:16px}.jrow .t span{font-size:14px;color:var(--ink-soft)}
+/* mini-dossards */
+.list{gap:12px}
+.srow{border:0;border-radius:0;padding:0;gap:14px;background:none;box-shadow:none}
+.srow.boxed{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mb{width:78px;flex:none;border-radius:8px;overflow:hidden;border:2px solid var(--ink);background:#fff;display:flex;flex-direction:column;text-align:center;cursor:pointer}
+.mb .b{background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:2px 0 4px;white-space:nowrap}
+.mb .n{font-family:var(--display);font-style:italic;font-weight:800;font-size:28px;line-height:1;padding:6px 0 2px;color:var(--ink);white-space:nowrap}
+.mb .u{font-size:12px;color:var(--ink-soft);padding-bottom:5px}
+.srow.done .mb,.mb.vi{border-color:var(--violet)}.srow.done .mb .b,.mb.vi .b{background:var(--violet)}
+.srow.today .mb{border-color:var(--magenta)}.srow.today .mb .b{background:var(--magenta);color:var(--ink)}
+.srow.ko .mb{border-color:#B9ADD8}.srow.ko .mb .b{background:#EFE8FF;color:var(--ink-soft)}.srow.ko .mb .n{color:var(--ink-soft)}
+.srow .main .ty{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:var(--ink-soft)}
+.srow .main .ty i{width:8px;height:8px}
+.srow .main .tt{font-size:16px;margin-top:1px}.srow.done .tt{color:var(--ink)}
+.srow .main .ss{font-size:14px}
+.surf,.surf.trail,.surf.route,.surf.ens,.surf.solo{background:none;color:var(--ink-soft);padding:0;font-size:14px;font-weight:600}
+.surf.ens{color:var(--violet)}
+.check{width:36px;height:36px;border-color:#CDBBF2}.check.on{background:var(--violet);border-color:var(--violet)}
+.srow.today .check:not(.on){border-color:var(--magenta)}
+.tb{border:2px solid var(--ink);border-radius:8px;overflow:hidden;text-align:center;background:#fff}
+.tb .b{background:var(--ink);color:#fff;font-size:14px;font-weight:700;padding:3px 0 5px}
+.tb .n{font-family:var(--display);font-style:italic;font-weight:800;font-size:28px;line-height:1;padding:12px 2px 4px;white-space:nowrap}
+.tb .u{display:block;font-size:12px;color:var(--ink-soft);padding-bottom:9px}
+.tbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* grands chiffres */
+.huge{white-space:nowrap;display:flex;align-items:baseline;gap:8px;font-family:var(--display);font-style:italic;font-weight:800;line-height:.8;letter-spacing:-.05em;padding-top:12px}
+.huge small{font-size:28px;letter-spacing:0}
+.trend{padding:12px 0;gap:12px}.trend:first-of-type{border-top:1px solid var(--line)}
+.trend .big{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;line-height:1;white-space:nowrap}.trend .big small{font-size:16px}
+/* lignes simples à la place des cartes */
+.plist{display:flex;flex-direction:column}.plist>*{border-top:1px solid var(--line)}
+.plist .card{border-width:1px 0 0;border-radius:0;padding:16px 0}
+.pmenu.card{border-width:1px 0 0;border-radius:0;padding:16px 0}
+.pico{background:#EFE8FF;border-radius:10px}
+/* déroulé */
+.steps{gap:14px}
+.step{align-items:center;gap:2px 12px;flex-wrap:wrap}
+.step .nt{flex-basis:100%;padding-left:24px;font-size:14px;line-height:1.35;color:var(--ink-soft)}
+.step .sq{width:12px;height:12px;border-radius:3px;flex:none}
+.step .b{flex:1;min-width:0;display:flex;flex-direction:column}
+.step .b b{font-size:16px}.step .b span{font-size:14px;color:var(--ink-soft);line-height:1.35}
+.step .p{font-family:var(--display);font-weight:700;font-size:18px;line-height:1;white-space:nowrap;text-align:right}
+.step .p small{font-size:12px;font-weight:600;color:var(--ink-soft);font-family:var(--body)}
+.step.w .p{font-size:22px}
+.rep{background:#EFE8FF;border:0;border-radius:10px;padding:14px 12px;gap:12px}
+.rep .rl{font-family:var(--display);font-style:italic;font-weight:800;font-size:18px;line-height:1;color:var(--violet)}
+.hrtag{color:var(--ink-soft);font-weight:500}
+.sdesc{margin:0;font-size:16px;line-height:1.5}
+/* réglages communs */
+.seg{background:#EFE8FF}.opts .opt,.opt{box-shadow:none}
+.wk{border-radius:8px}.wk.on{background:var(--violet);border-color:var(--violet)}.wk i.c{background:var(--violet)}.wk.on i.c{background:#fff}
+.sheet{border-radius:20px 20px 0 0}
+.tab.on{background:none;color:var(--violet)}
+.avatar.l{background:var(--mag-t)}
+.medal.got .mdisc{box-shadow:0 0 0 2px var(--mc)}
+@media (max-width:350px){.wday .n{letter-spacing:-.05em}}
+@media (min-width:900px){
+  .scroll.hasvh:not(.notab){padding-top:36px}
+  .vh{margin:0;border-radius:16px;padding:20px 24px 24px}
+  .tab.on{background:#EFE8FF}
+}
+@media (max-width:899.98px){
+  .navb .scroll.hasvh:not(.notab){padding-top:0}
+  .navb .hasvh .vh{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+}
+
 #tuto{position:fixed;inset:0;z-index:9998;background:linear-gradient(170deg,#FFF8FB 0%,#F7E8F2 55%,#EDE3FF 100%);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);animation:hpin .3s ease both;color:var(--ink)}
 #tuto.out{opacity:0;transition:opacity .25s}
 .tu-top{display:flex;align-items:center;gap:10px;min-height:40px}
@@ -1312,13 +1432,20 @@ function volChartMini(pl){const W=320,H=116,n=pl.vols.length,mx=Math.max(...pl.v
 function rngOf(v,goalPace){const P=paces(v),VV=3600/vmaFromVdot(v);return{E:[P.E[0],P.E[1]],M:[P.M*.985,P.M*1.015],T:[P.T*.975,P.T*1.025],I:[P.I*.97,P.I*1.03],K:[P.T10*.98,P.T10*1.02],G:[goalPace*.985,goalPace*1.015],R:[P.I*.92,P.I*.97],H:[P.I*1.1,P.I*1.2],HT:[P.T*1.15,P.T*1.28],HS:[P.I*1.04,P.I*1.12],HW:[Math.max(540,P.E[1]*1.45),Math.max(720,P.E[1]*1.9)],DH:[P.T*.94,P.T*1.0],V:[VV*.98,VV*1.03]}}
 // plage cardio de l'endurance fondamentale (60 à 72 % de ta réserve cardiaque)
 function hrEF(){const P=S.prof;if(!P||!P.maxHR||!P.rest||P.maxHR<=P.rest)return null;const f=k=>Math.round(P.rest+(P.maxHR-P.rest)*k);return[f(.6),f(.72)]}
-function stepsHTML(s,compact){const he=hrEF();const hrTag=x=>x.z==='E'&&he&&x.pace?` <span class="hrtag">ou ${he[0]}–${he[1]} bpm</span>`:'';
+function stepsHTML(s){const he=hrEF();const hrTag=x=>x.z==='E'&&he&&x.pace?`, <span class="hrtag">${he[0]} à ${he[1]} bpm</span>`:'';
+  const C={work:'#7226FF',steady:'#7226FF',recovery:'#BFAAF0',warmup:'#B79BFF',cooldown:'#B79BFF'};
   const row=x=>{const k=KIND[x.kind]||KIND.steady;const g=x.goal.d?(x.goal.d<1000?x.goal.d+' m':fkm(x.goal.d,x.goal.d%1000?1:0)+' km'):x.goal.t<60?x.goal.t+' s':x.goal.t%60?`${Math.floor(x.goal.t/60)} min ${x.goal.t%60}`:x.goal.t/60+' min';
-    const pc=x.pace?(Math.abs(x.pace[1]-x.pace[0])<4?fp((x.pace[0]+x.pace[1])/2)+' /km':`${fp(x.pace[0])} – ${fp(x.pace[1])} /km`):'Au ressenti';
-    if(x.kind==='work'&&x.pace){const m=(x.pace[0]+x.pace[1])/2;const ex=x.goal.d?`soit ${fp(x.goal.d/1000*m)} par ${g}`:`soit ≈ ${Math.round(x.goal.t/m*100)*10} m`;
-      return`<div class="step"><span class="bar" style="background:${k[1]}"></span><div class="b"><div class="r1"><span>${k[0]}</span><span>${g}</span></div><div class="tgt"><span class="lb">${x.z==='HW'?'Allure de marche à tenir':x.z==='DH'?'Allure à tenir en descente':/^H/.test(x.z||'')?'Allure à tenir en côte (pente 6 à 8 %)':'Allure à tenir'}</span><b>${pc}</b>${hrTag(x)}<span class="ex">${ex}</span></div>${!compact&&x.note?`<div class="r2" style="opacity:.75">${x.note}</div>`:''}</div></div>`}
-    return`<div class="step"><span class="bar" style="background:${k[1]};height:${compact?30:38}px"></span><div class="b"><div class="r1"><span>${k[0]}</span><span>${g}</span></div><div class="r2">${x.kind==='work'&&!x.pace?(x.note||'Effort soutenu'):pc+hrTag(x)+(!compact&&x.note?` · <span style="opacity:.75">${x.note}</span>`:'')}</div></div></div>`};
-  let h='';if(s.wu)h+=row(s.wu);s.b.forEach(b=>{h+=b.n>1?`<div class="rep"><span class="rl">↻ ${b.n} fois</span>${b.steps.map(row).join('')}</div>`:b.steps.map(row).join('')});if(s.cd)h+=row(s.cd);return`<div class="steps">${h}</div>`}
+    const pc=x.pace?(Math.abs(x.pace[1]-x.pace[0])<4?fp((x.pace[0]+x.pace[1])/2):`${fp(x.pace[0])} – ${fp(x.pace[1])}`)+' <small>/km</small>':'<small>Au ressenti</small>';
+    const w=x.kind==='work'&&x.pace;let sub=g;
+    if(w){const m=(x.pace[0]+x.pace[1])/2;sub+=x.goal.d?`, soit ${x.goal.d/1000*m>=3600?fh(x.goal.d/1000*m):fp(x.goal.d/1000*m)}`:`, soit ${Math.round(x.goal.t/m*100)*10} m`;
+      sub+=x.z==='HW'?' en marche':x.z==='DH'?' en descente':/^H/.test(x.z||'')?' en côte (pente 6 à 8 %)':''}
+    return`<div class="step ${w?'w':''}"><span class="sq" style="background:${C[x.kind]||C.steady}"></span><div class="b"><b>${k[0]}</b><span>${sub}${hrTag(x)}</span></div><span class="p">${pc}</span>${x.note?`<span class="nt">${x.note}</span>`:''}</div>`};
+  let h='';if(s.wu)h+=row(s.wu);s.b.forEach(b=>{h+=b.n>1?`<div class="rep"><span class="rl">${b.n} fois</span>${b.steps.map(row).join('')}</div>`:b.steps.map(row).join('')});if(s.cd)h+=row(s.cd);return`<div class="steps">${h}</div>`}
+// La séance dessinée en barres : largeur = durée, hauteur = intensité
+function stepsBars(s){const E=paces(S.prof.vdot).E,ep=(E[0]+E[1])/2;const L=flat(s).map(x=>({k:x.kind,t:x.goal.t||x.goal.d/1000*(x.pace?(x.pace[0]+x.pace[1])/2:ep)}));if(L.length<3)return'';
+  const T=L.reduce((a,x)=>a+x.t,0),W=354,H=92,g=L.length>24?1:2;let x=0,o='';const P={work:[1,'#7226FF'],steady:[.45,'#9C6BFF'],recovery:[.18,'#D9CDF5'],warmup:[.3,'#B79BFF'],cooldown:[.3,'#B79BFF']};
+  L.forEach(s=>{const[h,c]=P[s.k]||P.steady;const w=s.t/T*W;o+=`<rect x="${x.toFixed(1)}" y="${(H-h*H).toFixed(1)}" width="${Math.max(1.5,w-g).toFixed(1)}" height="${(h*H).toFixed(1)}" rx="${w>6?2:0}" fill="${c}"/>`;x+=w});
+  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Déroulé de la séance en barres" style="display:block;width:100%;height:92px">${o}</svg>`}
 // Choisir pour CETTE séance : avec ou sans poids (ex. pas chez toi ce jour-là)
 const heavyMode=()=>{const m=S.plan&&S.plan.renfoMode;return m==='mixte'?'mixte':'salle'};
 /* ---------- Débrief du coach : points positifs et axes d'amélioration ---------- */
@@ -1463,12 +1590,35 @@ function effOf(s){if(s.type==='renfo'&&s.renfo){const l=s.renfo.ids.map(id=>(EX.
 const effCol=v=>v<=3?'#07788A':v<=5?'#7226FF':v<=7?'#A85D00':'#CF1F47';
 // version lisible d'une couleur vive, pour les textes
 const dk=c=>({'#12AFC2':'#07788A','#E58A00':'#A85D00','#FF9F1C':'#A85D00','#E8335A':'#CF1F47','#0FA57A':'#0A7D5C','#16B387':'#0A7D5C','#F042FF':'#B812C8'}[String(c).toUpperCase()]||c);
+/* ---------- Dossards : le grand chiffre d'une séance, son titre court, le dossard et le mini-dossard ---------- */
+const n0=x=>String(x).replace(/,0$/,'');
+// kilomètres affichés : pour une course, sa vraie distance (sans l'échauffement)
+function kmOf(s){if(s.type==='race'){const r=s.xr&&(S.races||[]).find(x=>x.id===s.xr);const G=S.plan&&goalOf(S.plan);const k=s.xr?r&&+r.km:G&&(G.trail?G.km:G.m/1000);if(k)return k*1000}return sEst(s).d}
+function bigOf(s){if(s.type==='renfo')return[s.renfo.min,'min'];const e=sEst(s);if(s.type==='cross')return[Math.round(e.t/60),'min'];if(s.type==='test')return['VMA',''];
+  if(QUAL.includes(s.type)&&s.type!=='race'&&s.s){const B=s.s.b.filter(b=>b.n>1);const b=B.length===1&&!s.s.b.some(x=>x.n<2&&x.steps.some(y=>y.kind==='work'))&&B[0],w=b&&b.steps.filter(x=>x.kind==='work');
+    if(w&&w.length===1){const g=w[0].goal;const v=g.d?(g.d<1000?[g.d,'m']:[n0(fkm(g.d,g.d%1000?1:0)),'km']):g.t%60?[g.t,'s']:[g.t/60,'min'];return[b.n+'×'+v[0],v[1]]}}
+  return[n0(fkm(kmOf(s))),'km']}
+// taille du chiffre selon sa longueur, sans jamais dépasser le dossard
+const bigFs=(t,max=156)=>{const k=String(t).length*(/^[A-Z]+$/.test(t)?.78:.6);return`font-size:min(${max}px,calc((100vw - 132px) / ${k.toFixed(2)}),${Math.round(330/k)}px)`};
+const bigNo=([n,u],max)=>`<div class="no"><span style="${bigFs(n,max)}">${n}</span>${u?`<small>${u}</small>`:''}</div>`;
+const shortT=s=>{const t=noE(s.title);const m=/^(?:Sortie longue|Footing).*?,\s+(.+)$/.exec(t);if(s.type==='renfo'){const r=t.replace(/^Renfo coureur\s*(?:\w\s*·\s*)?/,'');return esc(r||t)}return esc(m?cap(m[1]):t)};
+const cel=(l,v)=>`<div class="cel"><span>${l}</span><b>${v}</b></div>`;
+function bibCells(s){const e=sEst(s);const d=cel('Durée',fmin(e.t));if(s.type==='renfo')return cel('Exercices',s.renfo.ids.length)+cel('Matériel',s.renfo.mode==='pdc'?'Aucun':'Poids')+cel('Effort',effOf(s)+'/10');
+  if(s.type==='cross')return cel('Matériel','Salle')+cel('Effort',effOf(s)+'/10');
+  const ef=cel('Effort',effOf(s)+'/10');if(bigOf(s)[1]!=='km'||String(bigOf(s)[0]).includes('×'))return d+cel('Distance',n0(fkm(e.d))+' km')+ef;
+  const he=hrEF(),f=flat(s.s);return d+cel('Allure /km',keyPace(s))+(he&&f.every(x=>x.z==='E')?cel('Cardio bpm',he[0]+'–'+he[1]):ef)}
+const bibBand=(a,b)=>`<div class="bd"><span>${a}</span><span>${b||''}</span></div><i class="ho l"></i><i class="ho r"></i>`;
+function bibS(s,o={}){const sf=surfOf(s);const st={completed:'Faite ✓',missed:'Manquée',skipped:'Passée'}[s.status]||(sf==='trail'?'Trail':sf==='route'?'Route':s.type==='renfo'?'Muscu':'');
+  return`<div class="bib2" ${o.open?`data-open="${s.id}" role="button" tabindex="0"`:''}>${bibBand(TYPES[s.type][0],st)}<div class="mid">${bigNo(bigOf(s))}<h1 class="ti">${/^(Sortie longue|Footing)( trail)? [\d,]+ km$/.test(noE(s.title))?PH[s.p]:shortT(s)}</h1>${o.open?`<span class="de">Voir le détail ${sm(ic('chevr'),18)}</span>`:''}</div><div class="pf"></div><div class="cp">${bibCells(s)}</div></div>`}
+const dShort=t=>cap(fr(t,{weekday:'short'}).replace('.',''))+' '+new Date(t).getDate();
+const miniB=(top,n,u,c='')=>`<span class="mb ${c}"><span class="b">${top}</span><span class="n">${n}</span><span class="u">${u}</span></span>`;
 const noE=t=>String(t||'').replace(/\s*(?:🏁|⭐|🔦|🎽|⚠️)\s*/gu,' ').trim();const sT=s=>esc(noE(s.title)),sP=s=>noE(s.purpose);
 function sessionRow(s){const t=TYPES[s.type];const e=sEst(s);
-  const sub=(s.type==='renfo'?`${s.renfo.min} min · ${s.renfo.ids.length} exercices`:s.type==='cross'?`${fmin(e.t)}`:`${isToday(s.date)?'':'≈ '}${fkm(e.d)} km · ${fmin(e.t)}`)+`${isToday(s.date)?' · ':' · effort '}<b style="color:${effCol(effOf(s))}">${effOf(s)}/10</b>`;
-  const st=s.status==='missed'?` · <span style="color:var(--bad);font-weight:700">${s.resolved?'Manquée':'À valider'}</span>`:s.status==='skipped'?(s.dropped?' · Retirée pour rééquilibrer':' · Passée'):s.moved?' · <span style="color:var(--violet);font-weight:700">Décalée</span>':'';
-  return`<div class="srow ${isToday(s.date)?'today':''} ${s.status==='completed'?'done':''}"><span class="thumb" data-open="${s.id}">${thumbOf(s)}<span class="dd"><small>${fr(s.date,{weekday:'short'}).replace('.','')}</small>${new Date(s.date).getDate()}</span></span><div class="main" data-open="${s.id}" role="button" tabindex="0"><div class="ty"><i style="background:${t[1]}"></i>${t[0]}${surfTag(s)}${togTag(s)}</div><div class="tt">${sT(s)}</div><div class="ss">${isToday(s.date)?'<b style="color:var(--violet)">Aujourd\'hui</b> · ':''}${sub}${s.sent?' · <span class="ei i-watch"></span> envoyée':''}${st}</div></div>${checkBtn(s)}</div>`}
-function runRow(r){const T=TYPES[r.kind]||TYPES.easy;return`<div class="srow" data-run="${r.id}" role="button" tabindex="0" style="cursor:pointer"><span class="thumb"><img src="${pic(r.kind||'easy',r.sid||r.id)}" alt="" loading="lazy"><span class="dd"><small>${fr(r.start,{weekday:'short'}).replace('.','')}</small>${new Date(r.start).getDate()}</span></span><div class="main"><div class="ty"><i style="background:${T[1]}"></i>${T[0]}</div><div class="tt">${esc(runTitle(r))}</div><div class="ss">${r.example?'Exemple':cap(rel(r.start))}</div></div><div style="text-align:right"><div class="num" style="font-weight:800;font-size:18px">${fkm(r.dist)} km</div><div class="muted small">${fp(r.dur/r.dist*1000)} /km</div></div></div>`}
+  const sub=(s.type==='renfo'?`${s.renfo.ids.length} exercices`:fmin(e.t))+`, effort ${effOf(s)}/10`;
+  const st=s.status==='missed'?`<span style="color:var(--bad);font-weight:700">${s.resolved?'Manquée':'À valider'}</span> · `:s.status==='skipped'?(s.dropped?'Retirée pour rééquilibrer · ':'Passée · '):s.moved?'<span style="color:var(--violet);font-weight:700">Décalée</span> · ':'';
+  const min=s.type==='renfo'||s.type==='cross';
+  return`<div class="srow ${isToday(s.date)&&s.status==='planned'?'today':''} ${s.status==='completed'?'done':''} ${['missed','skipped'].includes(s.status)?'ko':''}"><span data-open="${s.id}">${miniB(dShort(s.date),min?Math.round(e.t/60):n0(fkm(kmOf(s))),min?'min':'km')}</span><div class="main" data-open="${s.id}" role="button" tabindex="0"><div class="ty"><i style="background:${t[1]}"></i>${t[0]}${surfTag(s)}${togTag(s)}</div><div class="tt">${shortT(s)}</div><div class="ss">${st}${sub}${s.sent?' · <span class="ei i-watch"></span> envoyée':''}</div></div>${checkBtn(s)}</div>`}
+function runRow(r){const T=TYPES[r.kind]||TYPES.easy;return`<div class="srow" data-run="${r.id}" role="button" tabindex="0" style="cursor:pointer">${miniB(dShort(r.start),n0(fkm(r.dist)),'km','vi')}<div class="main"><div class="ty"><i style="background:${T[1]}"></i>${T[0]}</div><div class="tt">${esc(noE(runTitle(r)))}</div><div class="ss">${r.example?'Exemple':cap(rel(r.start))}</div></div><div class="num" style="font-weight:700;font-size:18px;white-space:nowrap">${fp(r.dur/r.dist*1000)}<span class="muted small"> /km</span></div></div>`}
 function weekKm(off=0){const m=+mon(new Date())-off*7*DAY;return S.runs.filter(r=>r.start>=m&&r.start<m+7*DAY).reduce((a,r)=>a+r.dist,0)}
 function weekPlanned(off=0){if(!S.plan)return 0;const m=+mon(new Date())-off*7*DAY,e=m+7*DAY;return S.plan.sessions.filter(s=>s.date>=m&&s.date<e&&s.type!=='renfo').reduce((a,s)=>a+sEst(s).d,0)}
 function rel(t){const d=Math.round((+sod(Date.now())-+sod(t))/DAY);return d<=0?"aujourd'hui":d===1?'hier':`il y a ${d} jours`}
@@ -1480,33 +1630,40 @@ function loadStatus(at=Date.now()){const a=S.runs.filter(r=>r.start>at-7*DAY&&r.
 /* =========================================================
    Accueil
    ========================================================= */
+const WL={easy:'Footing',recovery:'Récup',long:'Longue',tempo:'Seuil',intervals:'Fract.',hills:'Côtes',fartlek:'Fartlek',racePace:'Allure',race:'Course',test:'Test',renfo:'Renfo',cross:'Vélo'};
+// La semaine en une ligne : fait, à faire, aujourd'hui, repos
+function weekLine(){const m=+mon(new Date());const t0=+sod(new Date());let o='';
+  for(let i=0;i<7;i++){const d=addD(m,i);const L=S.plan?S.plan.sessions.filter(s=>+sod(s.date)===d&&s.status!=='skipped'):[];const s=L.find(x=>x.type!=='renfo')||L[0];const au=d===t0;const j=cap(fr(d,{weekday:'short'}).replace('.',''));
+    if(!s){const r=S.runs.find(r=>+sod(r.start)===d);o+=r?`<button data-run="${r.id}" class="wr"><span class="j">${j}</span><span class="c ok">${ic('check')}</span><span class="n">${n0(fkm(r.dist))} km</span></button>`:`<div><span class="j">${j}</span><span class="c off ${au?'au':''}"></span><span class="n">${au&&S.plan?'Repos':''}</span></div>`;continue}
+    const e=sEst(s);const k=kmOf(s)/1000;const v=s.type==='renfo'||s.type==='cross'?Math.round(e.t/60):k>=10?Math.round(k):n0(fkm(k*1000));
+    o+=`<button data-open="${s.id}" aria-label="${esc(noE(s.title))}"><span class="j">${j}</span><span class="c ${s.status==='completed'?'ok':s.status==='missed'?'ko':au?'au':''}">${s.status==='completed'?ic('check'):s.status==='missed'?'!':v}</span><span class="n">${WL[s.type]||''}</span></button>`}
+  return`<div class="wday">${o}</div>`}
+function vTop(d,o=''){const p=S.prof;return`<div class="vtop"><span class="mk">${MARK}</span><span class="d">${d}</span>${o}<button class="avatar" data-tab="profile" aria-label="Profil">${esc(p.first[0])}</button></div>`}
 function scrHome(){const p=S.prof,pl=S.plan;
   const today=pl?pl.sessions.filter(s=>isToday(s.date)&&s.status!=='skipped'):[];
-  const run=today.find(s=>s.type!=='renfo');const rf=today.find(s=>s.type==='renfo');
+  const run=today.find(s=>s.type!=='renfo'),rf=today.find(s=>s.type==='renfo');const main=run||rf;
   const next=pl&&pl.sessions.find(s=>s.date>=+sod(new Date())&&!isToday(s.date)&&s.status==='planned');
-  const watchN=(WN[p.watch]||WN.none)[1];
-  let h=`<div class="h">${logo()}<span class="sp"></span><button class="circle ${CLOUD.timer||CLOUD.pushing||CLOUD.pending?'sy-wait':CLOUD.lastOk?'sy-ok':''}" data-act="sync" aria-label="Synchroniser">${ic('sync')}</button><span class="avatar ${p.sex==='f'?'l':''}" data-tab="profile" role="button" tabindex="0" aria-label="Profil">${esc(p.first[0])}</span></div>
-  <div><h1 class="t">Salut ${esc(p.first)}.</h1><p class="muted" style="margin:6px 0 0">${cap(fr(Date.now(),{weekday:'long',day:'numeric',month:'long'}))}${run?' · une séance t\'attend':pl?' · journée sans course':''}</p></div>`;
+  const sync=`<button class="circle ${CLOUD.timer||CLOUD.pushing||CLOUD.pending?'sy-wait':CLOUD.lastOk?'sy-ok':''}" data-act="sync" aria-label="Synchroniser">${ic('sync')}</button>`;
+  let h=`<div class="vh ${pl&&!main?'calm':''}">${vTop(cap(fr(Date.now(),{weekday:'long',day:'numeric',month:'long'})),sync)}`;
+  if(!pl)h+=`<div class="bib2">${bibBand('Ton objectif','Jour J')}<div class="mid">${bigNo(['J-?',''],120)}<h1 class="ti">Crée ton plan d'entraînement</h1><p class="tx">Choisis ta course, ton objectif et tes jours : RunForMe construit ton programme jusqu'au jour J.</p></div></div><button class="btn now" data-act="newplan">Créer mon plan</button>`;
+  else if(main){h+=bibS(main,{open:true});
+    if(main.status==='planned')h+=`<button class="btn now" data-check="${main.id}">${sm(ic('check'),20)} Je l'ai faite</button><div class="vact">${main.type!=='renfo'?`<button data-copyw="${main.id}">Sur ma montre</button>`:''}${main.xr?'':`<button data-move="${main.id}">Décaler</button>`}<button data-notdone="${main.id}">Pas faite</button></div>`;
+    else if(main.status==='completed')h+=main.type==='renfo'?'':`<button class="btn wh" data-act="debrief" data-sid="${main.id}"><span class="ei i-brain"></span> Débrief du coach</button><div class="vact"><button data-act="share" data-sid="${main.id}">Partager ma séance</button></div>`}
+  else{const nb=next&&bigOf(next);h+=`<div class="bib2">${bibBand('Jour off','Récup')}<div class="mid">${bigNo(['Repos',''],100)}<h1 class="tx">Ton corps progresse aussi aujourd'hui. Marche ou mobilité douce, si tu veux.</h1></div>${next?`<div class="pf"></div><div class="cp"><button class="cpl" data-open="${next.id}"><span class="n">${nb[0]}${nb[1]&&String(nb[0]).length<4?`<small style="font-size:16px"> ${nb[1]}</small>`:''}</span><span class="t"><span>${+sod(next.date)===addD(sod(new Date()),1)?'Demain':cap(fr(next.date,{weekday:'long',day:'numeric',month:'long'}))}</span><b>${shortT(next)}</b></span>${sm(ic('chevr'),20)}</button></div>`:''}</div><button class="btn ol" data-act="mobsheet">5 min de mobilité</button>`}
+  h+=`</div>`;
   {const rs=pl&&pl.ramp&&pl.ramp.starts.filter(s=>Date.now()>=s.t&&Date.now()-s.t<21*DAY&&!(pl.rampSeen||[]).includes(s.k)).pop();
-   if(rs)h+=`<div class="card h" style="gap:12px;background:linear-gradient(135deg,#FFE5F1,#F1E8FF);border-color:transparent">${badge('flame','#7226FF',40)}<div style="flex:1"><b>Nouveau palier : ${rs.k} sorties par semaine</b><div class="small muted">Bravo pour ta régularité ! Nouveau jour de course : le ${WDN(pl.ramp.order[rs.k-1])}. Il commence par un footing facile.</div></div><button class="circle" data-act="rampok" data-k="${rs.k}" aria-label="Fermer">✕</button></div>`}
+   if(rs)h+=`<div class="card h" style="gap:12px;background:var(--pink);border-color:transparent">${badge('flame','#7226FF',40)}<div style="flex:1"><b>Nouveau palier : ${rs.k} sorties par semaine</b><div class="small muted">Bravo pour ta régularité ! Nouveau jour de course : le ${WDN(pl.ramp.order[rs.k-1])}. Il commence par un footing facile.</div></div><button class="circle" data-act="rampok" data-k="${rs.k}" aria-label="Fermer">✕</button></div>`}
   h+=syncPromptCard()+postCard()+painCardHome()+newRecCard()+monthCard()+shoeHomeCard()+shoeRaceCard();
   const pending=pl?pl.sessions.filter(s=>s.status==='missed'&&!s.resolved).slice(-2).reverse():[];
-  pending.forEach(s=>{h+=`<div class="card v" style="gap:12px;border-color:rgba(229,138,0,.45)"><div class="h" style="gap:12px"><span class="thumb" style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex:none">${thumbOf(s)}</span><div style="flex:1;min-width:0"><span class="chip w">À valider · ${fr(s.date,{weekday:'long',day:'numeric'})}</span><div style="font-weight:700;margin-top:4px">${sT(s)}</div></div></div><div class="pair"><button class="btn sm yes" style="width:100%" data-act="didit" data-id="${s.id}">${sm(ic('check'),16)} Je l'ai faite</button><button class="btn sm no2" style="width:100%" data-notdone="${s.id}">✕ Pas faite</button></div></div>`});
-  if(!pl)h+=`<div class="today"><div class="photo" style="height:220px"><img src="${RO[17]}" alt="Coureuse pendant un marathon en ville"><div class="in"><span class="tag glass">Ton objectif</span><div class="ttl">Crée ton plan d'entraînement</div></div></div><div class="body"><span class="muted">Choisis ta course, ton objectif et tes jours : RunForMe construit ton programme jusqu'au jour J.</span><button class="btn" data-act="newplan">Créer mon plan</button></div></div>`;
-  else if(run){const t=TYPES[run.type];const e=sEst(run);
-    h+=`<div class="today"><div class="photo" data-open="${run.id}" role="button" tabindex="0" style="cursor:pointer"><img src="${pic(run.type,run.id)}" alt=""><div class="in"><div class="h" style="gap:6px;flex-wrap:wrap"><span class="tag"><i style="background:${t[1]}"></i>${t[0]}</span>${run.status!=='completed'&&surfOf(run)?`<span class="tag glass">${surfOf(run)==='trail'?'<span class="ei i-mount"></span> Trail':'<span class="ei i-road"></span> Route'}</span>`:''}${run.status==='completed'?'<span class="tag" style="color:var(--good)">✓ Faite</span>':''}</div><div class="ttl">${sT(run)}</div></div></div>
-    <div class="body"><div class="bib"><div><div class="l">Distance</div><div class="x">${fkm(e.d)}<small> km</small></div></div><div><div class="l">Durée</div><div class="x">${fmin(e.t).replace(' min','<small> min</small>')}</div></div><div><div class="l">Allure clé</div><div class="x">${keyPace(run)}</div></div></div>${stepsHTML(run.s,true)}
-    ${run.status==='planned'?`<button class="btn yes" data-check="${run.id}">${sm(ic('check','#fff'),18)} Je l'ai faite</button><button class="btn s" data-copyw="${run.id}">${sm(ic('watch'),17)} Mettre la séance sur ma montre</button><div class="hmin">${run.xr?'':`<button class="link" data-move="${run.id}">${sm(ic('move'),15)} Décaler</button>`}<button class="link" data-notdone="${run.id}" style="color:var(--bad)">✕ Pas faite</button></div>`:''}</div></div>`}
-  else h+=`<div class="card h" style="gap:14px;background:var(--pink);border-color:transparent">${badge('leaf','#12AFC2',46)}<div><b>Pas de course aujourd'hui</b><div class="muted small">La progression se fait aussi pendant la récupération. Marche, mobilité ou étirements doux.</div></div></div>`;
-  if(rf)h+=`<div class="sec"><h2>Renfo du jour</h2></div>${sessionRow(rf)}`;
-  if(pl&&!run&&next)h+=`<div class="sec"><h2>Prochaine séance</h2></div>${sessionRow(next)}`;
+  pending.forEach(s=>{h+=`<div class="card v" style="gap:12px;border-color:rgba(229,138,0,.45)"><div class="h" style="gap:12px">${miniB(dShort(s.date),bigOf(s)[0].toString().includes('×')?n0(fkm(sEst(s).d)):bigOf(s)[0],s.type==='renfo'||s.type==='cross'?'min':s.type==='test'?'test':'km')}<div style="flex:1;min-width:0"><span class="chip w">À valider · ${fr(s.date,{weekday:'long',day:'numeric'})}</span><div style="font-weight:700;margin-top:4px">${sT(s)}</div></div></div><div class="pair"><button class="btn sm yes" style="width:100%" data-act="didit" data-id="${s.id}">${sm(ic('check'),16)} Je l'ai faite</button><button class="btn sm no2" style="width:100%" data-notdone="${s.id}">✕ Pas faite</button></div></div>`});
+  if(run&&rf)h+=`<div class="wsec"><h2>Renfo du jour</h2></div>${sessionRow(rf)}`;
   if(pl&&needWeekly())h+=`<div class="card h" style="gap:12px">${badge('smile','#F042FF',42)}<div style="flex:1"><b>Bilan de la semaine</b><div class="muted small">30 secondes pour adapter la semaine prochaine.</div></div><button class="btn sm" data-act="weekly">Faire</button></div>`;
-  const G=pl&&goalOf(pl);const jx=pl?Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY)):0;
-  h+=`<div class="sec"><h2>Ma semaine</h2><a data-tab="stats" role="button" tabindex="0">Statistiques</a></div><div class="card h" style="gap:16px">${rings(true)}<div class="v" style="gap:8px;flex:1">${ringLegend()}</div></div>
-  <div class="tiles">${pl?`<div class="dossard"><span class="band"></span><span class="pin" style="left:10px"></span><span class="pin" style="right:10px"></span><div class="big"><small>${G.free?'S':'J-'}</small>${G.free?curWeek()+1:jx}</div><div style="flex:1;min-width:0"><div class="dtl">${esc(pl.name||G.L)}</div><div style="font-weight:700">${G.free?`Semaine ${curWeek()+1} sur ${pl.weeks}`:cap(fr(pl.race,{weekday:'long',day:'numeric',month:'long'}))}</div><div class="muted small">${G.free?'Fin le '+fr(pl.race,{day:'numeric',month:'long'}):(G.trail?G.dp+' m D+ · ':'')+(pl.goalMode==='finish'?'Objectif : finir en forme':'Objectif '+fgoal(G,pl.goalPace*G.m/1000))}</div></div></div>`:''}</div>`;
+  const G=pl&&goalOf(pl);const jx=pl?Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY)):0;const kd=weekKm()/1000,kp=weekPlanned()/1000;
+  h+=`<div class="wsec"><h2>${pl&&curWeek()<pl.weeks?'Semaine '+(curWeek()+1):'Ma semaine'}</h2><span>${n0(f1(kd))} km${kp?' sur '+n0(f1(kp)):''}</span></div>${weekLine()}`;
+  if(pl)h+=`<button class="jrow" ${G.free?'data-tab="plan"':'data-act="profsec" data-v="courses"'}><span class="n">${G.free?'S'+(curWeek()+1):'J-'+jx}</span><span class="t"><b>${esc(pl.name||G.L)}</b><span>${G.free?`Semaine ${curWeek()+1} sur ${pl.weeks}`:fr(pl.race,{day:'numeric',month:'long',year:'numeric'})+(G.trail?`, ${n0(fkm(G.km*1000))} km`:'')+(pl.goalMode==='finish'?'':', '+fgoal(G,pl.goalPace*G.m/1000))}</span></span></button>`;
   const last=[...S.runs].sort((a,b)=>b.start-a.start)[0];
-  if(last)h+=`<div class="sec"><h2>Dernière sortie</h2><a data-tab="stats" role="button" tabindex="0">Historique</a></div><div class="card v" style="gap:10px;cursor:pointer" data-run="${last.id}" role="button" tabindex="0"><div class="h"><div style="flex:1"><b>${esc(runTitle(last))}</b><div class="muted small">${cap(rel(last.start))}</div></div><span class="chip f">${fkm(last.dist)} km</span></div>${hrChart(last.hr,70,false)}<div class="metrics"><div class="m"><div class="l">Allure</div><div class="x">${fp(last.dur/last.dist*1000)} <small>/km</small></div></div><div class="m"><div class="l">Durée</div><div class="x">${fdur(last.dur)}</div></div>${last.avg?`<div class="m"><div class="l">FC moy.</div><div class="x">${last.avg} <small>bpm</small></div></div>`:''}</div></div>`;
-  {const P=DUO.partner,pr=P&&P.share&&P.share.done&&P.share.done[0];if(pr){h+=`<div class="srow" data-tab="duo" role="button" tabindex="0" style="cursor:pointer;padding:10px 12px"><span class="avatar ${P.share.sex==='f'?'l':''}" style="width:42px;height:42px">${esc((P.first||'?')[0])}</span><div class="main"><div class="tt">${esc(P.first)} a fait ${esc(pr.title)}</div><div class="ss">${cap(rel(pr.date))} · ${DUO.sent[pr.id]?'bravo envoyé 👏':'envoie-lui un bravo'}</div></div>${ic('chevr').replace('<svg','<svg width="18" height="18" style="color:var(--ink-soft)"')}</div>`}}
+  if(last)h+=`<div class="wsec"><h2>Dernière sortie</h2><button class="link" data-tab="stats">Historique</button></div>${runRow(last)}`;
+  {const P=DUO.partner,pr=P&&P.share&&P.share.done&&P.share.done[0];if(pr){h+=`<div class="srow" data-tab="duo" role="button" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);padding-top:12px"><span class="avatar ${P.share.sex==='f'?'l':''}" style="width:42px;height:42px">${esc((P.first||'?')[0])}</span><div class="main"><div class="tt">${esc(P.first)} a fait ${esc(pr.title)}</div><div class="ss">${cap(rel(pr.date))} · ${DUO.sent[pr.id]?'bravo envoyé 👏':'envoie-lui un bravo'}</div></div>${ic('chevr').replace('<svg','<svg width="18" height="18" style="color:var(--ink-soft)"')}</div>`}}
   return h}
 function keyPace(s){const f=flat(s.s);const w=f.find(x=>x.kind==='work'&&x.pace)||f.find(x=>x.pace);return w?fp((w.pace[0]+w.pace[1])/2):'–'}
 function needWeekly(){if(!S.plan)return false;const w=curWeek()-1;if(w<0||S.weekly[w])return false;return sessionsWeek(w).length>0}
@@ -1541,10 +1698,12 @@ function scrPlan(){const pl=S.plan;
   if(!pl)return`<h1 class="t">Plan</h1><div class="card empty"><span class="ill">${ic('cal')}</span><b style="font-size:18px">Aucun plan en cours</b><span class="muted">Choisis ta course, ton objectif et tes jours de course : RunForMe construit ton programme jusqu'au jour J.</span><button class="btn" data-act="newplan">Créer mon plan</button></div>`;
   const w=S.week??curWeek();const ss=sessionsWeek(w);const G=goalOf(pl);const ph=(ss.find(s=>s.type!=='renfo')||{}).p||'base';
   const km=ss.filter(s=>s.type!=='renfo').reduce((a,s)=>a+sEst(s).d,0);
-  return`<div class="h" style="align-items:flex-start"><div style="flex:1"><span class="eyebrow">${G.free?`Programme ${pl.weeks} semaines · fin le ${fr(pl.race,{day:'numeric',month:'long'})}`:`${G.L} · J-${Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY))}`}</span><h1 class="t">${esc(pl.name||(G.free?G.L:'Objectif '+G.L))}</h1></div><button class="circle" data-act="planmenu" aria-label="Options du plan" aria-expanded="false">•••</button></div>
+  const cw=curWeek();const jx=Math.max(0,Math.round((sod(pl.race)-sod(new Date()))/DAY));
+  return`<div class="vh" style="padding-bottom:0;gap:18px"><div class="vtop" style="align-items:flex-start"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><h1 class="t">${esc(pl.name||(G.free?G.L:'Objectif '+G.L))}</h1><span class="vsub">${G.free?`Programme de ${pl.weeks} semaines, jusqu'au ${fr(pl.race,{day:'numeric',month:'long'})}`:`${G.trail?`${n0(fkm(G.km*1000))} km, ${G.dp} m D+`:G.L}, le ${fr(pl.race,{day:'numeric',month:'long',year:'numeric'})}`}</span></div><button class="circle" data-act="planmenu" aria-label="Options du plan" aria-expanded="false">•••</button></div>
+  <div class="h" style="align-items:baseline;justify-content:space-between;padding-left:8px"><span class="huge" style="font-size:64px;padding:0;letter-spacing:-.03em">${G.free?'S'+(cw+1):'J-'+jx}</span><span class="vsub">${cw>=pl.weeks?`récup ${cw-pl.weeks+1} sur ${pl.postWeeks}`:`semaine ${cw+1} sur ${pl.weeks}`}</span></div>${planProfile(pl,cw)}</div>
   <div id="pmenu" hidden class="card v" style="gap:8px"><button class="btn s" data-act="sendweek">${S.prof.watch==='garmin'?'Envoyer la prochaine séance à la Garmin':COPYW(S.prof.watch)?'Voir la prochaine séance à recopier':'Envoyer les 7 prochains jours à la montre'}</button><button class="btn s" data-act="editplan"><span class="ei i-cog"></span> Modifier mon plan (jours, paliers, intensité)</button>${DUO.partner?`<button class="btn s" data-act="syncdays"><span class="ei i-hands"></span> Nos jours ensemble</button>`:''}<button class="btn s" data-act="ics"><span class="ei i-cal"></span> Ajouter mes séances à mon calendrier</button><button class="btn s" data-act="review"><span class="ei i-trend"></span> Ma progression (avant / après)</button><button class="btn s" data-act="ease">Alléger la semaine (fatigue, maladie)</button><button class="btn s" data-act="newplan">Nouveau plan</button><button class="btn s" data-act="delplan" style="color:var(--bad)">Supprimer le plan</button></div>
   <div class="weeks" id="weeks">${Array.from({length:totalWeeks(pl)},(_,i)=>{const s=sessionsWeek(i);const done=s.length&&s.every(x=>x.status!=='planned');const rw=i>=pl.weeks;return`<button class="wk ${i===w?'on':''} ${rw?'rec':''}" data-week="${i}" aria-label="${rw?'Récupération semaine '+(i-pl.weeks+1):'Semaine '+(i+1)}">${rw?'R'+(i-pl.weeks+1):'S'+(i+1)}<i class="${done?'c':''}" style="${i===curWeek()&&!done&&i!==w?'opacity:1;background:#F042FF':''}"></i></button>`}).join('')}</div>
-  <div style="padding:6px 2px 0"><div class="h" style="gap:10px;justify-content:space-between"><h2 class="t">${w>=pl.weeks?'Récupération · semaine '+(w-pl.weeks+1)+' / '+pl.postWeeks:'Semaine '+(w+1)+(w%4===3&&!['peak','taper'].includes(ph)?' (allégée)':'')}</h2>${w<pl.weeks?`<span class="chip">${PH[ph]}</span>`:''}</div><div class="muted small">${fr(wkT(pl,w),{day:'numeric',month:'short'})} – ${fr(wkT(pl,w)+6.5*DAY,{day:'numeric',month:'short'})} · ≈ ${Math.round(km/1000)} km · ${ss.filter(s=>s.status==='completed').length}/${ss.length} faites</div></div>
+  <div><div class="h" style="gap:10px;justify-content:space-between"><h2 class="t">${w>=pl.weeks?'Récupération · semaine '+(w-pl.weeks+1)+' / '+pl.postWeeks:'Semaine '+(w+1)+(w%4===3&&!['peak','taper'].includes(ph)?' (allégée)':'')}</h2>${w<pl.weeks?`<span class="chip">${PH[ph]}</span>`:''}</div><div class="muted" style="margin-top:4px">${fr(wkT(pl,w),{day:'numeric',month:'short'})} – ${fr(wkT(pl,w)+6.5*DAY,{day:'numeric',month:'short'})} · ≈ ${Math.round(km/1000)} km · ${ss.filter(s=>s.status==='completed').length}/${ss.length} faites</div></div>
   <div class="list">${ss.map(sessionRow).join('')||'<div class="card muted">Pas de séance cette semaine.</div>'}</div>
   <p class="muted small" style="margin:0;text-align:center">Coche une séance quand elle est faite. Si tu ne l'as pas faite, ouvre-la et touche « Pas faite » : RunForMe décale la suite et rééquilibre le plan.</p>
   ${w<curWeek()&&!S.weekly[w]?`<button class="btn s" data-act="weekly" data-wk="${w}">Faire le bilan de la semaine ${w+1}</button>`:''}
@@ -1552,17 +1711,26 @@ function scrPlan(){const pl=S.plan;
   <div class="card v" style="gap:12px"><div class="h" style="flex-wrap:wrap;gap:6px"><span class="chip f">${PH[(sessionsWeek(curWeek()).find(s=>s.type!=='renfo')||{}).p||'base']}</span><span class="chip">${{cautious:'Prudent',standard:'Standard',ambitious:'Ambitieux'}[pl.mode]}</span><span class="chip">${rampNow(pl)} courses${pl.sessions.some(s=>s.type==='renfo')?' + 1 renfo':''} / sem.</span></div>
    <div class="metrics"><div class="m"><div class="l">${curWeek()>=pl.weeks?'Récup':'Semaine'}</div><div class="x">${curWeek()>=pl.weeks?(curWeek()-pl.weeks+1)+'<small> / '+pl.postWeeks+'</small>':(curWeek()+1)+'<small> / '+pl.weeks+'</small>'}</div></div><div class="m"><div class="l">Objectif</div><div class="x" style="font-size:16px">${G.free?{forme:'Forme',vitesse:'Vitesse',endurance:'Endurance',reprise:'Reprise'}[G.fg]:pl.goalMode==='finish'?'Finir':fgoal(G,pl.goalPace*G.m/1000)}</div></div><div class="m"><div class="l">Aujourd'hui</div><div class="x" style="font-size:16px">${fgoal(G,predG(G,S.prof.vdot))}</div></div></div>
    <div class="progress"><i style="width:${prog()*100}%"></i></div><span class="muted small">${Math.round(prog()*100)} % des séances réalisées</span></div>
-  ${rampPlanCard(pl)}
-  ${paceCard(pl)}`}
+  <div class="plist">${rampPlanCard(pl)}${paceCard(pl)}</div>`}
+// Tout le plan vu comme un profil de trail : hauteur = kilomètres de la semaine
+function planProfile(pl,cw){const n=totalWeeks(pl);const K=Array.from({length:n},()=>0);pl.sessions.forEach(x=>{if(x.type!=='renfo'&&(x.type!=='race'||x.xr)&&K[x.w]!=null)K[x.w]+=sEst(x).d});const W=390,H=104,mx=Math.max(...K,1);if(n<2)return'';
+  const P=K.map((k,i)=>[i*W/(n-1),H-8-k/mx*(H-26)]);const soft=p=>p.slice(1).reduce((o,[c,d],i)=>{const[a,b]=p[i],m=(a+c)/2;return o+`C${m.toFixed(1)} ${b.toFixed(1)} ${m.toFixed(1)} ${d.toFixed(1)} ${c.toFixed(1)} ${d.toFixed(1)} `},`M0 ${H} L${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)} `);
+  const[x,y]=P[cw];return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Kilomètres par semaine, du début du plan à la course" style="display:block;height:104px;margin:0 -18px;width:calc(100% + 36px)"><path d="${soft(P)}L${W} ${H} Z" fill="#fff" fill-opacity=".24"/>${cw?`<path d="${soft(P.slice(0,cw+1))}L${x.toFixed(1)} ${H} Z" fill="#fff"/>`:''}<path d="M${Math.max(3,x).toFixed(1)} ${H} V12" stroke="#F042FF" stroke-width="3"/></svg>`}
 
 function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s){S.view=null;return scrPlan()}const t=TYPES[s.type];const e=sEst(s);const run=S.runs.find(r=>r.sid===id);
-  const img=s.type==='renfo'?(still(s.renfo.ids.find(i=>still(i)))||'media/exercices/chaise.jpg'):pic(s.type,s.id);
-  let h=`<div class="photo cover"><img src="${img}" alt=""><div class="top"><button class="circle onph" data-act="back" aria-label="Retour">${ic('chevl')}</button>${s.sent?'<span class="tag"><span class="ei i-watch"></span> Sur la montre</span>':''}</div>
-  <div class="in"><div class="h" style="gap:6px;flex-wrap:wrap"><span class="tag"><i style="background:${t[1]}"></i>${t[0]}</span>${s.status==='planned'&&surfOf(s)?`<span class="tag glass">${surfOf(s)==='trail'?'<span class="ei i-mount"></span> Trail':'<span class="ei i-road"></span> Route'}</span>`:''}${s.status==='planned'?'':`<span class="tag glass">${{completed:'✓ Faite',missed:'Manquée',skipped:'Passée'}[s.status]||''}</span>`}</div><div class="ttl">${sT(s)}</div><div style="font-size:14px;opacity:.9">${cap(fr(s.date,{weekday:'long',day:'numeric',month:'long'}))}${s.moved?' · décalée':''}</div></div></div>`;
-  if(s.type==='renfo')h+=`<div class="bib" style="background:#fff"><div><div class="l">Durée</div><div class="x">${s.renfo.min}<small> min</small></div></div><div><div class="l">Exercices</div><div class="x">${s.renfo.ids.length}</div></div><div><div class="l">Matériel</div><div class="x" style="font-size:18px">${s.renfo.mode==='pdc'?'Aucun':'Poids'}</div></div></div>${s.status!=='completed'?renfoSwitch(s):''}<span style="font-size:14px;line-height:1.45">${sP(s)}</span>
+  let h=`<div class="vh"><div class="vtop"><button class="circle" data-act="back" aria-label="Retour">${ic('chevl')}</button><span class="d">${cap(fr(s.date,{weekday:'long',day:'numeric',month:'long'}))}${s.moved?', décalée':''}</span>${s.sent?'<span class="vsub"><span class="ei i-watch"></span> Sur la montre</span>':''}</div>${bibS(s)}</div>`;
+  let acts='';
+  if(s.status!=='completed'){
+    const more=`<button class="btn s" data-skip="${s.id}">Passer cette séance</button>${QUAL.includes(s.type)&&s.type!=='race'?`<button class="btn s" data-easy="${s.id}">${sm(ic('leaf'),17)} Transformer en footing facile</button>`:''}${['easy','recovery','long','tempo','intervals','fartlek','hills'].includes(s.type)?`<button class="btn s" data-cross="${s.id}">${sm(ic('wave'),17)} Remplacer par vélo ou rameur</button>`:''}`;
+    const fut=+sod(s.date)>+sod(new Date());const mo=s.type!=='renfo'?`<button class="btn ${fut?'':'s'}" data-copyw="${s.id}">${sm(ic('watch'),18)} Mettre sur ma montre</button>`:'',ok=`<button class="btn ${fut?(mo?'s':''):'now'}" data-check="${s.id}">${sm(ic('check'),18)} Je l'ai faite</button>`;
+    acts=`<div class="v" style="gap:10px">${fut?mo+ok:ok+mo}<div class="hmin">${s.xr?`<button class="link" data-act="profsec" data-v="courses">${sm(ic('flag'),15)} Mes courses</button>`:`<button class="link" data-move="${s.id}">${sm(ic('move'),15)} Décaler</button>`}<button class="link" data-notdone="${s.id}" style="color:var(--bad)">✕ Pas faite</button></div>
+    <details class="more"><summary>Plus d'options ${sm(ic('chevr'),18)}</summary><div class="v" style="gap:10px">${more}</div></details></div>`}
+  else acts=`<button class="btn" data-act="debrief" data-sid="${s.id}"><span class="ei i-brain"></span> Débrief du coach</button><button class="btn s" data-act="share" data-sid="${s.id}"><span class="ei i-camera"></span> Partager ma séance</button>${(()=>{const rr=S.runs.find(x=>x.sid===s.id);return rr?`<button class="btn s" data-re="${rr.id}:stats"><span class="ei i-pen"></span> Modifier temps, distance, cardio</button>`:''})()}<button class="btn s" data-check="${s.id}">Annuler « faite »</button>`;
+  if(s.type==='renfo')h+=`${s.status!=='completed'?renfoSwitch(s):''}<p class="sdesc">${sP(s)}</p>
    <div class="card v" style="gap:12px"><b>Déroulé</b><span class="muted small">Échauffe-toi 5 min (montées de genoux, rotations de hanches). Fais ${s.renfo.sets} séries de chaque exercice, avec 30 à 45 s de repos entre les séries.</span>${renfoHTML(s.renfo)}<span class="muted small" style="display:flex;align-items:center;gap:6px"><span class="ei i-play v"></span> Touche un exercice pour voir sa vidéo</span></div>`;
-  else h+=`<div class="bib" style="background:#fff">${s.type==='cross'?`<div><div class="l">Matériel</div><div class="x" style="font-size:18px">Salle</div></div>`:`<div><div class="l">Distance</div><div class="x">${fkm(e.d)}<small> km</small></div></div>`}<div><div class="l">Durée</div><div class="x">${fmin(e.t).replace(' min','<small> min</small>')}</div></div><div><div class="l">Effort</div><div class="x" style="color:${effCol(effOf(s))}">${effOf(s)}<small>/10</small></div></div></div><span style="font-size:14px;line-height:1.45">${sP(s)}</span>${s.status==='planned'?polesTip(s):''}
-  <div class="card v" style="gap:10px"><b>Déroulé</b>${stepsHTML(s.s,false)}</div>`;
+  else h+=`<p class="sdesc">${sP(s)}</p>${s.status==='planned'?polesTip(s):''}
+<div class="wsec"><h2>Déroulé</h2></div>${stepsBars(s.s)}${stepsHTML(s.s)}`;
+  h+=acts;
   if(surfOf(s)&&['planned','completed'].includes(s.status))h+=`<div class="card h" style="gap:10px;align-items:center"><b style="flex:1">Terrain</b><div class="seg" style="width:auto">${[['trail','<span class="ei i-mount"></span> Trail'],['route','<span class="ei i-road"></span> Route']].map(x=>`<button class="${surfOf(s)===x[0]?'on':''}" data-act="surf" data-id="${s.id}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
   if(s.adj)h+=`<div class="card h" style="gap:10px;background:rgba(229,138,0,.1);border-color:transparent">${ic('info').replace('<svg','<svg width="20" height="20" style="color:#9a5b00;flex:none"')}<span class="small">${s.adj}</span></div>`;
   if(s.type==='race'){const rc=s.xr?(S.races||[]).find(r=>r.id===s.xr):null;const pl=S.plan;
@@ -1571,11 +1739,6 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
   h+=mobilityCard(s);
   if(run)h+=`<div class="sec"><h2>Réalisé</h2></div>${runRow(run)}`;
   else if(s.status==='completed'&&s.type!=='renfo')h+=`<div class="sec"><h2>Réalisé</h2></div><div class="card v" style="gap:8px"><b>Séance faite ✓</b><span class="muted small">Aucune information disponible pour l'instant (distance, allure, cardio, tracé). Ajoute-les à la main ou avec Strava.</span>${addBtn(s.id)}${S.strava&&S.strava.on?`<button class="btn s" data-act="stsync" data-id="${s.id}">Synchroniser Strava</button>`:''}</div>`;
-  if(s.status!=='completed'){
-    const more=`<button class="btn s" data-skip="${s.id}">Passer cette séance</button>${QUAL.includes(s.type)&&s.type!=='race'?`<button class="btn s" data-easy="${s.id}">${sm(ic('leaf'),17)} Transformer en footing facile</button>`:''}${['easy','recovery','long','tempo','intervals','fartlek','hills'].includes(s.type)?`<button class="btn s" data-cross="${s.id}">${sm(ic('wave'),17)} Remplacer par vélo ou rameur</button>`:''}`;
-    h+=`<div class="v" style="gap:10px"><button class="btn yes" data-check="${s.id}">${sm(ic('check','#fff'))} Je l'ai faite</button>${s.type!=='renfo'?`<button class="btn s" data-copyw="${s.id}">${sm(ic('watch'),17)} Mettre la séance sur ma montre</button>`:''}<div class="hmin">${s.xr?`<button class="link" data-act="profsec" data-v="courses">${sm(ic('flag'),15)} Mes courses</button>`:`<button class="link" data-move="${s.id}">${sm(ic('move'),15)} Décaler</button>`}<button class="link" data-notdone="${s.id}" style="color:var(--bad)">✕ Pas faite</button></div>
-    <details class="more"><summary>Plus d'options ${sm(ic('chevr'),18)}</summary><div class="v" style="gap:10px">${more}</div></details></div>`}
-  else h+=`<button class="btn" data-act="debrief" data-sid="${s.id}"><span class="ei i-brain"></span> Débrief du coach</button><button class="btn s" data-act="share" data-sid="${s.id}"><span class="ei i-camera"></span> Partager ma séance</button>${(()=>{const rr=S.runs.find(x=>x.sid===s.id);return rr?`<button class="btn s" data-re="${rr.id}:stats"><span class="ei i-pen"></span> Modifier temps, distance, cardio</button>`:''})()}<button class="btn s" data-check="${s.id}">Annuler « faite »</button>`;
   return h}
 
 /* =========================================================
@@ -1584,10 +1747,10 @@ function scrSession(id){const s=S.plan&&S.plan.sessions.find(x=>x.id===id);if(!s
 function scrRenfo(){const cat=S.rcat||'all';const pl=S.plan;const eq=S.req||(pl&&pl.renfoMode==='salle'?'salle':'all');
   const next=pl&&pl.sessions.find(s=>s.type==='renfo'&&s.status==='planned'&&s.date>=+sod(new Date()));
   const inj=S.prof.injuryWhen?S.prof.injuries:[];const injN={genou:'genou',achille:'tendon d\'Achille',mollet:'mollet',hanche:'hanche',dos:'dos',pied:'pied',autre:'autre'};
-  const rm=pl&&pl.renfoMode||'pdc';let h=`<div><span class="eyebrow">${{pdc:'Sans poids · 20 à 25 min',salle:'À la salle · 45 min',mixte:'Mixte · 35 min',none:'À la carte'}[rm]}</span><h1 class="t">Renfo coureur</h1></div>`;
-  if(next){const cov=still(next.renfo.ids.find(i=>XM[i]==='v')||next.renfo.ids.find(i=>still(i)))||'media/exercices/chaise.jpg';
-    h+=`<div class="today"><div class="photo" style="height:200px" data-open="${next.id}" role="button" tabindex="0"><img src="${cov}" alt=""><div class="in"><div class="h" style="gap:6px"><span class="tag"><i style="background:#4C6FFF"></i>Ta séance</span><span class="tag glass">${cap(fr(next.date,{weekday:'long',day:'numeric'}))}</span></div><div class="ttl">${esc(next.title)}</div></div></div><div class="body">${renfoHTML(next.renfo)}<button class="btn" data-open="${next.id}">Voir la séance</button></div></div>`}
-  else h+=`<div class="card muted">${pl?'Pas de séance de renfo prévue dans ton plan. Tu peux en ajouter en créant un nouveau plan.':'Crée ton plan pour recevoir une séance de renfo chaque semaine.'}</div>`;
+  const rm=pl&&pl.renfoMode||'pdc';let h=`<div class="vh"><div class="vtop"><div style="flex:1;min-width:0"><h1 class="t">Renfo coureur</h1><span class="vsub">${{pdc:'Sans poids, 20 à 25 min',salle:'À la salle, 45 min',mixte:'Mixte, 35 min',none:'À la carte'}[rm]}</span></div></div>`;
+  if(next)h+=`<div class="bib2" data-open="${next.id}" role="button" tabindex="0">${bibBand('Ta séance',dShort(next.date))}<div class="mid">${bigNo(bigOf(next))}<h2 class="ti">${shortT(next)}</h2></div><div class="pf"></div><div class="cp">${bibCells(next)}</div></div><button class="btn ${isToday(next.date)?'now':'wh'}" data-open="${next.id}">Voir la séance</button>`;
+  else h+=`<p class="vsub" style="margin:0;font-weight:500;line-height:1.45">${pl?'Pas de séance de renfo prévue dans ton plan. Tu peux en ajouter en créant un nouveau plan.':'Crée ton plan pour recevoir une séance de renfo chaque semaine.'}</p>`;
+  h+='</div>';
   if(inj.length)h+=`<div class="card h" style="gap:10px;background:rgba(229,138,0,.1);border-color:transparent">${ic('info').replace('<svg','<svg width="20" height="20" style="color:#9a5b00;flex:none"')}<span class="small">Exercices adaptés à ta blessure (${inj.map(x=>injN[x]).join(', ')}) : ceux qui la sollicitent trop sont remplacés.</span></div>`;
   h+=`<div class="sec"><h2>Exercices</h2><span class="muted small">Touche pour voir le mouvement</span></div><div class="seg">${[['all','Tous'],['pdc','Sans poids'],['salle','Avec poids']].map(x=>`<button class="${eq===x[0]?'on':''}" data-req="${x[0]}">${x[1]}</button>`).join('')}</div><div class="opts">${[['all','Tous'],...Object.entries(CAT)].map(x=>`<button class="opt ${cat===x[0]?'on':''}" style="padding:8px 12px;font-size:14px" data-rcat="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="list">${EX.filter(e=>(cat==='all'||e.cat===cat)&&(eq==='all'||e.eq===eq)).map(e=>{const bad=e.avoid&&e.avoid.some(a=>inj.includes(a));const k=XM[e.id];return`<details class="exc"><summary><span class="mini">${exThumb(e.id)}<span class="kind" aria-label="${XL[k]}">${kindIc[k]}</span></span><span style="flex:1;min-width:0"><b style="font-size:14px">${e.n}</b><br><span class="muted small">${e.eq==='salle'?'Avec poids · ':''}${CAT[e.cat]} · ${e.dose} · difficulté <b style="color:${effCol(e.lvl)}">${e.lvl}/10</b></span></span>${bad?'<span class="chip w">À éviter</span>':''}${ic('chevr').replace('<svg','<svg class="chev"')}</summary>${exStage(e.id)}<div class="exb"><span><b>Comment :</b> ${e.cue}</span><span><b>Pourquoi :</b> ${e.why}</span></div></details>`}).join('')}</div>
@@ -1640,7 +1803,7 @@ function lineChart(id,pts,o){
 function readout(id,v,l){return`<div class="readout" id="ro-${id}"><div class="rl">${l}</div><div class="rv">${v}</div></div>`}
 
 function scrStats(){const n=S.speriod||12;const P=paces(S.prof.vdot);
-  if(!S.runs.length)return`<h1 class="t">Statistiques</h1><div class="card empty"><span class="ill">${ic('chart')}</span><b style="font-size:18px">Aucune donnée pour l'instant</b><span class="muted">RunForMe n'invente rien. Ajoute tes sorties à la main ou avec Strava : le volume, l'allure, la forme et la charge apparaîtront ici.</span>${addBtn('','Ajouter une sortie')}${stravaBtn()}</div>`;
+  if(!S.runs.length)return`<div class="vh"><div class="vtop"><h1 class="t">Stats</h1></div></div><div class="card empty"><span class="ill">${ic('chart')}</span><b style="font-size:18px">Aucune donnée pour l'instant</b><span class="muted">RunForMe n'invente rien. Ajoute tes sorties à la main ou avec Strava : le volume, l'allure, la forme et la charge apparaîtront ici.</span>${addBtn('','Ajouter une sortie')}${stravaBtn()}</div>`;
   const vol=chartVolume(n);const since=+mon(new Date())-(n-1)*7*DAY;
   const runs=S.runs.filter(r=>r.start>=since).sort((a,b)=>a.start-b.start);
   const easy=runs.filter(r=>['easy','long','recovery'].includes(r.kind));
@@ -1655,16 +1818,19 @@ function scrStats(){const n=S.speriod||12;const P=paces(S.prof.vdot);
   S.runs.filter(r=>r.start>Date.now()-28*DAY).forEach(r=>{const H=r.hr||[];for(let i=1;i<H.length;i++){const b=H[i][1],dt=H[i][0]-H[i-1][0];let k=0;z.forEach((v,j)=>{if(b>=v)k=j});zs[k]+=dt}});
   const zt=zs.reduce((a,b)=>a+b,0)||1;const zc=['#87F5F5','#12AFC2','#FF9F1C','#F042FF','#7226FF'];const zn=['Récup','Endurance','Tempo','Seuil','VMA'];const easyShare=Math.round((zs[0]+zs[1])/zt*100);
   const reg=(()=>{if(!pl)return null;const past=pl.sessions.filter(s=>s.date<+sod(new Date())&&s.date>=since);return past.length?Math.round(past.filter(s=>s.status==='completed').length/past.length*100):null})();
-  const trend=(up,good)=>`<span class="ar" style="background:${good?'rgba(22,179,135,.14)':'rgba(255,159,28,.16)'};color:${good?'#0A7D5C':'#9A5B00'}" aria-label="${good?'En progrès':'À surveiller'}">${up?'↑':'↓'}</span>`;
   const avg4=[0,1,2,3].reduce((a,o)=>a+weekKm(o),0)/4/1000,avgPrev=[4,5,6,7].reduce((a,o)=>a+weekKm(o),0)/4/1000;
-  return`<div class="row2"><h1 class="t">Statistiques</h1><button class="btn sm s" data-addrun="">+ Ajouter une sortie</button></div>
-  <div class="seg">${[[4,'4 semaines'],[12,'3 mois'],[26,'6 mois']].map(x=>`<button class="${n===x[0]?'on':''}" data-period="${x[0]}">${x[1]}</button>`).join('')}</div>
-  <div class="card h" style="gap:16px">${rings(false)}<div class="v" style="gap:8px;flex:1"><b>Ta semaine</b>${ringLegend()}</div></div>
-  <div class="sec"><h2>Tendances</h2></div><div class="card" style="padding:6px 16px">
-   <div class="trend">${trend(avg4>=avgPrev,avg4>=avgPrev*.9)}<div style="flex:1"><b>Volume moyen</b><div class="muted small">4 dernières semaines (${f1(avgPrev)} km avant)</div></div><b class="num">${f1(avg4)} km</b></div>
-   ${ep.length>1?`<div class="trend">${trend(epDiff>=0,epDiff>=0)}<div style="flex:1"><b>Allure en footing</b><div class="muted small">${epDiff>=0?`${epDiff} s/km plus rapide`:`${-epDiff} s/km plus lente`} depuis le ${fr(epFirst.x,{day:'numeric',month:'short'})}</div></div><b class="num">${fp(epLast.y)}</b></div>`:''}
-   ${ep.length>1&&epFirst.hr&&epLast.hr?`<div class="trend">${trend(hrDiff<0,hrDiff>=0)}<div style="flex:1"><b>Cardio en footing</b><div class="muted small">${hrDiff>=0?`${hrDiff} bpm de moins pour le même effort`:`${-hrDiff} bpm de plus (fatigue ?)`}</div></div><b class="num">${Math.round(epLast.hr)} bpm</b></div>`:''}
-   ${reg!=null?`<div class="trend">${trend(reg>=75,reg>=75)}<div style="flex:1"><b>Régularité</b><div class="muted small">Séances du plan réalisées</div></div><b class="num">${reg} %</b></div>`:''}</div>
+  const k4=avg4*4,bars=[7,6,5,4,3,2,1,0].map(o=>weekKm(o)/1000),bm=Math.max(...bars,1);const big=n0(f1(k4));
+  const tr=(t,sub,v,u)=>`<div class="trend"><div style="flex:1;min-width:0"><b style="font-size:16px">${t}</b><div class="muted">${sub}</div></div><span class="big">${v}<small> ${u}</small></span></div>`;
+  return`<div class="vh" style="padding-bottom:14px"><div class="vtop"><h1 class="t" style="flex:1">Stats</h1><button class="btn wh" style="width:auto;padding:11px 18px;border-radius:22px;font-size:14px" data-addrun="">Ajouter une sortie</button></div>
+  <div class="huge"><span style="${bigFs(big,104)}">${big}</span><small>km</small></div><span class="vsub" style="font-size:16px;margin-top:8px">sur les 4 dernières semaines</span>
+  <svg viewBox="0 0 354 150" role="img" aria-label="Kilomètres par semaine sur huit semaines" style="display:block;width:100%;max-height:190px">${bars.map((k,i)=>{const H=Math.max(2,k/bm*112),x=i*45.2;return`<rect x="${x.toFixed(1)}" y="${(146-H).toFixed(1)}" width="37.6" height="${H.toFixed(1)}" rx="4" fill="${i===7?'#F042FF':'#fff'}"/><text x="${(x+18.8).toFixed(1)}" y="${(139-H).toFixed(1)}" text-anchor="middle" fill="#fff" style="font-family:var(--display);font-weight:700;font-size:14px">${k?n0(f1(k)):''}</text>`}).join('')}</svg></div>
+  <div class="wsec"><h2>Tendances</h2><span>${n===4?'4 semaines':n===12?'3 mois':'6 mois'}</span></div><div>
+   ${tr('Volume moyen',avgPrev?`Par semaine, ${n0(f1(avgPrev))} km le mois d'avant`:'Par semaine, sur 4 semaines',n0(f1(avg4)),'km')}
+   ${ep.length>1?tr('Allure en footing',epDiff===0?'Stable':epDiff>0?`${epDiff} s/km plus rapide`:`${-epDiff} s/km plus lente`,fp(epLast.y),'/km'):''}
+   ${ep.length>1&&epFirst.hr&&epLast.hr?tr('Cardio en footing',hrDiff===0?'Stable pour le même effort':hrDiff>0?`${hrDiff} bpm de moins pour le même effort`:`${-hrDiff} bpm de plus (fatigue ?)`,Math.round(epLast.hr),'bpm'):''}
+   ${reg!=null?tr('Régularité','Séances du plan réalisées',reg,'%'):''}</div>
+  <div class="wsec"><h2>Mes temps estimés</h2></div>${timesBibs(S.prof)}
+  <div class="wsec"><h2>En détail</h2></div><div class="seg">${[[4,'4 semaines'],[12,'3 mois'],[26,'6 mois']].map(x=>`<button class="${n===x[0]?'on':''}" data-period="${x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="card v" style="gap:10px"><b>Kilomètres par semaine</b>${readout('vol',CH.vol[n-1].v,CH.vol[n-1].l)}${vol.svg}
    <div class="legend"><span><i style="background:linear-gradient(#F042FF,#7226FF)"></i>Couru</span><span><i style="border:1.5px dashed #B79BFF;background:none"></i>Prévu par le plan</span><span><i style="background:#12AFC2;height:2px"></i>Moyenne ${f1(vol.avg)} km</span></div>
    <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> les barres pleines sont ce que tu as couru, les contours ce que le plan prévoyait. Touche une barre pour voir sa semaine. L'idéal est de coller au prévu sans le dépasser de plus de 10 %.</div></details></div>
@@ -1672,8 +1838,7 @@ function scrStats(){const n=S.speriod||12;const P=paces(S.prof.vdot);
    <div class="legend"><span><i style="background:rgba(18,175,194,.3)"></i>Ta zone d'endurance (${fp(P.E[0])} – ${fp(P.E[1])} /km)</span></div>
    <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> plus la courbe monte, plus tu cours vite en footing. Si ton allure facile accélère alors que ton cardio baisse, ton endurance progresse. Reste dans la bande bleue : au-dessus, ce n'est plus de l'endurance.</div></details></div>
   <div class="card v" style="gap:10px"><b>Ta forme vers ton objectif</b>${readout('fv',fv.length?fv[fv.length-1].v:'–',fv.length?`Forme actuelle · 10 km en ${fdur(predict(10000,fv[fv.length-1].y))}`:'')}${lineChart('fv',fv,{fmt:v=>f1(v),target:tV,targetLabel:tV?`Objectif ${fgoal(G,pl.goalPace*G.m/1000)}`:'',color:'#7226FF',aria:'Évolution de ta forme'})}
-   <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> ta forme est un indice (le VDOT) calculé à partir de tes allures. Plus il monte, plus tu es rapide sur toutes les distances. ${tV?`La ligne rose est le niveau nécessaire pour ton objectif sur ${G.L}.`:''}</div></details>
-   <div class="metrics" style="grid-template-columns:repeat(4,1fr)">${Object.values(GOALS).map(g=>`<div class="m"><div class="l">${g.l}</div><div class="x" style="font-size:14px">${fdur(predict(g.m,S.prof.vdot))}</div></div>`).join('')}</div></div>
+   <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> ta forme est un indice (le VDOT) calculé à partir de tes allures. Plus il monte, plus tu es rapide sur toutes les distances. ${tV?`La ligne rose est le niveau nécessaire pour ton objectif sur ${G.L}.`:''}</div></details></div>
   <div class="card v" style="gap:10px"><div class="h"><b style="flex:1">Charge d'entraînement</b><span class="chip" style="background:${cur.color}22;color:${dk(cur.color)}">${cur.label}</span></div>${readout('ld',cur.ratio?f1(cur.ratio):'–','Ratio cette semaine')}${lineChart('ld',ld,{fmt:v=>f1(v),band:[.8,1.3],bandColor:'rgba(22,179,135,.13)',color:'#FF9F1C',aria:'Ratio de charge par semaine',noArea:true})}
    <div class="legend"><span><i style="background:rgba(22,179,135,.35)"></i>Zone idéale 0,8 – 1,3</span></div>
    <details class="why"><summary aria-label="Ce que ça montre">?</summary><div><b>Ce que ça montre :</b> on compare l'effort des 7 derniers jours à ta moyenne des 4 dernières semaines. Au-dessus de 1,3, tu en fais beaucoup plus que d'habitude, et c'est là que surviennent la plupart des blessures. ${cur.advice}</div></details></div>
@@ -1720,15 +1885,17 @@ function scrRun(id){const r=S.runs.find(x=>x.id===id);if(!r){S.view=null;return 
   const H=r.hr||[];const z=[.5,.6,.7,.8,.9].map(f=>Math.round(S.prof.rest+(S.prof.maxHR-S.prof.rest)*f));const zs=[0,0,0,0,0];H.forEach(([,b])=>{let k=0;z.forEach((v,i)=>{if(b>=v)k=i});zs[k]++});const tot=H.length||1;
   const SP=r.splits||[];const sp=SP.map(x=>x.t/x.d*1000),best=Math.min(...sp),worst=Math.max(...sp);
   const zc=['#87F5F5','#12AFC2','#FF9F1C','#F042FF','#7226FF'];const v=(x,u)=>x!=null&&x!==''?`${x} <small>${u}</small>`:'<span class="muted">–</span>';
-  return`<button class="back" data-act="back">${ic('chevl')} Retour</button>
-  <div><div class="muted">${cap(fr(r.start,{weekday:'long',day:'numeric',month:'long'}))} · ${new Date(r.start).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div><div style="font-family:var(--display);font-size:28px;font-weight:700">${esc(runTitle(r))}</div><div class="muted small">${{strava:"Importée depuis Strava",photo:"Lue sur une capture d'écran",fichier:"Importée depuis un fichier",saisie:"Saisie à la main"}[r.src]||""} · <button class="link" style="padding:0;font-size:inherit" data-act="rundel" data-id="${r.id}">Supprimer</button></div></div>
+  const T=TYPES[r.kind]||TYPES.easy;
+  return`<div class="vh"><div class="vtop"><button class="circle" data-act="back" aria-label="Retour">${ic('chevl')}</button><span class="d">${cap(fr(r.start,{weekday:'long',day:'numeric',month:'long'}))}, ${new Date(r.start).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</span></div>
+  <div class="bib2">${bibBand(T[0],'Faite ✓')}<div class="mid">${bigNo([r.dist?n0(fkm(r.dist,r.dist<1e5?1:0)):'–','km'])}<h1 class="ti">${esc(noE(runTitle(r)))}</h1></div><div class="pf"></div><div class="cp">${cel('Temps',r.dur?fdur(r.dur):'–')}${cel('Allure /km',pace?fp(pace):'–')}${r.avg?cel('Cardio bpm',r.avg):r.elev!=null&&r.elev!==''?cel('Dénivelé',r.elev+' m'):''}</div></div></div>
+  <div class="muted" style="text-align:center">${{strava:"Importée depuis Strava",photo:"Lue sur une capture d'écran",fichier:"Importée depuis un fichier",saisie:"Saisie à la main"}[r.src]||""} · <button class="link" style="padding:0;font-size:inherit" data-act="rundel" data-id="${r.id}">Supprimer</button></div>
   ${r.poly||r.pts?`<div class="card" style="padding:0;height:210px;overflow:hidden;background:linear-gradient(160deg,#F7F2FF,#E8FBFC);position:relative">${routeSVG(r.poly||r.pts)}<span style="position:absolute;right:8px;top:8px">${edBtn(r.id,'map')}</span></div>`:r.mapImg?`<div class="card v" style="padding:0;overflow:hidden;gap:0"><img src="${r.mapImg}" alt="Carte du parcours" style="width:100%;display:block"><div class="row2" style="padding:8px 12px"><span class="muted small">Tracé (image de ta capture)</span>${edBtn(r.id,'map')}</div></div>`:`<div class="card v" style="gap:6px"><b>Tracé</b><span class="muted small">${r.src==='strava'?'Strava n\'a pas envoyé le tracé de cette sortie. Tu peux l\'ajouter à ton image avec une capture de l\'app Forme, dans « Partager ma séance ».':'Le tracé arrive tout seul avec les sorties importées depuis Strava.'}</span></div>`}
   <div class="card v" style="gap:14px"><div class="row2" style="margin-bottom:-6px"><b>Résumé</b>${edBtn(r.id,'stats',r.avg==null||r.elev==null?'Compléter':'Modifier')}</div><div class="metrics"><div class="m"><div class="l">Distance</div><div class="x">${v(r.dist?fkm(r.dist,2):null,'km')}</div></div><div class="m"><div class="l">Temps</div><div class="x">${r.dur?fdur(r.dur):'<span class="muted">–</span>'}</div></div><div class="m"><div class="l">Allure</div><div class="x">${v(pace?fp(pace):null,'/km')}</div></div></div><div class="metrics"><div class="m"><div class="l">FC moy.</div><div class="x">${v(r.avg,'bpm')}</div></div><div class="m"><div class="l">FC max</div><div class="x">${v(r.max,'bpm')}</div></div><div class="m"><div class="l">Dénivelé +</div><div class="x">${v(r.elev,'m')}</div></div></div><div class="metrics"><div class="m"><div class="l">Km le + rapide</div><div class="x">${v(SP.some(x=>x.d>=950)?fp(Math.min(...SP.filter(x=>x.d>=950).map(x=>x.t/x.d*1000))):null,'/km')}</div></div><div class="m"><div class="l">Puissance</div><div class="x">${v(r.pow,'W')}</div></div><div class="m"><div class="l">Calories</div><div class="x">${v(r.kcal,'kcal')}</div></div></div></div>
   ${SP.length?`<div class="card v" style="gap:8px"><div class="row2"><b>Allure par km</b>${edBtn(r.id,'km','Modifier')}</div>${SP.map((x,i)=>{const p=sp[i],rt=worst>best?1-(p-best)/(worst-best)*.55:1;return`<div class="h" style="gap:8px;font-size:14px"><b style="width:42px">${x.d<950?fkm(x.d,2):'Km '+(x.k||i+1)}</b><span class="num" style="width:64px;font-weight:700">${fp(p)} <small class="muted">/km</small></span><span style="flex:1;height:12px"><i style="display:block;height:100%;width:${rt*100}%;border-radius:6px;background:${p===best?'linear-gradient(90deg,#F042FF,#7226FF)':'#C7B3FF'}"></i></span></div>`}).join('')}</div>`:(r.dist>=1000?`<div class="card v" style="gap:10px"><b>Allure par km</b><span class="muted small">Strava n'a pas le détail pour cette sortie. Tu peux recopier tes allures depuis ta montre ou l'app Forme.</span><button class="btn s" data-re="${r.id}:km">Remplir mon allure par km</button></div>`:'')}
   ${runAnalysis(r,s)}
   ${s&&s.type!=='renfo'&&r.dist?`<div class="card v" style="gap:8px"><div class="h"><b style="flex:1">Par rapport au plan</b><span class="chip g">${Math.round(r.dist/sEst(s).d*100)} % du volume</span></div><span class="muted small">${sT(s)}</span></div>`:''}
   <div class="card h" style="gap:12px">${badge('smile','#FF9F1C',40)}<div style="flex:1"><b>${r.rpe?`Ressenti : ${r.rpe}/10`:"Comment c'était ?"}</b><div class="muted small">${r.rpe?(r.pain?'Douleur signalée':(r.note?esc(r.note):'Merci pour ton retour')):'Ton ressenti adapte le plan'}</div></div><button class="btn sm s" data-fb="${r.id}">${r.rpe?'Modifier':'Noter'}</button></div>
-  <button class="btn" data-act="share" data-run="${r.id}"><span class="ei i-camera"></span> Partager ma séance (Strava, Instagram)</button>
+  <button class="btn" data-act="share" data-run="${r.id}"><span class="ei i-camera"></span> Partager ma séance</button>
   <button class="card h" data-act="debrief" data-run="${r.id}" style="gap:12px;width:100%;text-align:left;cursor:pointer"><span class="ei i-brain v big"></span><div style="flex:1"><b>Débrief du coach</b><div class="muted small">Points positifs et axes d'amélioration</div></div>${ic('chevr')}</button>
   ${shoeRunCard(r)}
   ${segCard(r)||(r.sid&&segsOf(S.plan&&S.plan.sessions.find(x=>x.id===r.sid)).length>1?noData('Ta séance, segment par segment',r.id,'segs'):'')}
@@ -2195,9 +2362,9 @@ const TU=[
  {g:'Démarrer · 1/3',h:'Crée ton plan',img:'h01',st:['Touche <b>Créer mon compte</b> et réponds aux questions sur toi.','Choisis ton type de course, puis indique sa <b>distance</b>, son <b>D+</b> et sa <b>date</b>.','<span class="ei i-alert"></span> Tu as plusieurs courses ? Mets ici <b>la plus éloignée</b> : c\'est ton grand objectif.','Choisis tes jours de course et ton jour de sortie longue, puis valide.']},
  {g:'Démarrer · 2/3',h:'Ajoute tes autres courses',img:'h02',st:['Ouvre ton <b>Profil</b> : ton initiale, en haut à droite de l\'Accueil.','Ouvre le menu <b><span class="ei i-flag"></span> Mes courses</b>, puis touche <b>+ Ajouter une course</b>.','Indique son nom, sa date, sa distance et son D+. Elle s\'ajoute toute seule à ton plan : semaine plus légère avant, récup après.']},
  {g:'Démarrer · 3/3',h:'Modifie ton objectif',img:'h03',st:['Dans <b>Plan</b>, touche <b>⋯</b> en haut à droite, puis <b>Modifier mon plan</b>.','Touche ton objectif <span class="ei i-target"></span> et change la date, la distance ou le D+.','L\'app te montre ce qui change. Touche <b>Recalculer mon plan</b> pour valider.']},
- {g:'Chaque semaine · 1/4',h:'Trouve ta séance du jour',img:'h04',st:['Sur l\'<b>Accueil</b>, ta séance du jour est en haut. Touche-la pour l\'ouvrir.','Chaque étape indique la durée, l\'<b>allure</b> (/km) et les <b>bpm</b> à viser.','Toutes tes autres séances sont dans l\'onglet <b>Plan</b>, semaine par semaine.']},
- {g:'Chaque semaine · 2/4',h:'Mets ta séance sur ta montre',img:'h05',st:['Sous ta séance, touche <b>Mettre la séance sur ma montre</b>.','Suis les étapes affichées pour la recréer sur ta montre : app Exercice sur Apple Watch, Garmin Connect sur Garmin.']},
- {g:'Chaque semaine · 3/4',h:'Décale une séance',img:'h06',st:['Sous ta séance, touche <b>Décaler</b>.','Choisis le nouveau jour. Les jours déjà pris sont grisés.','Ta séance reste la même, juste à un autre jour.']},
+ {g:'Chaque semaine · 1/4',h:'Trouve ta séance du jour',img:'h04',st:['Sur l\'<b>Accueil</b>, ta séance du jour est sur le grand dossard. Touche-le pour voir le détail.','Chaque étape indique la durée, l\'<b>allure</b> (/km) et les <b>bpm</b> à viser.','Toutes tes autres séances sont dans l\'onglet <b>Plan</b>, semaine par semaine.']},
+ {g:'Chaque semaine · 2/4',h:'Mets ta séance sur ta montre',img:'h05',st:['Sous le dossard de ta séance, touche <b>Sur ma montre</b>.','Suis les étapes affichées pour la recréer sur ta montre : app Exercice sur Apple Watch, Garmin Connect sur Garmin.']},
+ {g:'Chaque semaine · 3/4',h:'Décale une séance',img:'h06',st:['Sous le dossard, touche <b>Décaler</b>.','Choisis le nouveau jour. Les jours déjà pris sont grisés.','Ta séance reste la même, juste à un autre jour.']},
  {g:'Chaque semaine · 4/4',h:'Change tes jours de course',img:'h07',st:['Dans <b>Plan</b>, touche <b>⋯</b> puis <b>Modifier mon plan</b>.','Choisis tes <b>jours de course</b> et ton jour de <b>sortie longue</b>.','« Aujourd\'hui, je cours » : indique combien de fois tu cours par semaine en ce moment. L\'app ajoutera des jours petit à petit.','Touche <b>Recalculer mon plan</b>.']},
  {g:'Après la séance · 1/5',h:'Ajoute ta sortie',img:'h08',st:['Dans ta séance, touche <b>Je l\'ai faite</b>.','Indique ton ressenti (effort sur 10), puis touche <b>Enregistrer et ajouter mes données</b>.','Choisis <b>À la main</b> : distance, temps, et si tu les as, cardio, dénivelé…'],note:'Strava n\'est pas encore fonctionnel pour tout le monde : en attendant, ajoute tes sorties <b>À la main</b>.'},
  {g:'Après la séance · 2/5',h:'Corrige un temps ou une distance',img:'h09',st:['Ouvre ta sortie et touche <b>Modifier</b>, à côté de « Résumé ».','Tu peux aussi toucher <b><span class="ei i-pen"></span> Modifier temps, distance, cardio</b> dans ta séance faite.','Corrige et enregistre : l\'allure et l\'analyse se recalculent.']},
@@ -2212,7 +2379,7 @@ const TU=[
  {g:'Profil · 2/3',h:'Tes allures et tes douleurs',img:'h18',st:['Profil → <b>Mon corps</b> → <b>Mes allures</b> : touche <b>−</b> ou <b>+</b> si tes allures te semblent trop rapides ou trop lentes.','Le <b>Test VMA</b> de ton plan les met à jour tout seul.','Une douleur ? Profil → <b>Mon corps</b> → <b>+ Noter une douleur</b>. Note-la dès qu\'elle apparaît : c\'est le meilleur moyen d\'éviter la blessure.']},
  {g:'Profil · 3/3',h:'Revois ce tuto',img:'h19',st:['Ce tuto est toujours là : tout en bas du <b>Profil</b>, touche <b><span class="ei i-book"></span> Voir le tutoriel</b>.','Bonne course ! 🏁']}
 ];
-const TUHL={"h01": {"x": 7.4, "y": 55.9, "w": 85.1, "h": 10.5}, "h02": {"x": 7.4, "y": 44.5, "w": 85.1, "h": 10.8}, "h03": {"x": 3.1, "y": 43.9, "w": 93.8, "h": 12.2}, "h04": {"x": 3.3, "y": 28.2, "w": 93.3, "h": 43.7}, "h05": {"x": 7.4, "y": 44.6, "w": 85.1, "h": 10.8}, "h06": {"x": 22.1, "y": 45.6, "w": 26.1, "h": 8.7}, "h07": {"x": 3.1, "y": 46.1, "w": 93.8, "h": 7.7}, "h08": {"x": 3.1, "y": 72.9, "w": 93.8, "h": 16.1}, "h09": {"x": 66.3, "y": 46.2, "w": 26.3, "h": 7.7}, "h10": {"x": 3.1, "y": 48, "w": 93.8, "h": 10.5}, "h12": {"x": 3.1, "y": 59.1, "w": 93.8, "h": 10.8}, "h11": {"x": 3.1, "y": 43.8, "w": 93.8, "h": 23.2}, "h13": {"x": 3.1, "y": 38.2, "w": 93.8, "h": 23.5}, "h14": {"x": 7.4, "y": 44.7, "w": 85.1, "h": 10.5}, "h15": {"x": 7.4, "y": 44.7, "w": 85.1, "h": 10.5}, "h16": {"x": 3.1, "y": 41.4, "w": 93.8, "h": 17.2}, "h17": {"x": 7.4, "y": 44.7, "w": 85.1, "h": 10.5}, "h18": {"x": 50, "y": 46.2, "w": 42.6, "h": 7.7}, "h19": {"x": 3.1, "y": 58.6, "w": 93.8, "h": 10.8}};
+const TUHL={"h01": {"x": 7.4, "y": 55.9, "w": 85.1, "h": 10.5}, "h02": {"x": 7.4, "y": 44.6, "w": 85.1, "h": 10.8}, "h03": {"x": 3.1, "y": 43.9, "w": 93.8, "h": 12.2}, "h04": {"x": 3.1, "y": 18.3, "w": 93.8, "h": 63.3}, "h05": {"x": 3.1, "y": 45.3, "w": 33.3, "h": 9.3}, "h06": {"x": 33.3, "y": 45.3, "w": 33.3, "h": 9.3}, "h07": {"x": 3.1, "y": 46.1, "w": 93.8, "h": 7.7}, "h08": {"x": 3.1, "y": 72.9, "w": 93.8, "h": 16.1}, "h09": {"x": 66.3, "y": 46.2, "w": 26.3, "h": 7.7}, "h10": {"x": 3.1, "y": 44.8, "w": 93.8, "h": 10.5}, "h12": {"x": 3.1, "y": 44.6, "w": 93.8, "h": 10.8}, "h11": {"x": 3.1, "y": 43.8, "w": 93.8, "h": 23.2}, "h13": {"x": 3.1, "y": 38.2, "w": 93.8, "h": 23.5}, "h14": {"x": 7.4, "y": 44.8, "w": 85.1, "h": 10.5}, "h15": {"x": 7.4, "y": 44.8, "w": 85.1, "h": 10.5}, "h16": {"x": 3.1, "y": 41.4, "w": 93.8, "h": 17.2}, "h17": {"x": 7.4, "y": 44.8, "w": 85.1, "h": 10.5}, "h18": {"x": 50, "y": 46.2, "w": 42.6, "h": 7.7}, "h19": {"x": 3.1, "y": 58.7, "w": 93.8, "h": 10.8}};
 let TUS=null;
 function tutoOpen(must,then){document.getElementById('tupop')?.remove();if(document.getElementById('tuto'))return;TUS={i:0,must:!!must,then,dir:1};const el=document.createElement('div');el.id='tuto';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Tutoriel RunForMe');document.body.appendChild(el);
   let x0=null;el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)tutoGo(dx<0?1:-1)},{passive:true});
@@ -2261,14 +2428,14 @@ function duoAutoSync(){const pl=S.plan;const P=DUO.partner;if(!pl||!P||!P.share|
   const rk=JSON.stringify((ps.races||[]).map(r=>[r.date,r.km,r.dp]));if(pl.sync&&rk!==S.partnerRacesKey){S.partnerRacesKey=rk;applyRaces();changed=true}
   if(changed){save();duoPublish();render()}}
 function syncPromptCard(){const pl=S.plan;const P=DUO.partner;if(!pl||!P||pl.sync||S.syncOff||S.syncPromptHide)return'';const ps=P.share||{};const common=(pl.days||[]).filter(d=>(ps.days||[]).includes(d)).length;
-  return`<div class="card v" style="gap:10px;background:linear-gradient(135deg,#FFE5F1,#F1E8FF);border-color:transparent"><b><span class="ei i-hands"></span> Courir avec ${esc(P.first||'ton binôme')} ?</b><span class="small">Vous n'avez ${common?`que ${common} jour${common>1?'s':''} de course en commun`:'aucun jour de course en commun'}. Choisissez vos jours ensemble : mêmes jours, même type de séance, chacun à ses allures.</span><div class="pair"><button class="btn" data-act="syncdays">Choisir nos jours</button><button class="btn s" data-act="syncpromptno">Plus tard</button></div></div>`}
+  return`<div class="card v" style="gap:10px;background:var(--pink);border-color:transparent"><b><span class="ei i-hands"></span> Courir avec ${esc(P.first||'ton binôme')} ?</b><span class="small">Vous n'avez ${common?`que ${common} jour${common>1?'s':''} de course en commun`:'aucun jour de course en commun'}. Choisissez vos jours ensemble : mêmes jours, même type de séance, chacun à ses allures.</span><div class="pair"><button class="btn" data-act="syncdays">Choisir nos jours</button><button class="btn s" data-act="syncpromptno">Plus tard</button></div></div>`}
 
 /* Modifier le plan en cours : jours, sortie longue, sorties actuelles (paliers), intensité */
 function shEditPlan(){const pl=S.plan;const sy=!!pl.sync;const days=sy?pl.sync.days:pl.days,L=sy?pl.sync.longDay:pl.longDay;
   const nAll=days.length+(sy?(pl.soloDays||[]).filter(d=>!days.includes(d)).length:0);const curFrom=(pl.ramp&&rampNow(pl,Date.now()))||nAll;const pn=esc((DUO.partner||{}).first||'ton binôme');
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Modifier mon plan" style="max-height:90vh;overflow:auto"><span class="grab"></span><b style="font-family:var(--display);font-size:22px"><span class="ei i-cog"></span> Modifier mon plan</b>
    <span class="muted small" style="margin-top:-6px">${Date.now()>=+sod(pl.race)?`Ton objectif est passé : seules tes séances de récupération sont recalculées. Pour la suite, crée ton prochain plan.`:`Le plan est recalculé à partir d'aujourd'hui. Tes séances déjà faites ne bougent pas.`}</span>
-   ${goalEditable(pl)&&Date.now()<+sod(pl.race)?`<span class="flabel"><span class="ei i-target"></span> Mon objectif</span><button class="srow" style="padding:10px 12px;gap:12px;background:var(--pink);border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-act="raceedit" data-id="__goal"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>${esc(pl.name||goalOf(pl).L)}</b><span class="muted small">${fr(pl.race,{day:'numeric',month:'long',year:'numeric'})} · ${f1(+pl.tkm||goalOf(pl).km)} km${pl.tdp?' · '+pl.tdp+' m D+':''}</span></div><span class="circle rbtn" aria-hidden="true">${sm(ic('edit'),16)}</span></button><span class="muted small" style="margin-top:-4px">Date, distance ou D+ qui changent ? Touche ton objectif : l'app te montre ce qui change avant de recalculer.</span>`:''}
+   ${goalEditable(pl)&&Date.now()<+sod(pl.race)?`<span class="flabel"><span class="ei i-target"></span> Mon objectif</span><button class="srow boxed" style="padding:10px 12px;gap:12px;background:var(--pink);border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer" data-act="raceedit" data-id="__goal"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>${esc(pl.name||goalOf(pl).L)}</b><span class="muted small">${fr(pl.race,{day:'numeric',month:'long',year:'numeric'})} · ${f1(+pl.tkm||goalOf(pl).km)} km${pl.tdp?' · '+pl.tdp+' m D+':''}</span></div><span class="circle rbtn" aria-hidden="true">${sm(ic('edit'),16)}</span></button><span class="muted small" style="margin-top:-4px">Date, distance ou D+ qui changent ? Touche ton objectif : l'app te montre ce qui change avant de recalculer.</span>`:''}
    <span class="flabel">Jours de course</span>${sy?`<span class="small">Vos jours sont communs avec ${pn} : ${days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')}.</span><button class="btn s" data-act="syncdays">Changer nos jours ensemble</button>
    <span class="flabel"><span class="ei i-run"></span> Mes jours en plus (en solo)</span><div class="wdpick" id="ep-solo">${WD.map(([d,n])=>`<button class="${(pl.soloDays||[]).includes(d)&&!days.includes(d)?'on':''}" data-act="sdsolo" data-v="${d}" ${days.includes(d)?'disabled':''}><b>${n}</b></button>`).join('')}</div>`
    :`<div class="wdpick" id="ep-days">${WD.map(([d,n])=>`<button class="${days.includes(d)?'on':''}" data-act="epday" data-v="${d}"><b>${n}</b></button>`).join('')}</div>
@@ -2289,15 +2456,15 @@ const rampKey=r=>r&&r.starts?r.from+'|'+r.starts.map(x=>x.k+':'+x.t).join(','):'
 function syncCard(){const pl=S.plan;const P=DUO.partner;const partner=P?P.first:'Ton binôme';if(!pl)return'';const on=!!pl.sync;const ps=P&&P.share;
   const both=on&&ps&&ps.sync;const same=both&&ps.sync.days.slice().sort().join()===pl.sync.days.slice().sort().join()&&ps.sync.longDay===pl.sync.longDay&&rampKey(ps.sync.ramp)===rampKey(pl.sync.ramp);
   let list='';if(on){const cw=+mon(new Date()),ce=cw+7*DAY;const mine=pl.sessions.filter(x=>x.date>=cw&&x.date<ce&&x.type!=='renfo');const theirs=(ps&&ps.sessions||[]).filter(y=>y.type!=='renfo');
-    list=`<div class="v" style="gap:8px"><span class="flabel">Cette semaine ensemble</span>${mine.map(x=>{const o=theirs.find(y=>+sod(y.date)===+sod(x.date));return`<div class="srow" style="padding:10px 12px;align-items:flex-start"><div style="width:44px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic">${cap(fr(x.date,{weekday:'short'}).replace('.',''))}</b><div class="muted small">${new Date(x.date).getDate()}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span class="small"><b>Toi</b> · ${esc(x.title)}</span><span class="small"><b>${esc(partner)}</b> · ${o?esc(o.title):`<span class="muted">${ps&&ps.sync?'repos':'pas encore synchronisé'}</span>`}</span></div></div>`}).join('')}</div>`}
+    list=`<div class="v" style="gap:8px"><span class="flabel">Cette semaine ensemble</span>${mine.map(x=>{const o=theirs.find(y=>+sod(y.date)===+sod(x.date));return`<div class="srow boxed" style="align-items:flex-start"><div style="width:44px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic">${cap(fr(x.date,{weekday:'short'}).replace('.',''))}</b><div class="muted small">${new Date(x.date).getDate()}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span class="small"><b>Toi</b> · ${esc(x.title)}</span><span class="small"><b>${esc(partner)}</b> · ${o?esc(o.title):`<span class="muted">${ps&&ps.sync?'repos':'pas encore synchronisé'}</span>`}</span></div></div>`}).join('')}</div>`}
   return`<div class="card v" style="gap:12px"><div class="row2"><span><b>S'entraîner ensemble</b><br><span class="muted small">Mêmes jours de course et même type de séance, chacun à ses allures et ses distances</span></span><button class="check ${on?'on':''}" data-act="synctog" aria-pressed="${on}" aria-label="S'entraîner ensemble">${ic('check')}</button></div>
    ${on?`<span class="muted small">Jours communs : ${pl.sync.days.slice().sort((a,b)=>pos(a)-pos(b)).map(WDN).join(', ')} · sortie longue le ${WDN(pl.sync.longDay)}.${pl.ramp?` Ta montée progressive : ${rampTxt(pl).replace(/\.$/,'')}. Chacun ajoute ses jours à son rythme, dans le même ordre : vous courez ensemble sur les jours que vous faites tous les deux.`:''}<button class="btn s" data-act="syncdays" style="margin-top:8px">Changer nos jours</button> ${ps&&ps.sync?(same?`${esc(partner)} a aussi coché la case : les jours de séance de qualité, vous avez la même famille de séance (fartlek, côtes, fractionné ou seuil), chacun à son niveau.`:`<b style="color:var(--warn)">${esc(partner)} a d'autres jours ou d'autres paliers de sorties.</b>`):`${esc(partner)} doit aussi cocher la case dans son app : ses séances prendront tes jours.`}</span>${both&&!same?`<button class="btn s" data-act="syncalign">Prendre le rythme de ${esc(partner)}</button>`:''}${list}`
    :`<span class="muted small">Choisissez vos jours communs : ton plan est recalculé à partir d'aujourd'hui, et ${esc(partner)} reçoit les mêmes jours automatiquement, avec le même type de séance chaque jour.</span><button class="btn" data-act="syncdays"><span class="ei i-hands"></span> Choisir nos jours ensemble</button>`}</div>`}
 function scrDuo(){const p=S.prof;
-  if(!CLOUD.on)return`<h1 class="t">Duo</h1><div class="card empty"><span class="ill">${ic('heart')}</span><b style="font-size:18px">Le Duo arrive avec les comptes en ligne</b><span class="muted">Relie ton compte à celui de ton binôme pour voir ses sorties, lui envoyer des bravos et vous entraîner les mêmes jours.</span></div>`;
-  if(!cloudOk())return`<h1 class="t">Duo</h1><div class="card empty"><span class="ill">${ic('heart')}</span><b style="font-size:18px">Connecte-toi pour utiliser le Duo</b><span class="muted">${S.account&&S.account.confirm?'Confirme ton adresse email avec le lien reçu, puis reconnecte-toi.':'Ta session a expiré.'}</span><button class="btn" data-act="relogin">Me connecter</button></div>`;
-  if(!DUO.loaded){setTimeout(()=>duoRefresh(),0);return`<h1 class="t">Duo</h1><div class="card"><span class="muted">Chargement…</span></div>`}
-  if(!DUO.partner)return`<h1 class="t">Duo</h1>
+  if(!CLOUD.on)return`<div class="vh"><div class="vtop"><h1 class="t">Duo</h1></div></div><div class="card empty"><span class="ill">${ic('heart')}</span><b style="font-size:18px">Le Duo arrive avec les comptes en ligne</b><span class="muted">Relie ton compte à celui de ton binôme pour voir ses sorties, lui envoyer des bravos et vous entraîner les mêmes jours.</span></div>`;
+  if(!cloudOk())return`<div class="vh"><div class="vtop"><h1 class="t">Duo</h1></div></div><div class="card empty"><span class="ill">${ic('heart')}</span><b style="font-size:18px">Connecte-toi pour utiliser le Duo</b><span class="muted">${S.account&&S.account.confirm?'Confirme ton adresse email avec le lien reçu, puis reconnecte-toi.':'Ta session a expiré.'}</span><button class="btn" data-act="relogin">Me connecter</button></div>`;
+  if(!DUO.loaded){setTimeout(()=>duoRefresh(),0);return`<div class="vh"><div class="vtop"><h1 class="t">Duo</h1></div></div><div class="card"><span class="muted">Chargement…</span></div>`}
+  if(!DUO.partner)return`<div class="vh"><div class="vtop"><h1 class="t">Duo</h1></div></div>
    <div class="card v" style="gap:12px"><span class="ill" style="align-self:flex-start">${ic('heart')}</span><b style="font-size:18px">Courez ensemble, même à distance</b><span class="muted small">Relie ton compte à celui de ton binôme : vous voyez les sorties de l'autre, vous vous envoyez des bravos et vous pouvez vous entraîner les mêmes jours.</span></div>
    <div class="card v" style="gap:12px"><b>1. Invite ton binôme</b>${DUO.code?`<div style="text-align:center;font-family:var(--display);font-style:italic;font-weight:800;font-size:40px;letter-spacing:.12em;color:var(--violet)">${esc(DUO.code)}</div><span class="muted small" style="text-align:center">Donne ce code à ton binôme : il le tape dans son onglet Duo.</span><button class="btn" data-act="duoshare">${navigator.share?'Partager le code':'Copier le code'}</button>`:`<span class="muted small">Crée un code et envoie-le à ton binôme.</span><button class="btn" data-act="duocode">Créer mon code Duo</button>`}</div>
    <div class="card v" style="gap:12px"><b>2. Ou entre le code reçu</b><div class="field"><label for="duo-in">Code de ton binôme</label><input class="inp" id="duo-in" autocapitalize="characters" autocomplete="off" maxlength="6" placeholder="Ex. K7P2QX" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"></div><div class="err" id="duo-err" hidden></div><button class="btn s" data-act="duojoin">Rejoindre</button></div>`;
@@ -2305,15 +2472,15 @@ function scrDuo(){const p=S.prof;
   const mine=me.done.slice(0,8).map(x=>({...x,who:p.first,mine:true}));
   const theirs=(ps.done||[]).slice(0,10).map(x=>({...x,who:partner,mine:false}));
   const all=[...mine,...theirs].sort((a,b)=>b.date-a.date);const wk=w=>w&&w.total?`${w.done}/${w.total}`:'0';
-  return`<div><span class="eyebrow">Duo avec ${esc(partner)}</span><h1 class="t">Duo</h1></div>
-  <div class="h" style="gap:12px;align-items:stretch">${[[p.first,wk(me.week),p.sex==='f'?'l':'',S.plan?goalOf(S.plan).L:'—'],[partner,wk(ps.week),ps.sex==='f'?'l':'',ps.goal||'—']].map(x=>`<div class="card v" style="flex:1;gap:6px;padding:14px"><span class="avatar ${x[2]}" style="width:40px;height:40px;font-size:18px">${esc((x[0]||'?')[0])}</span><b>${esc(x[0])}</b><span class="num" style="font-size:22px;font-weight:700">${x[1]} <small class="muted" style="font-size:12px">séances cette sem.</small></span><span class="muted small">Objectif ${esc(x[3])}</span></div>`).join('')}</div>
+  return`<div class="vh"><div class="vtop"><h1 class="t">${esc(p.first)} et ${esc(partner)}</h1></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${[[p.first,wk(me.week),S.plan?goalOf(S.plan).L:'—'],[partner,wk(ps.week),ps.goal||'—']].map(x=>`<div class="bib2"><div class="bd" style="height:40px;justify-content:center;padding:0 8px;overflow:hidden">${esc(x[0])}</div><div class="mid" style="padding:20px 8px 14px;gap:12px"><div class="no" style="font-size:min(76px,20vw)">${x[1]}</div><span class="muted" style="line-height:1.3">séances cette semaine<br>Objectif ${esc(x[2])}</span></div></div>`).join('')}</div></div>
   ${syncCard()}
   <div class="sec"><h2>Fil d'activité</h2><button class="link" style="padding:4px 0" data-act="duorefresh">Actualiser</button></div>
-  ${all.length?`<div class="list">${all.map(a=>{const T=TYPES[a.type]||TYPES.easy;const done=DUO.sent[a.id];const got=DUO.recv[a.id];return`<div class="srow"><span class="avatar ${a.mine?(p.sex==='f'?'l':''):(ps.sex==='f'?'l':'')}" style="width:40px;height:40px;font-size:18px">${esc((a.who||'?')[0])}</span><div class="main" style="cursor:default"><div class="ty"><i style="background:${T[1]}"></i>${T[0]}</div><div class="tt">${a.mine?'Tu as fait':esc(a.who)+' a fait'} ${esc(a.title)}</div><div class="ss">${cap(rel(a.date))}</div></div>${a.mine?(got?((((DUO.partner||{}).share||{}).cheerMsgs||{})[a.id]?`<button class="chip" data-act="cheermsg" data-id="${esc(a.id)}">👏💬 ${got>1?got+' bravos':'bravo'}</button>`:`<span class="chip">👏 ${got>1?got+' bravos':'bravo'}</span>`):''):`<button class="btn sm ${done?'s':''}" data-cheer="${esc(a.id)}" ${done?'disabled':''}>${done?'👏':'Bravo'}</button>`}</div>`}).join('')}</div>`:`<div class="card"><span class="muted small">Vos séances faites apparaîtront ici. Envoyez-vous un bravo !</span></div>`}
+  ${all.length?`<div class="list">${all.map(a=>{const T=TYPES[a.type]||TYPES.easy;const done=DUO.sent[a.id];const got=DUO.recv[a.id];return`<div class="srow" style="border-top:1px solid var(--line);padding-top:12px"><span class="avatar ${a.mine?(p.sex==='f'?'l':''):(ps.sex==='f'?'l':'')}" style="width:44px;height:44px;font-size:18px">${esc((a.who||'?')[0])}</span><div class="main" style="cursor:default"><div class="ty"><i style="background:${T[1]}"></i>${T[0]}</div><div class="tt">${a.mine?'Tu as fait':esc(a.who)+' a fait'} ${esc(a.title)}</div><div class="ss">${cap(rel(a.date))}</div></div>${a.mine?(got?((((DUO.partner||{}).share||{}).cheerMsgs||{})[a.id]?`<button class="chip" data-act="cheermsg" data-id="${esc(a.id)}">👏💬 ${got>1?got+' bravos':'bravo'}</button>`:`<span class="chip">👏 ${got>1?got+' bravos':'bravo'}</span>`):''):`<button class="btn sm ${done?'s':'now'}" style="font-size:14px;min-height:44px;border-radius:22px;padding:0 18px" data-cheer="${esc(a.id)}" ${done?'disabled':''}>${done?'👏':'Bravo'}</button>`}</div>`}).join('')}</div>`:`<div class="card"><span class="muted small">Vos séances faites apparaîtront ici. Envoyez-vous un bravo !</span></div>`}
   <button class="link" style="align-self:center;padding:8px;color:var(--bad)" data-act="duoleave">Quitter le Duo</button>`}
 // Temps estimés sur les distances classiques, d'après la forme actuelle
-function predCard(p){const D=[['5 km',5000],['10 km',10000],['Semi',21097.5],['Marathon',42195]];
-  return`<div class="sec"><h2>Mes temps estimés</h2><span class="muted small">${p.vma?'VMA '+f1(p.vma)+' km/h':'Forme '+f1(p.vdot)}</span></div><div class="tiles">${D.map(([l,m])=>{const t=predict(m,p.vdot);return`<div class="tile"><span class="tl">${l}</span><span class="tv">${fdur(t)}</span><span class="muted small">${fp(t/m*1000)} /km</span></div>`}).join('')}</div>
+function timesBibs(p){return`<div class="tbs">${[['5 km',5000],['10 km',10000],['Semi',21097.5],['Marathon',42195]].map(([l,m])=>{const t=predict(m,p.vdot);return`<div class="tb"><div class="b">${l}</div><div class="n">${fdur(t)}</div><span class="u">${fp(t/m*1000)} /km</span></div>`}).join('')}</div>`}
+function predCard(p){return`<div class="wsec"><h2>Mes temps estimés</h2><span>${p.vma?'VMA '+f1(p.vma)+' km/h':'Forme '+f1(p.vdot)}</span></div>${timesBibs(p)}
   <p class="muted small" style="margin:-4px 0 0">Calculés avec la méthode de Jack Daniels à partir de ton test VMA et de tes séances. Ils s'affinent à chaque séance.</p>`}
 // Médailles : semaine, mois, année, courses, objectifs, allures
 function medals(){const p=S.prof,pl=S.plan,runs=S.runs,now=new Date(),M=[];
@@ -2354,18 +2521,18 @@ function profInfo(k){const p=S.prof,now=+sod(new Date());
   if(k==='materiel'){const w=shoesAct().find(x=>shoeKm(x)>=(+x.limit||700)*.8);return[w?`${esc(w.name)} : bientôt à changer`:`${p.watch==='none'?'Sans montre':WN[p.watch][0]} · ${shoesAct().length||'aucune'} paire${shoesAct().length>1?'s':''} · ${p.poles?'avec':'sans'} bâtons`,!!w]}
   const M=medals();return[`${M.filter(m=>m.got).length} médaille${M.filter(m=>m.got).length>1?'s':''} sur ${M.length}`,false]}
 function scrProfile(){const p=S.prof;
-  return`<button class="back" data-tab="home">${ic('chevl')} Accueil</button><h1 class="t">Profil</h1>
-  <div class="card h" style="gap:14px"><span class="avatar ${p.sex==='f'?'l':''}" style="width:62px;height:62px;font-size:28px">${esc(p.first[0])}</span><div style="flex:1;min-width:0"><b style="font-family:var(--display);font-size:22px">${esc(p.first)}</b><div class="muted small" style="overflow-wrap:anywhere">${esc(S.account?S.account.email:'')}</div><div class="muted small">${S.runs.length?`${S.runs.length} sortie${S.runs.length>1?'s':''} · ${fkm(S.runs.reduce((a,r)=>a+r.dist,0),0)} km`:'Aucune sortie importée pour l\'instant'}</div></div></div>
-  <div class="v" style="gap:10px">${Object.entries(PROF).map(([k,x])=>{const[t,w]=profInfo(k);return`<button class="card h pmenu" data-act="profsec" data-v="${k}"><span class="pico" aria-hidden="true">${x[0]}</span><span style="flex:1;min-width:0"><b>${x[1]}</b><span class="muted small">${x[2]}</span><span class="small" style="color:${w?'#a85d00':'var(--violet)'};font-weight:600">${w?'<span class="ei i-alert"></span> ':''}${t}</span></span>${sm(ic('chevr'),18)}</button>`}).join('')}</div>
+  return`<div class="vh"><div class="vtop"><button class="circle" data-tab="home" aria-label="Retour à l'accueil">${ic('chevl')}</button><span class="d">Profil</span></div>
+  <div class="h" style="gap:14px"><span class="avatar" style="width:62px;height:62px;font-size:28px">${esc(p.first[0])}</span><div style="flex:1;min-width:0"><h1 class="t">${esc(p.first)}</h1><div class="vsub" style="overflow-wrap:anywhere;margin-top:4px">${esc(S.account?S.account.email:'')}</div><div class="vsub">${S.runs.length?`${S.runs.length} sortie${S.runs.length>1?'s':''}, ${fkm(S.runs.reduce((a,r)=>a+r.dist,0),0)} km`:'Aucune sortie pour l\'instant'}</div></div></div></div>
+  <div>${Object.entries(PROF).map(([k,x])=>{const[t,w]=profInfo(k);return`<button class="card h pmenu" data-act="profsec" data-v="${k}"><span class="pico" aria-hidden="true">${x[0]}</span><span style="flex:1;min-width:0"><b>${x[1]}</b><span class="muted small">${x[2]}</span><span class="small" style="color:${w?'#a85d00':'var(--violet)'};font-weight:600">${w?'<span class="ei i-alert"></span> ':''}${t}</span></span>${sm(ic('chevr'),18)}</button>`}).join('')}</div>
   <button class="btn s" data-act="tuto"><span class="ei i-book"></span> Voir le tutoriel</button>
   <button class="btn s" data-act="logout" style="color:var(--bad)">Se déconnecter</button><p class="credit">Photos et vidéos : Pexels, libres de droit · free-exercise-db (domaine public)</p>`}
 function scrProfSec(sec){const p=S.prof;const P=paces(p.vdot);const z=[.5,.6,.7,.8,.9,1].map(f=>Math.round(p.rest+(p.maxHR-p.rest)*f));const injN={genou:'Genou',achille:'Tendon d\'Achille',mollet:'Mollet',hanche:'Hanche',dos:'Dos',pied:'Pied',autre:'Autre'};
-  const top=`<button class="back" data-tab="profile">${ic('chevl')} Profil</button><h1 class="t">${PROF[sec][1]}</h1>`;
+  const top=`<div class="vh"><div class="vtop"><button class="circle" data-tab="profile" aria-label="Retour au profil">${ic('chevl')}</button><h1 class="t">${PROF[sec][1]}</h1></div></div>`;
   if(sec==='courses')return top+`${racesCard()}
   <div class="sec"><h2>Historique</h2></div>${histCard()}`;
   if(sec==='materiel')return top+`
   <div class="sec"><h2>Ma montre</h2></div><div class="card v" style="gap:12px"><div class="opts">${Object.entries(WN).map(([k,x])=>`<button class="opt ${p.watch===k?'on':''}" style="padding:9px 13px;font-size:14px" data-watch="${k}">${x[0]}</button>`).join('')}</div>
-   ${p.watch!=='none'?`<div class="v" style="gap:8px">${[`Sur chaque séance, touche « Mettre la séance sur ma montre » : RunForMe affiche les étapes dans l'ordre pour l'app ${WAPP[p.watch][0]}, avec l'allure de chaque effort, à recréer en 1 à 2 min.`,WAPP[p.watch][2],'Après la course, touche « Je l\'ai faite » puis entre tes chiffres à la main : distance, temps, cardio.'].map((t,i)=>`<div class="tip"><span class="n">${i+1}</span><span class="small">${t}</span></div>`).join('')}<span class="muted small">Sur le site, RunForMe ne peut pas envoyer directement une séance sur la montre : Apple et Garmin le réservent aux apps installées.</span></div>`:'<span class="muted small">Sans montre : coche tes séances à la main, ou enregistre tes sorties avec l\'app Strava sur ton téléphone.</span>'}</div>
+   ${p.watch!=='none'?`<div class="v" style="gap:8px">${[`Sur chaque séance, touche « Mettre sur ma montre » : RunForMe affiche les étapes dans l'ordre pour l'app ${WAPP[p.watch][0]}, avec l'allure de chaque effort, à recréer en 1 à 2 min.`,WAPP[p.watch][2],'Après la course, touche « Je l\'ai faite » puis entre tes chiffres à la main : distance, temps, cardio.'].map((t,i)=>`<div class="tip"><span class="n">${i+1}</span><span class="small">${t}</span></div>`).join('')}<span class="muted small">Sur le site, RunForMe ne peut pas envoyer directement une séance sur la montre : Apple et Garmin le réservent aux apps installées.</span></div>`:'<span class="muted small">Sans montre : coche tes séances à la main, ou enregistre tes sorties avec l\'app Strava sur ton téléphone.</span>'}</div>
   ${STRAVA_ID()?`<div class="sec"><h2>Strava</h2></div>${stravaCard()}`:''}
   <div class="sec"><h2>Mes chaussures</h2></div>${shoesCard()}
   <div class="sec"><h2>Bâtons</h2></div>${gearCard()}`;
@@ -2490,7 +2657,7 @@ function recordsCard(){const R=records();const keys=['d5','d10','d21','d42','lon
   return`<div class="recs">${keys.map(k=>`<div class="rec"><span class="muted small">${R[k].l}</span><b>${R[k].txt}</b><span class="muted" style="font-size:12px">${fr(R[k].date,{day:'numeric',month:'short',year:'2-digit'})}</span></div>`).join('')}</div>
   <span class="muted small">Les temps sur 5 km, 10 km… sont calculés à partir de ton allure moyenne sur une sortie au moins aussi longue.</span>`}
 function newRecCard(){const N=newRecords();if(!N.length)return'';
-  return`<div class="card v" style="gap:10px;background:linear-gradient(135deg,#FFF4D6,#FFE5F1);border-color:transparent"><b style="font-family:var(--display);font-size:18px">🎉 Nouveau record${N.length>1?'s':''} !</b>
+  return`<div class="card v" style="gap:10px;background:var(--pink);border-color:transparent"><b style="font-family:var(--display);font-size:18px">🎉 Nouveau record${N.length>1?'s':''} !</b>
    ${N.slice(0,4).map(x=>`<div class="h" style="gap:8px"><span style="flex:1">${x.l}</span><b>${x.txt}</b></div>`).join('')}<button class="btn s" data-act="recok">Bravo à moi 💪</button></div>`}
 
 /* =========================================================
@@ -2504,7 +2671,7 @@ function monthStats(y,m){const a=+new Date(y,m,1),b=+new Date(y,m+1,1);const run
     done:ss.filter(s=>s.status==='completed').length,planned:ss.length,longest:runs.reduce((s,r)=>Math.max(s,r.dist),0)/1000,vma:v2?{from:v1?v1.v:null,to:v2.v}:null}}
 function monthCard(){const d=new Date();if(d.getDate()>7)return'';const pm=new Date(d.getFullYear(),d.getMonth()-1,1);const key=pm.getFullYear()+'-'+pm.getMonth();if(S.monthSeen===key)return'';
   const M=monthStats(pm.getFullYear(),pm.getMonth());if(!M.n&&!M.done)return'';
-  return`<div class="card h" style="gap:12px;align-items:center;background:linear-gradient(135deg,#E8F7EE,#F1E8FF);border-color:transparent"><span class="ei i-bars v big"></span><span style="flex:1"><b>Ton bilan de ${MOIS[pm.getMonth()]}</b><br><span class="muted small">${f1(M.km)} km · ${M.n} sortie${M.n>1?'s':''}${M.elev?' · '+Math.round(M.elev)+' m D+':''}</span></span><button class="btn s" style="width:auto;padding:9px 14px;font-size:14px" data-act="month" data-y="${pm.getFullYear()}" data-m="${pm.getMonth()}">Voir</button></div>`}
+  return`<div class="card h" style="gap:12px;align-items:center;background:var(--pink);border-color:transparent"><span class="ei i-bars v big"></span><span style="flex:1"><b>Ton bilan de ${MOIS[pm.getMonth()]}</b><br><span class="muted small">${f1(M.km)} km · ${M.n} sortie${M.n>1?'s':''}${M.elev?' · '+Math.round(M.elev)+' m D+':''}</span></span><button class="btn s" style="width:auto;padding:9px 14px;font-size:14px" data-act="month" data-y="${pm.getFullYear()}" data-m="${pm.getMonth()}">Voir</button></div>`}
 function shMonth(y,m){const M=monthStats(y,m);const c=(l,v)=>`<div class="rec"><span class="muted small">${l}</span><b>${v}</b></div>`;
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Bilan du mois"><span class="grab"></span>
    <div class="h"><button class="circle rbtn" data-act="month" data-y="${new Date(y,m-1,1).getFullYear()}" data-m="${new Date(y,m-1,1).getMonth()}" aria-label="Mois précédent">${sm(ic('chevl'),16)}</button><b style="flex:1;text-align:center;font-family:var(--display);font-size:22px">${cap(M.label)}</b><button class="circle rbtn" data-act="month" data-y="${new Date(y,m+1,1).getFullYear()}" data-m="${new Date(y,m+1,1).getMonth()}" aria-label="Mois suivant" ${new Date(y,m+1,1)>Date.now()?'disabled style="opacity:.3"':''}>${sm(ic('chevr'),16)}</button></div>
@@ -2773,7 +2940,7 @@ const fpace=s=>s?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')
 function shReview(){const R=planReview();if(!R)return'';const c=(l,v)=>`<div class="rec"><span class="muted small">${l}</span><b>${v}</b></div>`;
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Bilan du plan" style="max-height:90vh;overflow:auto"><span class="grab"></span>
    <b style="font-family:var(--display);font-size:22px"><span class="ei i-trend"></span> ${R.done?'Bilan de ton plan':'Ta progression jusqu\'ici'}</b><span class="muted small" style="margin-top:-6px">${esc(R.pl.name||R.G.L)} · ${R.weeks} semaine${R.weeks>1?'s':''}${R.done?'':' (le bilan complet arrive après la course)'}</span>
-   ${R.raceRun?`<div class="card h" style="gap:12px;align-items:center;background:linear-gradient(135deg,#FFF4D6,#FFE5F1);border-color:transparent"><span class="ei i-flag v big"></span><span style="flex:1"><b>Ta course : ${fdur(R.raceRun.dur)}</b><br><span class="muted small">${fkm(R.raceRun.dist)} km${R.raceRun.elev?' · '+Math.round(R.raceRun.elev)+' m D+':''}</span></span></div>`:''}
+   ${R.raceRun?`<div class="card h" style="gap:12px;align-items:center;background:var(--pink);border-color:transparent"><span class="ei i-flag v big"></span><span style="flex:1"><b>Ta course : ${fdur(R.raceRun.dur)}</b><br><span class="muted small">${fkm(R.raceRun.dist)} km${R.raceRun.elev?' · '+Math.round(R.raceRun.elev)+' m D+':''}</span></span></div>`:''}
    <div class="ba"><span></span><span class="muted small">Début</span><span class="muted small">${R.done?'Fin':'Aujourd\'hui'}</span>
     ${R.rows.map(x=>`<span class="small"><b>${x[0]}</b></span><span>${x[1]}</span><span><b>${x[2]}</b> ${x[3]>0.05?'<span class="up">▲</span>':x[3]<-0.05?'<span class="down">▼</span>':''}</span>`).join('')}</div>
    <b style="margin-top:4px">Pendant le plan</b>
@@ -2824,7 +2991,7 @@ function shHistPlan(k){const p=((S.history||{}).plans||[]).find(x=>x.key===k);if
   return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Plan terminé" style="max-height:90vh;overflow:auto"><span class="grab"></span>
    <b style="font-family:var(--display);font-size:22px"><span class="ei i-clip"></span> ${esc(p.name)}</b><span class="muted small" style="margin-top:-6px">${esc(p.goal)} · ${fr(p.start,{day:'numeric',month:'short',year:'numeric'})} → ${fr(p.race,{day:'numeric',month:'short',year:'numeric'})} · ${p.weeks} semaines</span>
    <div class="card v" style="gap:6px"><div class="h"><b style="flex:1">Entraînement réalisé</b><b style="font-family:var(--display);font-size:22px;color:${pc>=80?'var(--good)':pc>=60?'#a85d00':'var(--bad)'}">${pc} %</b></div><div class="progress" style="height:8px"><i style="width:${pc}%"></i></div><span class="muted small">${p.done} séances faites sur ${p.planned} prévues</span></div>
-   ${p.raceRun?`<div class="card h" style="gap:12px;align-items:center;background:linear-gradient(135deg,#FFF4D6,#FFE5F1);border-color:transparent"><span class="ei i-flag v big"></span><span style="flex:1"><b>Ta course : ${fdur(p.raceRun.dur)}</b><br><span class="muted small">${fkm(p.raceRun.dist)} km · ${fpace(p.raceRun.dur/p.raceRun.dist*1000)}${p.raceRun.elev?' · '+Math.round(p.raceRun.elev)+' m D+':''}${p.raceRun.avg?' · '+p.raceRun.avg+' bpm moy.':''}</span></span></div>`:''}
+   ${p.raceRun?`<div class="card h" style="gap:12px;align-items:center;background:var(--pink);border-color:transparent"><span class="ei i-flag v big"></span><span style="flex:1"><b>Ta course : ${fdur(p.raceRun.dur)}</b><br><span class="muted small">${fkm(p.raceRun.dist)} km · ${fpace(p.raceRun.dur/p.raceRun.dist*1000)}${p.raceRun.elev?' · '+Math.round(p.raceRun.elev)+' m D+':''}${p.raceRun.avg?' · '+p.raceRun.avg+' bpm moy.':''}</span></span></div>`:''}
    <div class="ba"><span></span><span class="muted small">Début</span><span class="muted small">Fin</span>${p.rows.map(x=>`<span class="small"><b>${x[0]}</b></span><span>${x[1]}</span><span><b>${x[2]}</b> ${x[3]>0.05?'<span class="up">▲</span>':x[3]<-0.05?'<span class="down">▼</span>':''}</span>`).join('')}</div>
    <div class="recs">${c('Distance',f1(p.totKm)+' km')}${c('Temps',fdur(p.totTime))}${c('Dénivelé',Math.round(p.totElev)+' m D+')}${c('Semaines',p.weeks)}</div>
    <button class="link" data-act="histdel" data-k="${p.key}" style="align-self:center;padding:6px;color:var(--bad)">Retirer de l'historique</button></div></div>`}
@@ -2953,12 +3120,12 @@ function applyRaces(){const pl=S.plan;if(!pl)return;unRaces(pl);const today=+sod
   try{chocRaces(pl,stash)}catch(e){}
   pl.sessions.sort((a,b)=>a.date-b.date);S.week=null}
 function racesCard(){const L=racesList();const today=+sod(new Date());const pl=S.plan;
-  const row=r=>{const past=+sod(r.date)<today;const ins=r.status==='inscrit';return`<div class="srow" style="padding:10px 12px;gap:12px;${past?'opacity:.55':''}" role="button" tabindex="0" data-act="raceedit" data-id="${r.id}">
+  const row=r=>{const past=+sod(r.date)<today;const ins=r.status==='inscrit';return`<div class="srow boxed" style="gap:12px;${past?'opacity:.55':''}" role="button" tabindex="0" data-act="raceedit" data-id="${r.id}">
     <div style="width:46px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic;font-size:18px">${new Date(r.date).getDate()}</b><div class="muted small">${fr(r.date,{month:'short'}).replace('.','')} ${String(new Date(r.date).getFullYear()).slice(2)}</div></div>
     <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b style="overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25">${esc(r.name)}</b><span class="muted small">${r.surface==='trail'?'Trail':'Route'} · ${f1(+r.km)} km${r.dp?` · ${r.dp} m D+`:''}</span></div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">${past?'<span class="chip">Passée</span>':`<button class="chip ${ins?'ok':'warn'}" style="border:0;cursor:pointer" data-act="racetog" data-id="${r.id}" aria-label="Changer le statut">${ins?'✓ Inscrit·e':'À m\'inscrire'}</button>`}
       <div style="display:flex;gap:6px"><button class="circle rbtn" data-act="raceedit" data-id="${r.id}" aria-label="Modifier ${esc(r.name)}">${sm(ic('edit'),16)}</button><button class="circle rbtn del" data-act="raceask" data-id="${r.id}" aria-label="Supprimer ${esc(r.name)}">${sm(ic('trash'),16)}</button></div></div></div>`};
-  const goal=pl&&pl.goal!=='free'?`<div class="srow" style="padding:10px 12px;gap:12px;background:var(--pink)"><div style="width:46px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic;font-size:18px">${new Date(pl.race).getDate()}</b><div class="muted small">${fr(pl.race,{month:'short'}).replace('.','')} ${String(new Date(pl.race).getFullYear()).slice(2)}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>${esc(pl.name||goalOf(pl).L)}</b><span class="muted small">${esc(goalOf(pl).L)}</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="chip c"><span class="ei i-target"></span> Objectif</span>${goalEditable(pl)?`<button class="circle rbtn" data-act="raceedit" data-id="__goal" aria-label="Modifier mon objectif">${sm(ic('edit'),16)}</button>`:''}</div></div>`:'';
+  const goal=pl&&pl.goal!=='free'?`<div class="srow boxed" style="gap:12px;background:var(--pink)"><div style="width:46px;flex:none;text-align:center"><b style="font-family:var(--display);font-style:italic;font-size:18px">${new Date(pl.race).getDate()}</b><div class="muted small">${fr(pl.race,{month:'short'}).replace('.','')} ${String(new Date(pl.race).getFullYear()).slice(2)}</div></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><b>${esc(pl.name||goalOf(pl).L)}</b><span class="muted small">${esc(goalOf(pl).L)}</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="chip c"><span class="ei i-target"></span> Objectif</span>${goalEditable(pl)?`<button class="circle rbtn" data-act="raceedit" data-id="__goal" aria-label="Modifier mon objectif">${sm(ic('edit'),16)}</button>`:''}</div></div>`:'';
   return`<div class="card v" style="gap:8px">${goal}${L.map(row).join('')||(goal?'':'')}${L.length?'':`<span class="muted small">Ajoute les courses où tu es inscrit·e et celles qui te tentent. Elles apparaissent dans ton plan à la bonne date, et les séances autour s'adaptent (rien de dur la veille, récupération après).</span>`}
    <button class="btn s" data-act="raceadd">+ Ajouter une course</button></div>`}
 function shRace(id){const pl=S.plan,isG=id==='__goal'&&pl;const r=isG?{name:pl.name||goalOf(pl).L,date:+sod(pl.race),km:pl.tkm||goalOf(pl).km,dp:pl.tdp||0,surface:'trail',status:'inscrit'}:(S.races||[]).find(x=>x.id===id)||{name:'',date:null,km:'',dp:'',surface:'trail',status:'envie'};const iso=r.date?new Date(r.date+12*3600000).toISOString().slice(0,10):'';
@@ -3065,7 +3232,7 @@ function shCopy(id,w){const s=S.plan.sessions.find(x=>x.id===id);w=w||(WAPP[S.pr
   const g=x=>x.goal.d?(x.goal.d<1000?x.goal.d+' m':fkm(x.goal.d,x.goal.d%1000?1:0)+' km'):x.goal.t<60?x.goal.t+' s':x.goal.t%60?`${Math.floor(x.goal.t/60)} min ${x.goal.t%60} s`:`${x.goal.t/60} min`;
   const line=x=>`<b>${KIND[x.kind][0]}</b> · ${x.goal.d?'Distance':'Durée'} ${g(x)}${x.pace?` · allure ${fp(x.pace[0])} à ${fp(x.pace[1])} /km`:''}${x.note?` <span class="muted" style="font-size:inherit">(${esc(x.note)})</span>`:''}`;
   const parts=[];if(s.s.wu)parts.push(`<li>${line(s.s.wu)}</li>`);s.s.b.forEach(b=>{parts.push(b.n>1?`<li><b>Répéter ${b.n} fois :</b><ul style="margin:4px 0 0;padding-left:18px">${b.steps.map(x=>`<li>${line(x)}</li>`).join('')}</ul></li>`:b.steps.map(x=>`<li>${line(x)}</li>`).join(''))});if(s.s.cd)parts.push(`<li>${line(s.s.cd)}</li>`);
-  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Mettre la séance sur ma montre"><span class="grab"></span><b style="font-family:var(--display);font-size:22px">Mettre la séance sur ma montre</b>
+  return`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Mettre sur ma montre"><span class="grab"></span><b style="font-family:var(--display);font-size:22px">Mettre sur ma montre</b>
    <span class="muted small" style="margin-top:-8px">« ${sT(s)} », ${fr(s.date,{weekday:'long',day:'numeric'})}</span>
    <div class="h" style="gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,159,28,.12)"><span style="flex:none;color:var(--warn)">${sm(ic('info'))}</span><span class="small"><b>La séance ne peut pas être envoyée directement du site vers ta montre.</b> Apple, Garmin, Suunto et COROS le réservent à leurs propres apps. Recrée-la en 1 à 2 minutes en suivant les étapes ci-dessous.</span></div>
    <div class="field"><span class="flabel">Ta montre</span><div class="opts">${['apple','garmin','suunto','coros'].map(k=>`<button class="opt ${k===w?'on':''}" style="padding:8px 12px;font-size:14px" data-copyws="${id}:${k}">${WN[k][0]}</button>`).join('')}</div></div>
@@ -3090,7 +3257,7 @@ function startSim(id){const s=S.plan.sessions.find(x=>x.id===id);const st=flat(s
 /* =========================================================
    Rendu et navigation
    ========================================================= */
-function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<230))}
+function onScroll(){const sc=$('scroll');$('screen').classList.toggle('onphoto',!!sc.dataset.bleed&&(S.route==='welcome'||sc.scrollTop<(sc.querySelector('.vh')||{offsetHeight:230}).offsetHeight-40))}
 const TABS=[['home','Accueil','home'],['plan','Plan','cal'],['renfo','Renfo','dumb'],['stats','Stats','chart'],['duo','Duo','heart']];
 function fixTrailTime(pl){if(!pl||pl.tt1)return false;pl.tt1=1;const G=goalOf(pl);if(!G.trail||!pl.goalPace||!pl.finalV)return true;
   const t=predG(G,pl.finalV);pl.goalPace=(pl.goalMode==='time'&&pl.target>0?Math.max(pl.target,t):t)/G.m*1000;const k=gpKm(G,pl.goalPace);
@@ -3104,7 +3271,7 @@ function render(opt={}){autoRamp();autoPost();autoArchive();const sc=$('scroll')
   else if(S.view&&S.view.k==='session')h=scrSession(S.view.id);else if(S.view&&S.view.k==='run')h=scrRun(S.view.id);else if(S.view&&S.view.k==='prof'&&PROF[S.view.sec])h=scrProfSec(S.view.sec);
   else h={home:scrHome,plan:scrPlan,renfo:scrRenfo,stats:scrStats,duo:scrDuo,profile:scrProfile}[S.tab]();
   sc.innerHTML=r==='welcome'?h:`<div class="v">${h}</div>`;
-  const bleed=r==='welcome'||(r==='app'&&S.view&&S.view.k==='session');sc.classList.toggle('bleed',bleed);sc.dataset.bleed=bleed?'1':'';onScroll();
+  const bleed=r==='welcome',vh=r==='app'&&h.startsWith('<div class="vh');sc.classList.toggle('bleed',bleed);sc.classList.toggle('hasvh',vh);sc.dataset.bleed=bleed||vh?'1':'';onScroll();
   const inApp=r==='app';$('tabbar').hidden=!inApp;$('screen').classList.toggle('app',inApp);sc.classList.toggle('notab',!inApp);
   if(inApp)$('tabbar').innerHTML=`<div class="rail-logo">${MARK}<b>Run<i>For</i>Me</b></div>`+TABS.map(t=>`<button class="tab ${S.tab===t[0]?'on':''}" data-tab="${t[0]}" aria-label="${t[1]}">${ic(t[2])}<span>${t[1]}</span></button>`).join('');
   sc.scrollTop=keep;
@@ -3281,6 +3448,7 @@ const ACT={
   shmode(t){t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));SHR.mode=t.dataset.v;SHR.blob=null;$('sh-prev').innerHTML='<span class="small" style="color:#fff">Création de l\'image…</span>';shareRender()},
   shsegs(){const r=SHR&&shareData(SHR.runId,SHR.sid).r;if(!r)return;closeSheet();setTimeout(()=>editRun(r.id,'segs'),200)},
   tuto(){tutoOpen(false)},
+  mobsheet(){sheet(`<div class="sheet-bg" data-close><div class="sheet" role="dialog" aria-label="Mobilité"><span class="grab"></span><b style="font-family:var(--display);font-size:22px">5 min de mobilité</b><span class="muted">Doux, sans forcer, respiration lente.</span><div>${['mollet','quadri','ischio','hanche','fessier'].map(k=>`<div class="nrow"><span class="nk">${STR[k][2]}</span><span><b>${STR[k][0]}</b><br><span class="muted">${STR[k][1]}</span></span></div>`).join('')}</div><button class="btn" data-close>C'est bon</button></div></div>`)},
   profsec(t){S.tab='profile';S.view={k:'prof',sec:t.dataset.v};render({top:true})},
   rampopen(){S.ropen=!S.ropen;render()},
   shgo(){shareGo()},
