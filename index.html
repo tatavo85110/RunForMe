@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20270102190847">
+<meta name="rfm-v" content="20270102192305">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -720,13 +720,14 @@ function genPlan(inp){
   let RS=null;const order=RP?[L,...RP.order.filter(d=>d!==L&&days0.includes(d)),...days0.filter(d=>d!==L&&!RP.order.includes(d))]:null;
   if(RP&&RP.from<daysMax){const from=Math.max(2,RP.from),steps=daysMax-from;
     if(RP.starts)RS=RP.starts.filter(x=>x.k<=daysMax);
-    else{let reach=pre>=steps*4?pre:Math.max(steps*4,Math.round(n*.45));reach=Math.min(reach,Math.max(steps*3,n-taper-2));
+    else{/* A : semaines déjà passées dans le palier en cours (recalcul) */const A=RP.since?Math.max(0,Math.round((+first-+mon(new Date(RP.since)))/(7*DAY))):0;
+      let reach=pre+A>=steps*4?pre+A:Math.max(steps*4,Math.round((n+A)*.45));reach=Math.min(reach,Math.max(steps*3,n+A-taper-2));
       // tes courses intermédiaires : tous tes jours de course doivent être en place 6 semaines avant la première grosse course
       const big=(inp.events||[]).filter(e=>+e.date>+first&&+e.date<+race&&(+e.km||0)+(+e.dp||0)/100>=15).sort((a,b)=>a.date-b.date)[0];
-      if(big){const wb=Math.round((+mon(new Date(big.date))-first)/(7*DAY));reach=Math.min(reach,Math.max(steps*3,wb-6))}
+      if(big){const wb=Math.round((+mon(new Date(big.date))-first)/(7*DAY));reach=Math.min(reach,Math.max(steps*3,wb+A-6))}
       // un palier dure 6 semaines au plus : on ne reste pas des mois au même nombre de sorties
       reach=Math.min(reach,steps*6);let len=Math.floor(reach/steps);if(len>=8)len-=len%4;len=Math.max(3,len);
-      RS=[];for(let i=1;i<=steps;i++){const wk=Math.min(n-1,len*i);RS.push({k:from+i,t:+first+wk*7*DAY})}}}
+      RS=[];for(let i=1;i<=steps;i++){const wk=Math.min(n-1,Math.max((i-1)*3,len*i-A));RS.push({k:from+i,t:+first+wk*7*DAY})}}}
   const kAt=t=>{if(!RS)return daysMax;let k=Math.max(2,RP.from);RS.forEach(x=>{if(+t>=x.t)k=x.k});return Math.min(k,daysMax)};
   // moins de jours de course = moins de volume possible cette semaine-là
   if(RS)for(let w=0;w<n;w++){const k=kAt(+first+w*7*DAY);if(k<daysMax)vols[w]=Math.min(vols[w],Math.max(inp.km,peakKm*DAYF[k]/DAYF[daysMax]))}
@@ -775,6 +776,8 @@ function genPlan(inp){
     const ramp=p==='prep'?Math.min(.7,.55+.15*w/Math.max(1,pre)):Math.min(1,.55+.45*(w-pre)/Math.max(1,rem-1));
     let lk=Math.max(6,vol*share,p==='taper'?0:minLong*ramp);
     lk=r5(Math.min(G.cap*(lvl===0?.85:1),lk,Math.max(6,vol*.5)));
+    // recalcul : on ne régresse pas par rapport à ta plus longue sortie des 4 dernières semaines (hors semaine allégée), sans dépasser 65 % de la semaine
+    if(inp.lr&&!inp.injured&&p!=='taper'&&w%4!==3)lk=Math.max(lk,Math.ceil(Math.min(G.cap*(lvl===0?.85:1),inp.lr*(1+.03*Math.min(w,8)),vol*.65)*2)/2);
     let spec=0,z='G';
     if(inp.goal==='marathon'&&p==='peak')spec=Math.min(14,lk*.4);else if(inp.goal==='marathon'&&p==='build'&&w%2)spec=Math.min(8,lk*.25);else if(inp.goal==='half'&&p==='peak')spec=Math.min(8,lk*.35);else if(inp.goal==='half'&&p==='build'&&w%2)spec=4;else if(p==='peak'&&w%2===0&&(inp.goal==='tenK'||inp.goal==='fiveK')){spec=2;z='T'}
     if(lvl===0&&p!=='peak')spec=0;spec=r5(spec);
@@ -871,10 +874,10 @@ function genPlan(inp){
   const E0=paces(inp.vdot).E;const VV=3600/vmaFromVdot(inp.vdot);const mkTest=(x,end)=>{x.type='test';x.title=end?'Test VMA de fin de programme : 6 min à fond':'Test VMA : 6 min à fond';
     x.purpose=(end?'On mesure tes progrès depuis le début du programme. ':'Avant tout, on mesure ta VMA pour calculer tes vraies allures. ')+'Après 15 min d\'échauffement, cours le plus loin possible en 6 minutes, à une allure que tu peux tenir jusqu\'au bout. Le mieux : une piste d\'athlétisme ou une route plate. Note la distance parcourue : RunForMe calcule ta VMA et met à jour toutes les allures du plan.';
     x.s={wu:{kind:'warmup',goal:{t:900},z:'E',pace:E0},b:[{n:3,steps:[{kind:'work',goal:{t:20},z:'R',pace:[VV*.97,VV*1.02],note:'Accélération progressive'},{kind:'recovery',goal:{t:40},z:null,pace:null,note:'Trot'}]},{n:1,steps:[{kind:'recovery',goal:{t:120},z:null,pace:null,note:'Marche, prépare-toi'}]},{n:1,steps:[{kind:'work',goal:{t:360},z:'V',pace:[VV*.98,VV*1.03],note:'Allure de départ estimée : accélère à la fin si tu peux, le but est d\'aller le plus loin possible'}]}],cd:{kind:'cooldown',goal:{t:600},z:'E',pace:E0}};x.vma=true};
-  if(!inp.noTest){const ft=sessions.find(x=>!['renfo','race'].includes(x.type));if(ft)mkTest(ft,false)}
+  if(!inp.noTest){const ft=sessions.find(x=>!['renfo','race'].includes(x.type)&&!(inp.regen&&x.type==='long'));if(ft)mkTest(ft,false)}
   if(G.free){const lt=sessions.filter(x=>x.w===n-1&&QUAL.includes(x.type)).pop()||sessions.filter(x=>x.w===n-1&&['easy','long'].includes(x.type)).pop();if(lt&&lt.type!=='test')mkTest(lt,true)}
   const pkI=vols.indexOf(Math.max(...vols));
-  return{rampEv:true,ses2:1,ses3:1,ses4:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
+  return{rampEv:true,ses2:1,ses3:1,ses4:1,goal:inp.goal,fg:inp.fg,sync:inp.sync||null,soloDays:inp.sync?SOLO:(inp.soloDays||[]),renfoMode:inp.renfoMode||'pdc',tkm:inp.tkm,tdp:inp.tdp,name:inp.name,race:+race,target:inp.target,goalMode:inp.goalMode,days:inp.days,longDay:L,ramp:RS?{from:Math.max(2,RP.from),order,starts:RS,since:RP.since||+first}:null,soloRamp:inp.sync?(inp.ramp||null):null,mode,level:inp.level,weeks:n,peak:Math.max(...vols),peakWeek:pkI,start:+first,vols,sessions,goalPace,startV:inp.vdot,finalV,vdotPlan:Array.from({length:n},(_,w)=>vAt(w)),wu:inp.wu,cd:inp.cd}
 }
 function flat(s){const o=[];if(!s)return o;if(s.wu)o.push(s.wu);s.b.forEach(b=>{for(let i=0;i<b.n;i++)o.push(...b.steps)});if(s.cd)o.push(s.cd);return o}
 function est(s,E){if(!s)return{d:0,t:0};let d=0,t=0;const ep=E?(E[0]+E[1])/2:360;flat(s).forEach(x=>{const p=x.pace?(x.pace[0]+x.pace[1])/2:ep;if(x.goal.d){d+=x.goal.d;t+=x.goal.d/1000*p}else if(x.goal.t){t+=x.goal.t;d+=x.goal.t/p*1000}});return{d,t}}
@@ -1654,14 +1657,23 @@ const togTag=s=>{const t=togetherOf(s);return t?`<span class="surf ${t==='ens'?'
 function planInput(pl,extra){const p=S.prof;const ex=extra||{};const sy='sync' in ex?ex.sync:pl.sync;return{goal:pl.goal,fg:pl.fg,tkm:pl.tkm,tdp:pl.tdp,name:pl.name,race:pl.race,target:pl.target,goalMode:pl.goalMode,days:pl.days,longDay:pl.longDay,ramp:sy&&!('ramp' in ex)?syncRamp(pl,sy,'soloDays' in ex?ex.soloDays:pl.soloDays):((pl.sync?pl.soloRamp:pl.ramp)||null),soloDays:pl.soloDays||[],km:p.km,level:pl.level,mode:pl.mode,vdot:p.vdot,wu:15,cd:10,hour:7,renfo:true,renfoMode:pl.renfoMode,injuries:[],injured:false,noTest:!!p.vma||pl.sessions.some(x=>x.type==='test'&&x.status==='completed'),sync:pl.sync,events:racesList(),poles:!!p.poles,...(extra||{})}}
 function replanPost(extra){const pl=S.plan;extra=extra||{};if('sync' in extra)pl.sync=extra.sync;if(extra.days)pl.days=extra.days;if(extra.longDay)pl.longDay=extra.longDay;if(extra.mode)pl.mode=extra.mode;
   const t=+sod(new Date());pl.sessions=pl.sessions.filter(s=>!(s.p==='recovery'&&s.status==='planned'&&s.date>=t));pl.postWeeks=null;addPost(pl);S.week=null;return true}
-/* Volume de départ d'un recalcul : on repart de là où le plan en était (pas du volume déclaré à l'inscription),
-   ou de ce que tu cours vraiment sur les 4 dernières semaines si c'est plus (jusqu'à +50 %),
-   ou moins si tes sorties réelles sont nettement plus basses (reprise en douceur) */
-function regenKm(old){const p=S.prof||{};const base=+p.km||0;if(!old||!old.vols||!old.start)return base;const w0=+mon(new Date());const wi=Math.floor((w0-old.start)/(7*DAY));
-  if(wi<=0||wi>=old.vols.length)return base;const planned=old.vols[wi-1]||old.vols[wi]||0;if(!planned)return base;
-  const since=Date.now()-28*DAY;const real=(S.runs||[]).filter(r=>r.start>=since&&r.dist).reduce((a,r)=>a+r.dist,0)/1000/4;
-  const now=real&&real<planned*.6?real*1.1:Math.max(planned,Math.min(real,planned*1.5));return Math.max(base,Math.round(now*2)/2)}
-function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replanPost(extra);const old=S.plan;const np=genPlan(planInput(old,{km:regenKm(old),...(extra||{})}));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
+/* Ce que tu as vraiment couru récemment : sorties enregistrées + séances cochées « faites » sans données (distance estimée) */
+function recentRuns(){const now=Date.now(),since=now-28*DAY,E=rngOf((S.prof&&S.prof.vdot)||40,360).E;const runs=(S.runs||[]).filter(r=>r.dist>0&&r.start<=now);const linked=new Set(runs.map(r=>r.sid).filter(Boolean)),days=new Set(runs.map(r=>+sod(new Date(r.start))));
+  const pl=S.plan;const ss=pl?pl.sessions.filter(x=>x.status==='completed'&&!['renfo','cross'].includes(x.type)&&x.s&&!linked.has(x.id)&&!days.has(+sod(new Date(x.date)))&&x.date<=now+DAY):[];
+  const all=runs.map(r=>({t:r.start,km:r.dist/1000})).concat(ss.map(x=>({t:x.date,km:(est(x.s,E).d||0)/1000}))).filter(x=>x.km>0);
+  if(!all.length)return{wk:0,long:0,weeks:0};const first=Math.min(...all.map(x=>x.t));const weeks=Math.min(4,Math.max(2,(now-first)/(7*DAY)));const rec=all.filter(x=>x.t>=since);
+  return{wk:rec.reduce((a,x)=>a+x.km,0)/weeks,long:rec.length?Math.max(...rec.map(x=>x.km)):0,weeks}}
+/* Volume de départ d'un recalcul : là où le plan en était (sans se caler sur une semaine allégée),
+   plus si tu cours vraiment plus (jusqu'à +50 %), moins si tu cours nettement moins (reprise en douceur) */
+function regenKm(old){const p=S.prof||{};const base=+p.km||0;if(!old||!old.vols||!old.start)return base;const wi=Math.round((+mon(new Date())-old.start)/(7*DAY));
+  if(wi<=0||wi>=old.vols.length)return base;const planned=Math.max(base,...old.vols.slice(Math.max(0,wi-3),wi).map(v=>v||0));
+  const r=recentRuns();let km=planned;if(r.wk>planned)km=Math.min(r.wk,planned*1.5);else if(r.weeks>=3&&r.wk<planned*.6)km=Math.max(10,r.wk*1.1);
+  return Math.round(km*2)/2}
+/* Réglages d'un recalcul : volume réel, plus longue sortie récente, et paliers qui continuent là où ils en étaient (au lieu de repartir de zéro) */
+function regenInput(old,extra){const inp=planInput(old,{km:regenKm(old),lr:recentRuns().long,regen:true,...(extra||{})});
+  if(inp.ramp&&!inp.ramp.starts&&old.ramp&&old.ramp.starts){const k=rampNow(old);if(!(extra&&extra.ramp)||inp.ramp.from===k){const cur=old.ramp.starts.filter(x=>x.t<=Date.now()).pop();inp.ramp={...inp.ramp,from:k,since:cur?cur.t:(old.ramp.since||old.start)}}}
+  return inp}
+function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replanPost(extra);const old=S.plan;const np=genPlan(regenInput(old,extra));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
   // on garde la semaine en cours jusqu'à hier, et AUJOURD'HUI : les séances déjà faites (ou passées), et le soir les séances prévues du jour
   const late=new Date().getHours()>=17,tmr=today+DAY;const grp=x=>x.type==='renfo'?'r':'c';
   const keepT=old.sessions.filter(x=>!x.xr&&x.date>=today&&x.date<tmr&&(x.status!=='planned'||late));const kg=new Set(keepT.map(grp));
@@ -2720,7 +2732,7 @@ function goalAsk(g){const pl=S.plan;g.km=Math.round(g.km*10)/10;g.dp=Math.max(0,
   const moved=+sod(g.race)!==+sod(pl.race);if(moved&&+sod(g.race)<+sod(new Date())+21*DAY){toast('Choisis une date dans au moins 3 semaines.','bad');return}
   GOALQ=g;const same=+pl.tkm===g.km&&(+pl.tdp||0)===g.dp&&!moved;
   if(same){ACT.goalok();return}
-  let np=null,np0=null;try{const km0=regenKm(pl);np=genPlan(planInput({...pl,tkm:g.km,tdp:g.dp,race:g.race},{km:km0}));np0=genPlan(planInput(pl,{km:km0}))}catch(e){}
+  let np=null,np0=null;try{np=genPlan(regenInput({...pl,tkm:g.km,tdp:g.dp,race:g.race}));np0=genPlan(regenInput(pl))}catch(e){}
   const after=moved?racesList().filter(r=>r.id!==g.dupId&&+sod(r.date)>=+sod(g.race)&&+sod(r.date)!==+sod(pl.race)):[];
   const v=(S.prof&&S.prof.vdot)||40,E=rngOf(v,360).E;const longMax=p=>Math.max(0,...p.sessions.filter(x=>x.type==='long'&&x.s).map(x=>est(x.s,E).t||0));const volMax=p=>Math.max(0,...(p.vols||[]));
   const fH=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
@@ -3170,7 +3182,7 @@ const ACT={
     const solo=sy?[...document.querySelectorAll('#ep-solo .on')].map(b=>+b.dataset.v).filter(d=>!days.includes(d)).sort((a,b)=>pos(a)-pos(b)):[];const all=days.length+solo.length;
     const ramp=from<all?{from:Math.max(2,from),order:[L,...days.filter(d=>d!==L).sort((a,b)=>pos(a)-pos(b)),...solo]}:null;
     const extra=sy?{mode,ramp,soloDays:solo,sync:{...pl.sync,at:Date.now()}}:{mode,days,longDay:L,ramp};
-    if(!regenPlan(extra)){toast('Impossible de recalculer le plan','bad');return}S.prof.freq=from;save();duoPublish();closeSheet();render();const v0=Math.round((S.plan.vols||[])[Math.floor((+mon(new Date())-S.plan.start)/(7*DAY))]||0);toast((S.plan.ramp?`Plan recalculé : ${rampTxt(S.plan)}`:'Plan recalculé ✓')+(v0?` · cette semaine ≈ ${v0} km`:''))},
+    if(!regenPlan(extra)){toast('Impossible de recalculer le plan','bad');return}S.prof.freq=from;save();duoPublish();closeSheet();render();const nl=S.plan.sessions.find(x=>x.type==='long'&&x.status==='planned'&&x.date>Date.now());const nk=nl?est(nl.s,rngOf(S.prof.vdot,360).E).d/1000:0;toast(nk?`Plan recalculé ✓ Prochaine sortie longue : ${f1(nk)} km`:'Plan recalculé ✓')},
   syncpromptno(){S.syncPromptHide=true;save();render()},
   sdday(t){const on=!t.classList.contains('on');if(on&&document.querySelectorAll('#sd-days .on').length>=MAXRUN){toast('Maximum 4 jours de course (+ le renfo = 5 séances)','warn');return}t.classList.toggle('on');
     const s=document.querySelector(`#sd-solo [data-v="${t.dataset.v}"]`);if(s){s.disabled=on;if(on)s.classList.remove('on')}sdCap();sdRefreshLong()},
