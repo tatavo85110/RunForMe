@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20270102161939">
+<meta name="rfm-v" content="20270102190847">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1655,11 +1655,12 @@ function planInput(pl,extra){const p=S.prof;const ex=extra||{};const sy='sync' i
 function replanPost(extra){const pl=S.plan;extra=extra||{};if('sync' in extra)pl.sync=extra.sync;if(extra.days)pl.days=extra.days;if(extra.longDay)pl.longDay=extra.longDay;if(extra.mode)pl.mode=extra.mode;
   const t=+sod(new Date());pl.sessions=pl.sessions.filter(s=>!(s.p==='recovery'&&s.status==='planned'&&s.date>=t));pl.postWeeks=null;addPost(pl);S.week=null;return true}
 /* Volume de départ d'un recalcul : on repart de là où le plan en était (pas du volume déclaré à l'inscription),
-   sauf si les sorties réelles des 4 dernières semaines sont nettement plus basses */
+   ou de ce que tu cours vraiment sur les 4 dernières semaines si c'est plus (jusqu'à +50 %),
+   ou moins si tes sorties réelles sont nettement plus basses (reprise en douceur) */
 function regenKm(old){const p=S.prof||{};const base=+p.km||0;if(!old||!old.vols||!old.start)return base;const w0=+mon(new Date());const wi=Math.floor((w0-old.start)/(7*DAY));
   if(wi<=0||wi>=old.vols.length)return base;const planned=old.vols[wi-1]||old.vols[wi]||0;if(!planned)return base;
   const since=Date.now()-28*DAY;const real=(S.runs||[]).filter(r=>r.start>=since&&r.dist).reduce((a,r)=>a+r.dist,0)/1000/4;
-  const now=real&&real<planned*.6?real*1.1:planned;return Math.max(base,Math.round(now*2)/2)}
+  const now=real&&real<planned*.6?real*1.1:Math.max(planned,Math.min(real,planned*1.5));return Math.max(base,Math.round(now*2)/2)}
 function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replanPost(extra);const old=S.plan;const np=genPlan(planInput(old,{km:regenKm(old),...(extra||{})}));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
   // on garde la semaine en cours jusqu'à hier, et AUJOURD'HUI : les séances déjà faites (ou passées), et le soir les séances prévues du jour
   const late=new Date().getHours()>=17,tmr=today+DAY;const grp=x=>x.type==='renfo'?'r':'c';
@@ -3169,7 +3170,7 @@ const ACT={
     const solo=sy?[...document.querySelectorAll('#ep-solo .on')].map(b=>+b.dataset.v).filter(d=>!days.includes(d)).sort((a,b)=>pos(a)-pos(b)):[];const all=days.length+solo.length;
     const ramp=from<all?{from:Math.max(2,from),order:[L,...days.filter(d=>d!==L).sort((a,b)=>pos(a)-pos(b)),...solo]}:null;
     const extra=sy?{mode,ramp,soloDays:solo,sync:{...pl.sync,at:Date.now()}}:{mode,days,longDay:L,ramp};
-    if(!regenPlan(extra)){toast('Impossible de recalculer le plan','bad');return}S.prof.freq=from;save();duoPublish();closeSheet();render();toast(S.plan.ramp?`Plan recalculé : ${rampTxt(S.plan)}`:'Plan recalculé ✓')},
+    if(!regenPlan(extra)){toast('Impossible de recalculer le plan','bad');return}S.prof.freq=from;save();duoPublish();closeSheet();render();const v0=Math.round((S.plan.vols||[])[Math.floor((+mon(new Date())-S.plan.start)/(7*DAY))]||0);toast((S.plan.ramp?`Plan recalculé : ${rampTxt(S.plan)}`:'Plan recalculé ✓')+(v0?` · cette semaine ≈ ${v0} km`:''))},
   syncpromptno(){S.syncPromptHide=true;save();render()},
   sdday(t){const on=!t.classList.contains('on');if(on&&document.querySelectorAll('#sd-days .on').length>=MAXRUN){toast('Maximum 4 jours de course (+ le renfo = 5 séances)','warn');return}t.classList.toggle('on');
     const s=document.querySelector(`#sd-solo [data-v="${t.dataset.v}"]`);if(s){s.disabled=on;if(on)s.classList.remove('on')}sdCap();sdRefreshLong()},
