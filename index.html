@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="rfm-v" content="20261229204202">
+<meta name="rfm-v" content="20270102161939">
 <title>RunForMe</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="media/favicon-32.png" sizes="32x32" type="image/png">
@@ -1654,7 +1654,13 @@ const togTag=s=>{const t=togetherOf(s);return t?`<span class="surf ${t==='ens'?'
 function planInput(pl,extra){const p=S.prof;const ex=extra||{};const sy='sync' in ex?ex.sync:pl.sync;return{goal:pl.goal,fg:pl.fg,tkm:pl.tkm,tdp:pl.tdp,name:pl.name,race:pl.race,target:pl.target,goalMode:pl.goalMode,days:pl.days,longDay:pl.longDay,ramp:sy&&!('ramp' in ex)?syncRamp(pl,sy,'soloDays' in ex?ex.soloDays:pl.soloDays):((pl.sync?pl.soloRamp:pl.ramp)||null),soloDays:pl.soloDays||[],km:p.km,level:pl.level,mode:pl.mode,vdot:p.vdot,wu:15,cd:10,hour:7,renfo:true,renfoMode:pl.renfoMode,injuries:[],injured:false,noTest:!!p.vma||pl.sessions.some(x=>x.type==='test'&&x.status==='completed'),sync:pl.sync,events:racesList(),poles:!!p.poles,...(extra||{})}}
 function replanPost(extra){const pl=S.plan;extra=extra||{};if('sync' in extra)pl.sync=extra.sync;if(extra.days)pl.days=extra.days;if(extra.longDay)pl.longDay=extra.longDay;if(extra.mode)pl.mode=extra.mode;
   const t=+sod(new Date());pl.sessions=pl.sessions.filter(s=>!(s.p==='recovery'&&s.status==='planned'&&s.date>=t));pl.postWeeks=null;addPost(pl);S.week=null;return true}
-function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replanPost(extra);const old=S.plan;const np=genPlan(planInput(old,extra));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
+/* Volume de départ d'un recalcul : on repart de là où le plan en était (pas du volume déclaré à l'inscription),
+   sauf si les sorties réelles des 4 dernières semaines sont nettement plus basses */
+function regenKm(old){const p=S.prof||{};const base=+p.km||0;if(!old||!old.vols||!old.start)return base;const w0=+mon(new Date());const wi=Math.floor((w0-old.start)/(7*DAY));
+  if(wi<=0||wi>=old.vols.length)return base;const planned=old.vols[wi-1]||old.vols[wi]||0;if(!planned)return base;
+  const since=Date.now()-28*DAY;const real=(S.runs||[]).filter(r=>r.start>=since&&r.dist).reduce((a,r)=>a+r.dist,0)/1000/4;
+  const now=real&&real<planned*.6?real*1.1:planned;return Math.max(base,Math.round(now*2)/2)}
+function regenPlan(extra){if(S.plan&&Date.now()>=+sod(S.plan.race))return replanPost(extra);const old=S.plan;const np=genPlan(planInput(old,{km:regenKm(old),...(extra||{})}));if(!np)return false;const today=+sod(new Date()),w0=+mon(new Date());
   // on garde la semaine en cours jusqu'à hier, et AUJOURD'HUI : les séances déjà faites (ou passées), et le soir les séances prévues du jour
   const late=new Date().getHours()>=17,tmr=today+DAY;const grp=x=>x.type==='renfo'?'r':'c';
   const keepT=old.sessions.filter(x=>!x.xr&&x.date>=today&&x.date<tmr&&(x.status!=='planned'||late));const kg=new Set(keepT.map(grp));
@@ -2713,7 +2719,7 @@ function goalAsk(g){const pl=S.plan;g.km=Math.round(g.km*10)/10;g.dp=Math.max(0,
   const moved=+sod(g.race)!==+sod(pl.race);if(moved&&+sod(g.race)<+sod(new Date())+21*DAY){toast('Choisis une date dans au moins 3 semaines.','bad');return}
   GOALQ=g;const same=+pl.tkm===g.km&&(+pl.tdp||0)===g.dp&&!moved;
   if(same){ACT.goalok();return}
-  let np=null,np0=null;try{np=genPlan(planInput({...pl,tkm:g.km,tdp:g.dp,race:g.race}));np0=genPlan(planInput(pl))}catch(e){}
+  let np=null,np0=null;try{const km0=regenKm(pl);np=genPlan(planInput({...pl,tkm:g.km,tdp:g.dp,race:g.race},{km:km0}));np0=genPlan(planInput(pl,{km:km0}))}catch(e){}
   const after=moved?racesList().filter(r=>r.id!==g.dupId&&+sod(r.date)>=+sod(g.race)&&+sod(r.date)!==+sod(pl.race)):[];
   const v=(S.prof&&S.prof.vdot)||40,E=rngOf(v,360).E;const longMax=p=>Math.max(0,...p.sessions.filter(x=>x.type==='long'&&x.s).map(x=>est(x.s,E).t||0));const volMax=p=>Math.max(0,...(p.vols||[]));
   const fH=t=>{const h=Math.floor(t/3600),m=Math.round(t%3600/60);return h?`${h} h ${String(m).padStart(2,'0')}`:`${m} min`};
